@@ -1,0 +1,106 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using VoltSight.Core.Repositories;
+using VoltSight.Core.Repositories.Base;
+using VoltSight.Core.Services;
+using VoltSight.Infrastructure.Data;
+using VoltSight.Infrastructure.Persistence;
+using VoltSight.Infrastructure.Repositories;
+using VoltSight.Infrastructure.Services;
+using VoltSight.Infrastructure.Settings;
+
+namespace VoltSight.Infrastructure;
+
+public static class DependencyInjection
+{
+    /// <summary>Registers the database and every implementation of a Core interface (repositories and services).</summary>
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("VoltSight")
+            ?? throw new InvalidOperationException("Connection string 'VoltSight' is not configured.");
+
+        services.AddDbContext<VoltSightDbContext>(options => options
+            .UseNpgsql(connectionString)
+            .UseSnakeCaseNamingConvention());
+
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddRepositories();
+        services.AddServices();
+        services.AddAuthServices();
+
+        return services;
+    }
+
+    /// <summary>One line per entity: Core/Repositories interface → Infrastructure/Repositories implementation.</summary>
+    private static void AddRepositories(this IServiceCollection services)
+    {
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IGovernorateRepository, GovernorateRepository>();
+        services.AddScoped<IDistributionCompanyRepository, DistributionCompanyRepository>();
+        services.AddScoped<ISubscriberCategoryRepository, SubscriberCategoryRepository>();
+        services.AddScoped<IMeterRepository, MeterRepository>();
+        services.AddScoped<IHouseholdProfileRepository, HouseholdProfileRepository>();
+        services.AddScoped<IReadingRepository, ReadingRepository>();
+        services.AddScoped<IDailyConsumptionRepository, DailyConsumptionRepository>();
+        services.AddScoped<IWeatherDailyRepository, WeatherDailyRepository>();
+        services.AddScoped<ITariffVersionRepository, TariffVersionRepository>();
+        services.AddScoped<ITariffTierRepository, TariffTierRepository>();
+        services.AddScoped<ISubsidyDeductionRepository, SubsidyDeductionRepository>();
+        services.AddScoped<IOtherChargeRepository, OtherChargeRepository>();
+        services.AddScoped<IModelVersionRepository, ModelVersionRepository>();
+        services.AddScoped<IBillEstimateRepository, BillEstimateRepository>();
+        services.AddScoped<IBillLineRepository, BillLineRepository>();
+        services.AddScoped<IAlertRuleRepository, AlertRuleRepository>();
+        services.AddScoped<IAlertRepository, AlertRepository>();
+        services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IApplianceReferenceRepository, ApplianceReferenceRepository>();
+        services.AddScoped<IApplianceRepository, ApplianceRepository>();
+    }
+
+    /// <summary>One line per entity: Core/Services interface → Infrastructure/Services implementation.</summary>
+    private static void AddServices(this IServiceCollection services)
+    {
+        services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IGovernorateService, GovernorateService>();
+        services.AddScoped<IDistributionCompanyService, DistributionCompanyService>();
+        services.AddScoped<ISubscriberCategoryService, SubscriberCategoryService>();
+        services.AddScoped<IMeterService, MeterService>();
+        services.AddScoped<IHouseholdProfileService, HouseholdProfileService>();
+        services.AddScoped<IReadingService, ReadingService>();
+        services.AddScoped<IDailyConsumptionService, DailyConsumptionService>();
+        services.AddScoped<IWeatherDailyService, WeatherDailyService>();
+        services.AddScoped<ITariffVersionService, TariffVersionService>();
+        services.AddScoped<ITariffTierService, TariffTierService>();
+        services.AddScoped<ISubsidyDeductionService, SubsidyDeductionService>();
+        services.AddScoped<IOtherChargeService, OtherChargeService>();
+        services.AddScoped<IModelVersionService, ModelVersionService>();
+        services.AddScoped<IBillEstimateService, BillEstimateService>();
+        services.AddScoped<IBillLineService, BillLineService>();
+        services.AddScoped<IAlertRuleService, AlertRuleService>();
+        services.AddScoped<IAlertService, AlertService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IApplianceReferenceService, ApplianceReferenceService>();
+        services.AddScoped<IApplianceService, ApplianceService>();
+    }
+
+    /// <summary>Step 1: authentication support services.</summary>
+    private static void AddAuthServices(this IServiceCollection services)
+    {
+        // Settings from the "Jwt" section; the app refuses to start if they are missing or invalid.
+        services.AddOptions<JwtSettings>()
+            .BindConfiguration(JwtSettings.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddHttpContextAccessor();
+
+        services.AddSingleton<IPasswordHasher, BcryptPasswordHasher>();
+        services.AddSingleton<ITokenService, JwtTokenService>();
+        services.AddSingleton<IRevokedTokenStore, InMemoryRevokedTokenStore>();
+        services.AddSingleton<IEmailSender, LogEmailSender>();
+        services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<IAuthService, AuthService>();
+    }
+}
