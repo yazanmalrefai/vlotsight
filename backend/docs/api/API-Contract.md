@@ -2,75 +2,222 @@
 
 | | |
 |---|---|
-| **Version** | 1.0.0 (Step 1: accounts & authentication) |
+| **Version** | 2.0.0: full project (FR-01 to FR-26) |
 | **Date** | 14 December 2026 |
-| **Machine-readable spec** | [`openapi.json`](openapi.json) (OpenAPI 3.1, generated from the running API) |
+| **Machine-readable spec** | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API) |
 | **Live docs (while the API runs)** | `http://localhost:5254/scalar` |
 
-This file lists every endpoint the app can call today, with the exact JSON it sends and receives, the errors to handle, and ready-to-use Dart models. New endpoints (meters, readings, bills, alerts…) will be added here as each backend step is finished.
+### Status labels
+
+| Label | Meaning |
+|---|---|
+| 🟢 **LIVE** | Built, tested, callable now. Will not change without a new contract version. |
+| 🟡 **DRAFT** | Designed from the report and the database schema; **not built yet**. Build screens against it (with fake data); small changes may happen when the backend step is built and will be listed in the changelog. |
 
 ---
 
-## 1. Connection
+## Contents
+
+1. Connection and conventions
+2. Authentication
+3. Requirements → endpoints map
+4. All endpoints (summary)
+5. Accounts and profile: FR-01 to FR-05 🟢
+6. Lookups (dropdown data) 🟡
+7. Meters and household profile: FR-06 to FR-08 🟡
+8. Readings and consumption: FR-09 to FR-12 🟡
+9. Bill estimate: FR-13 to FR-16 🟡
+10. Charts and comparison: FR-17, FR-18 🟡
+11. Forecast: FR-19 🟡
+12. Home dashboard 🟡
+13. Alerts and notifications: FR-20 to FR-22 🟡
+14. Appliances: FR-23 🟡
+15. Administration: FR-24 to FR-26 🟡
+16. Errors
+17. Dart models
+18. Example client (Dio)
+19. Client-side validation
+20. Changelog
+
+---
+
+## 1. Connection and conventions
 
 | Where the app runs | Base URL |
 |---|---|
 | Android emulator | `http://10.0.2.2:5254` |
 | iOS simulator, Flutter web, desktop | `http://localhost:5254` |
-| Real phone on the same Wi-Fi | `http://<PC's IP address>:5254` (the API must be started with that address allowed) |
+| Real phone on the same Wi-Fi | `http://<PC's IP address>:5254` |
 
-- All bodies are **JSON** (`Content-Type: application/json`).
-- Field names are **camelCase** (`fullName`, `accessToken`).
-- Dates are **ISO 8601 with offset**, e.g. `"2026-12-14T10:00:00+00:00"`. Use `DateTime.parse(...)`.
-- IDs are JSON **numbers** (64-bit). Use Dart `int`.
-- For Android with `http://` during development, allow cleartext traffic: `android:usesCleartextTraffic="true"` in `AndroidManifest.xml` (debug only).
+| Topic | Rule |
+|---|---|
+| Body format | JSON, `Content-Type: application/json` |
+| Field names | camelCase (`meterId`, `totalJd`) |
+| IDs | JSON numbers (64-bit) → Dart `int` |
+| Timestamps | ISO 8601 with offset: `"2026-12-14T10:00:00+00:00"` → `DateTime.parse` |
+| Dates (no time) | `"2026-12-14"` (`YYYY-MM-DD`) |
+| Months | `"2026-12"` (`YYYY-MM`) |
+| Energy | kWh, number with up to 3 decimals: `412.375` |
+| Money | Jordanian Dinar (JD), number with 3 decimals (1 JD = 1000 fils): `27.480` |
+| Tariff rates | fils per kWh: `50`, `100`, `200` |
+| Codes | UPPER_SNAKE strings: `"SUBSIDIZED"`, `"BUDGET_JD"` |
+| Time zone | Days and months are calculated in Jordan time (`Asia/Amman`) |
+| Empty results | Lists return `[]`, never `null` |
+| Android dev | `android:usesCleartextTraffic="true"` (debug only) for `http://` |
+
+### Paged lists
+
+Endpoints marked *paged* accept `?page=1&pageSize=50` (max 200) and return:
+
+```json
+{ "items": [ ... ], "page": 1, "pageSize": 50, "totalCount": 134 }
+```
+
+### Bill disclaimer (NFR-06)
+
+Every bill and forecast response contains:
+```json
+"disclaimer": "Estimate – not an official bill"
+```
+Show it on every bill screen. Arabic text for the app: **"تقدير – ليست فاتورة رسمية"**.
 
 ---
 
 ## 2. Authentication
 
-1. Call **register** or **login**. The response contains `accessToken` and `expiresAt`.
-2. Store the token securely (e.g. `flutter_secure_storage`).
-3. Send it on **every** other request:
-   ```
-   Authorization: Bearer <accessToken>
-   ```
-4. The token is valid for **60 minutes** (`expiresAt`). After that, or after a **401**, send the user to the login screen.
-5. **Logout:** call `POST /api/auth/logout` (the token stops working on the server), then delete it from storage.
+1. **Register** or **login** → `accessToken` + `expiresAt`.
+2. Store the token securely (`flutter_secure_storage`).
+3. Send on every request except public ones: `Authorization: Bearer <accessToken>`
+4. Token lifetime: **60 minutes**. On expiry or **401**, go to the login screen.
+5. **Logout:** `POST /api/auth/logout`, then delete the token.
 
-There is no refresh token yet: the user logs in again when the token expires.
+**Public endpoints:** register, login, forgot-password, reset-password, health.
+**Admin endpoints** (`/api/admin/...`) need a token whose user has `role = "ADMIN"`, otherwise **403**.
 
-**Public endpoints (no token):** register, login, forgot-password, reset-password, health.
-**Every other endpoint requires the token.**
+### Ownership rule
+
+A user can only see and change **their own** meters and everything under them (readings, bills, alerts, appliances). Another user's id → **404** (the API does not reveal that it exists).
 
 ---
 
-## 3. Endpoints summary
+## 3. Requirements → endpoints map
 
-| # | Method | Path | Token | Request body | Success |
+| FR | Requirement (report) | Priority | Endpoint(s) | Status |
+|---|---|---|---|---|
+| FR-01 | Register with name, email, mobile, password | M | `POST /api/auth/register` | 🟢 |
+| FR-02 | Accept privacy notice before account creation | M | `POST /api/auth/register` (`acceptPrivacyNotice`) | 🟢 |
+| FR-03 | Log in, log out, reset password | M | `POST /api/auth/login`, `/logout`, `/forgot-password`, `/reset-password` | 🟢 |
+| FR-04 | Edit profile and language | S | `GET`/`PUT /api/users/me` | 🟢 |
+| FR-05 | Delete account and all data | M | `DELETE /api/users/me` | 🟢 |
+| FR-06 | Add, edit, delete meters | M | `/api/meters` (GET, POST, PUT, DELETE) + `/api/lookups/*` | 🟡 |
+| FR-07 | Only one subsidized meter per user | M | `POST`/`PUT /api/meters` (rule) | 🟡 |
+| FR-08 | Household profile per meter | S | `GET`/`PUT /api/meters/{id}/household-profile` | 🟡 |
+| FR-09 | Enter a reading with date and time | M | `POST /api/meters/{id}/readings` | 🟡 |
+| FR-10 | Reject lower reading unless meter replaced | M | `POST .../readings` (`isReplacement`) | 🟡 |
+| FR-11 | Simulated readings for a demo meter | M | `POST /api/meters/{id}/readings/simulate` | 🟡 |
+| FR-12 | Daily and monthly consumption | M | `GET .../consumption/daily`, `.../consumption/monthly` | 🟡 |
+| FR-13 | Monthly bill with EMRC tariff | M | `GET /api/meters/{id}/bill/current`, `POST /api/bills/calculate` | 🟡 |
+| FR-14 | Fixed deduction and ceiling (subsidized) | M | in every bill response | 🟡 |
+| FR-15 | Bill breakdown per tier | M | `lines` in every bill response | 🟡 |
+| FR-16 | kWh left before the next tier | S | `nextTier` in the bill response | 🟡 |
+| FR-17 | Daily, monthly, yearly charts | M | `GET /api/meters/{id}/analytics/chart` | 🟡 |
+| FR-18 | Compare two periods | M | `GET /api/meters/{id}/analytics/compare` | 🟡 |
+| FR-19 | Month-end forecast with range | M | `GET /api/meters/{id}/forecast` | 🟡 |
+| FR-20 | User alert rules: kWh, JD budget, tier warning | M | `/api/meters/{id}/alert-rules`, `/api/alert-rules/{id}` | 🟡 |
+| FR-21 | Alert when use is above the forecast's high | M | rule type `ABOVE_FORECAST` | 🟡 |
+| FR-22 | Push notifications, kept in the app | M | `/api/notifications`, `/api/devices` | 🟡 |
+| FR-23 | (Optional) appliances vs reference values | C | `/api/meters/{id}/appliances`, `/api/lookups/appliance-references` | 🟡 |
+| FR-24 | New tariff version with effective date | M | `/api/admin/tariffs` (+ `/test`, `/activate`) | 🟡 |
+| FR-25 | Manage reference appliances, other charges | S | `/api/admin/appliance-references`, tariff `otherCharges` | 🟡 |
+| FR-26 | Register model version, set active | S | `/api/admin/models` (+ `/activate`) | 🟡 |
+| NFR-06 | “Estimate – not an official bill” | — | `disclaimer` field | 🟡 |
+
+---
+
+## 4. All endpoints (summary)
+
+| # | Method | Path | Token | FR | Status |
 |---|---|---|---|---|---|
-| 1 | POST | `/api/auth/register` | No | `RegisterRequest` | **201** `AuthResponse` |
-| 2 | POST | `/api/auth/login` | No | `LoginRequest` | **200** `AuthResponse` |
-| 3 | POST | `/api/auth/logout` | **Yes** | — | **204** |
-| 4 | POST | `/api/auth/forgot-password` | No | `ForgotPasswordRequest` | **202** |
-| 5 | POST | `/api/auth/reset-password` | No | `ResetPasswordRequest` | **204** |
-| 6 | GET | `/api/users/me` | **Yes** | — | **200** `UserProfile` |
-| 7 | PUT | `/api/users/me` | **Yes** | `UpdateProfileRequest` | **200** `UserProfile` |
-| 8 | POST | `/api/users/me/change-password` | **Yes** | `ChangePasswordRequest` | **204** |
-| 9 | DELETE | `/api/users/me` | **Yes** | `DeleteAccountRequest` | **204** |
-| 10 | GET | `/api/health/db` | No | — | **200** |
-
-`204` and `202` responses have **no body**.
+| **Accounts** |||||
+| 1 | POST | `/api/auth/register` | — | 01, 02 | 🟢 |
+| 2 | POST | `/api/auth/login` | — | 03 | 🟢 |
+| 3 | POST | `/api/auth/logout` | User | 03 | 🟢 |
+| 4 | POST | `/api/auth/forgot-password` | — | 03 | 🟢 |
+| 5 | POST | `/api/auth/reset-password` | — | 03 | 🟢 |
+| 6 | GET | `/api/users/me` | User | 04 | 🟢 |
+| 7 | PUT | `/api/users/me` | User | 04 | 🟢 |
+| 8 | POST | `/api/users/me/change-password` | User | — | 🟢 |
+| 9 | DELETE | `/api/users/me` | User | 05 | 🟢 |
+| 10 | GET | `/api/health/db` | — | — | 🟢 |
+| **Lookups** |||||
+| 11 | GET | `/api/lookups/governorates` | User | 06 | 🟡 |
+| 12 | GET | `/api/lookups/companies` | User | 06 | 🟡 |
+| 13 | GET | `/api/lookups/categories` | User | 06 | 🟡 |
+| 14 | GET | `/api/lookups/appliance-references` | User | 23 | 🟡 |
+| **Meters** |||||
+| 15 | GET | `/api/meters` | User | 06 | 🟡 |
+| 16 | GET | `/api/meters/{meterId}` | User | 06 | 🟡 |
+| 17 | POST | `/api/meters` | User | 06, 07 | 🟡 |
+| 18 | PUT | `/api/meters/{meterId}` | User | 06, 07 | 🟡 |
+| 19 | DELETE | `/api/meters/{meterId}` | User | 06 | 🟡 |
+| 20 | GET | `/api/meters/{meterId}/household-profile` | User | 08 | 🟡 |
+| 21 | PUT | `/api/meters/{meterId}/household-profile` | User | 08 | 🟡 |
+| **Readings & consumption** |||||
+| 22 | POST | `/api/meters/{meterId}/readings` | User | 09, 10 | 🟡 |
+| 23 | GET | `/api/meters/{meterId}/readings` *(paged)* | User | 09 | 🟡 |
+| 24 | DELETE | `/api/meters/{meterId}/readings/{readingId}` | User | 09 | 🟡 |
+| 25 | POST | `/api/meters/{meterId}/readings/simulate` | User | 11 | 🟡 |
+| 26 | GET | `/api/meters/{meterId}/consumption/daily` | User | 12 | 🟡 |
+| 27 | GET | `/api/meters/{meterId}/consumption/monthly` | User | 12 | 🟡 |
+| **Bills** |||||
+| 28 | GET | `/api/meters/{meterId}/bill/current` | User | 13–16 | 🟡 |
+| 29 | GET | `/api/meters/{meterId}/bills` | User | 13 | 🟡 |
+| 30 | GET | `/api/bills/{billId}` | User | 13, 15 | 🟡 |
+| 31 | POST | `/api/bills/calculate` | User | 13–16 | 🟡 |
+| **Analytics & forecast** |||||
+| 32 | GET | `/api/meters/{meterId}/analytics/chart` | User | 17 | 🟡 |
+| 33 | GET | `/api/meters/{meterId}/analytics/compare` | User | 18 | 🟡 |
+| 34 | GET | `/api/meters/{meterId}/forecast` | User | 19 | 🟡 |
+| 35 | GET | `/api/meters/{meterId}/dashboard` | User | 13, 16, 19, 22 | 🟡 |
+| **Alerts & notifications** |||||
+| 36 | GET | `/api/meters/{meterId}/alert-rules` | User | 20 | 🟡 |
+| 37 | POST | `/api/meters/{meterId}/alert-rules` | User | 20, 21 | 🟡 |
+| 38 | PUT | `/api/alert-rules/{ruleId}` | User | 20 | 🟡 |
+| 39 | DELETE | `/api/alert-rules/{ruleId}` | User | 20 | 🟡 |
+| 40 | GET | `/api/alerts` *(paged)* | User | 21 | 🟡 |
+| 41 | GET | `/api/notifications` *(paged)* | User | 22 | 🟡 |
+| 42 | GET | `/api/notifications/unread-count` | User | 22 | 🟡 |
+| 43 | POST | `/api/notifications/{notificationId}/read` | User | 22 | 🟡 |
+| 44 | POST | `/api/notifications/read-all` | User | 22 | 🟡 |
+| 45 | PUT | `/api/devices` | User | 22 | 🟡 |
+| 46 | DELETE | `/api/devices/{fcmToken}` | User | 22 | 🟡 |
+| **Appliances** |||||
+| 47 | GET | `/api/meters/{meterId}/appliances` | User | 23 | 🟡 |
+| 48 | POST | `/api/meters/{meterId}/appliances` | User | 23 | 🟡 |
+| 49 | PUT | `/api/appliances/{applianceId}` | User | 23 | 🟡 |
+| 50 | DELETE | `/api/appliances/{applianceId}` | User | 23 | 🟡 |
+| **Administration** |||||
+| 51 | GET | `/api/admin/tariffs` | Admin | 24 | 🟡 |
+| 52 | GET | `/api/admin/tariffs/{versionId}` | Admin | 24 | 🟡 |
+| 53 | POST | `/api/admin/tariffs` | Admin | 24, 25 | 🟡 |
+| 54 | PUT | `/api/admin/tariffs/{versionId}` | Admin | 24, 25 | 🟡 |
+| 55 | DELETE | `/api/admin/tariffs/{versionId}` | Admin | 24 | 🟡 |
+| 56 | POST | `/api/admin/tariffs/{versionId}/test` | Admin | 24 | 🟡 |
+| 57 | POST | `/api/admin/tariffs/{versionId}/activate` | Admin | 24 | 🟡 |
+| 58 | GET | `/api/admin/appliance-references` | Admin | 25 | 🟡 |
+| 59 | POST | `/api/admin/appliance-references` | Admin | 25 | 🟡 |
+| 60 | PUT | `/api/admin/appliance-references/{refId}` | Admin | 25 | 🟡 |
+| 61 | DELETE | `/api/admin/appliance-references/{refId}` | Admin | 25 | 🟡 |
+| 62 | GET | `/api/admin/models` | Admin | 26 | 🟡 |
+| 63 | POST | `/api/admin/models` | Admin | 26 | 🟡 |
+| 64 | POST | `/api/admin/models/{modelId}/activate` | Admin | 26 | 🟡 |
 
 ---
 
-## 4. Endpoints in detail
+## 5. Accounts and profile: FR-01 to FR-05 🟢 LIVE
 
-### 4.1 Register — `POST /api/auth/register`
+### 5.1 Register: `POST /api/auth/register`
 
-Creates an account and logs the user in. The privacy-notice checkbox must be ticked.
-
-**Request**
 ```json
 {
   "fullName": "Yamen Albashaireh",
@@ -85,240 +232,877 @@ Creates an account and logs the user in. The privacy-notice checkbox must be tic
 | Field | Type | Required | Rules |
 |---|---|---|---|
 | `fullName` | string | yes | 2–150 characters |
-| `email` | string | yes | valid email, max 255. Case does not matter (`Ali@X.com` = `ali@x.com`) |
-| `mobile` | string | yes | Jordanian: `07[7/8/9]XXXXXXX` or `+9627[7/8/9]XXXXXXX` |
-| `password` | string | yes | 8–64 characters, at least one letter and one digit |
+| `email` | string | yes | valid email, max 255; case-insensitive |
+| `mobile` | string | yes | `07[789]XXXXXXX` or `+9627[789]XXXXXXX` |
+| `password` | string | yes | 8–64 chars, at least one letter and one digit |
 | `language` | string | no | `"ar"` (default) or `"en"` |
 | `acceptPrivacyNotice` | bool | yes | must be `true` |
 
-**Response 201**
+**201 → `AuthResponse`**
 ```json
 {
   "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "expiresAt": "2026-12-14T11:00:00+00:00",
   "user": {
-    "userId": 1,
-    "fullName": "Yamen Albashaireh",
-    "email": "yamen@example.com",
-    "mobile": "0791234567",
-    "language": "ar",
-    "role": "USER",
+    "userId": 1, "fullName": "Yamen Albashaireh", "email": "yamen@example.com",
+    "mobile": "0791234567", "language": "ar", "role": "USER",
     "consentAt": "2026-12-14T10:00:00+00:00"
   }
 }
 ```
 
-**Errors**
+Errors: **400** field `errors` · **400** "You must accept the privacy notice to create an account." · **409** "An account with this email already exists." · **429**.
 
-| Status | When | Show the user |
-|---|---|---|
-| 400 (`errors`) | A field is invalid | The message under each field |
-| 400 (`detail`) | `acceptPrivacyNotice` is false | "You must accept the privacy notice to create an account." |
-| 409 | Email already registered | "An account with this email already exists." |
-| 429 | More than 10 auth requests in a minute | "Too many attempts, try again in a minute." |
+### 5.2 Login: `POST /api/auth/login`
 
----
-
-### 4.2 Login — `POST /api/auth/login`
-
-**Request**
 ```json
 { "email": "yamen@example.com", "password": "secret123" }
 ```
+**200 → `AuthResponse`**. Errors: **401** "Invalid email or password." · **401** "This account is disabled." · **429**.
 
-**Response 200:** same `AuthResponse` as register.
+### 5.3 Logout: `POST /api/auth/logout`
 
-**Errors**
+Token, no body → **204**. The token is rejected afterwards.
 
-| Status | `detail` |
-|---|---|
-| 400 | Missing/invalid email or empty password (`errors` per field) |
-| 401 | "Invalid email or password." |
-| 401 | "This account is disabled." |
-| 429 | Too many attempts |
-
----
-
-### 4.3 Logout — `POST /api/auth/logout`
-
-Header `Authorization: Bearer <token>`. No body.
-**Response 204.** The token is now rejected by the server; delete it from storage.
-**401** if the token was already invalid (treat as logged out anyway).
-
----
-
-### 4.4 Forgot password — `POST /api/auth/forgot-password`
+### 5.4 Forgot password: `POST /api/auth/forgot-password`
 
 ```json
 { "email": "yamen@example.com" }
 ```
+**202 always** (even for unknown emails). Show: "If this email is registered, a reset code has been sent."
+> Development: emails are printed in the API console (`EMAIL to …`), not sent.
 
-**Response 202 always**, even if the email is not registered (for privacy). Show: "If this email is registered, a reset code has been sent."
-
-> **Development note:** emails are not sent yet. The reset code appears in the API's console window (a line starting with `EMAIL to`). Ask the backend team for it while testing.
-
----
-
-### 4.5 Reset password — `POST /api/auth/reset-password`
+### 5.5 Reset password: `POST /api/auth/reset-password`
 
 ```json
-{ "token": "<reset code from the email>", "newPassword": "newpass123" }
+{ "token": "<code from the email>", "newPassword": "newpass123" }
 ```
+**204**. **400** "The reset code is invalid or has expired." (30 minutes, single use).
 
-| Field | Rules |
-|---|---|
-| `token` | required; the code from the email (a long text, paste it) |
-| `newPassword` | same rules as the register password |
+### 5.6 My profile: `GET /api/users/me` → **200 `UserProfile`**
 
-**Response 204.** Send the user to the login screen.
-**400** `detail`: "The reset code is invalid or has expired." (also when the code was already used; codes are valid **30 minutes** and work **once**).
-
----
-
-### 4.6 Get my profile — `GET /api/users/me`
-
-Token required. **Response 200:**
 ```json
 {
-  "userId": 1,
-  "fullName": "Yamen Albashaireh",
-  "email": "yamen@example.com",
-  "mobile": "0791234567",
-  "language": "ar",
-  "role": "USER",
+  "userId": 1, "fullName": "Yamen Albashaireh", "email": "yamen@example.com",
+  "mobile": "0791234567", "language": "ar", "role": "USER",
   "consentAt": "2026-12-14T10:00:00+00:00"
 }
 ```
 
-| Field | Notes |
-|---|---|
-| `language` | `"ar"` or `"en"`: use it to set the app's locale after login |
-| `role` | `"USER"` or `"ADMIN"`: show admin screens only for `ADMIN` |
-| `consentAt` | When the privacy notice was accepted |
+### 5.7 Update profile: `PUT /api/users/me`
 
-**401** no/expired token. **404** the account no longer exists (log out).
-
----
-
-### 4.7 Update my profile — `PUT /api/users/me`
-
-Token required. **All three fields are required** (send the current value for anything unchanged). Email cannot be changed.
-
+All three fields required; email cannot be changed.
 ```json
 { "fullName": "Yamen B.", "mobile": "+962781234567", "language": "en" }
 ```
+**200 → `UserProfile`**.
 
-**Response 200:** the updated `UserProfile`. **400** with `errors` if a field is invalid.
+### 5.8 Change password: `POST /api/users/me/change-password`
 
----
-
-### 4.8 Change password — `POST /api/users/me/change-password`
-
-Token required.
 ```json
 { "currentPassword": "secret123", "newPassword": "newpass123" }
 ```
-**Response 204.** **400** `detail`: "The current password is incorrect." or field `errors`.
+**204**. **400** "The current password is incorrect."
 
----
-
-### 4.9 Delete my account — `DELETE /api/users/me`
-
-Token required. **This DELETE has a JSON body.** Show a confirmation dialog that asks for the password.
+### 5.9 Delete account: `DELETE /api/users/me` (**has a body**)
 
 ```json
 { "password": "secret123" }
 ```
+**204**: account and all data deleted; token revoked. **400** "The password is incorrect."
 
-**Response 204:** the account and **all** its data (meters, readings, bills, alerts) are deleted, and the token stops working. Clear storage and go to the welcome screen.
-**400** `detail`: "The password is incorrect."
+### 5.10 Health: `GET /api/health/db`
 
----
-
-### 4.10 Health — `GET /api/health/db`
-
-No token. Useful on app start to check the server is reachable.
 ```json
 { "status": "connected", "categories": ["NON_SUBSIDIZED","SERVICE_METER","SUBSIDIZED"], "hasSubsidized": true }
 ```
 
 ---
 
-## 5. Errors: one format for the whole API
+## 6. Lookups (dropdown data) 🟡 DRAFT
 
-Most errors return **ProblemDetails** JSON. Two shapes exist.
+Small lists for the app's pickers. Cache them for the session.
 
-**A. Field validation (400)**: an `errors` object, one list of messages per field (field names start with a capital letter here):
+### 6.1 `GET /api/lookups/governorates` → 200
+
 ```json
-{
-  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-  "title": "One or more validation errors occurred.",
-  "status": 400,
-  "errors": {
-    "Mobile": ["Mobile must be a Jordanian number, e.g. 0791234567 or +962791234567."],
-    "Password": ["Password must contain at least one letter and one digit."]
-  }
-}
+[
+  { "govCode": "AM", "nameEn": "Amman", "nameAr": "عمّان" },
+  { "govCode": "IR", "nameEn": "Irbid", "nameAr": "إربد" }
+]
 ```
 
-**B. Business / auth errors (400, 401, 403, 404, 409)**: a readable `detail`:
+### 6.2 `GET /api/lookups/companies` → 200
+
 ```json
-{
-  "title": "Conflict",
-  "status": 409,
-  "detail": "An account with this email already exists.",
-  "instance": "/api/auth/register"
-}
+[
+  { "companyId": 1, "code": "JEPCO", "name": "Jordan Electric Power Company" },
+  { "companyId": 2, "code": "IDECO", "name": "Irbid District Electricity Company" },
+  { "companyId": 3, "code": "EDCO",  "name": "Electricity Distribution Company" }
+]
 ```
 
-| Status | Meaning | What the app should do |
-|---|---|---|
-| 400 | Invalid input or rule broken | Show `errors` under fields, or `detail` in a snackbar |
-| 401 | Not logged in / token expired / logged out / wrong credentials | On login screen: show `detail`. Elsewhere: clear token → login screen |
-| 403 | Not allowed (e.g. someone else's meter, later steps) | Show `detail` |
-| 404 | Not found | Show `detail` |
-| 409 | Conflict (e.g. email used) | Show `detail` |
-| 429 | Too many attempts | "Try again in a minute." (**no body**) |
-| 500 | Server error | "Something went wrong, try again." (`detail` is generic) |
+### 6.3 `GET /api/lookups/categories` → 200
 
-> A **401 caused by a missing/expired token has no body**. Only the login endpoint's 401 has a `detail`.
+```json
+[
+  { "categoryCode": "SUBSIDIZED", "nameEn": "Subsidized", "nameAr": "مدعوم",
+    "description": "Jordanian family, one meter only", "hasFixedDeduction": true, "applyCeiling": true },
+  { "categoryCode": "NON_SUBSIDIZED", "nameEn": "Non-subsidized", "nameAr": "غير مدعوم",
+    "description": "Non-Jordanians, second meters, empty homes", "hasFixedDeduction": false, "applyCeiling": false },
+  { "categoryCode": "SERVICE_METER", "nameEn": "Service meter", "nameAr": "عداد خدمات",
+    "description": "Building common services", "hasFixedDeduction": false, "applyCeiling": false }
+]
+```
+
+### 6.4 `GET /api/lookups/appliance-references?type=AIR_CONDITIONER` → 200
+
+`type` is optional.
+```json
+[
+  { "refId": 4, "applianceType": "AIR_CONDITIONER", "brand": "Gree", "model": "GWH18", "ratedPowerW": 1650 }
+]
+```
+
+**Appliance types:** `AIR_CONDITIONER`, `REFRIGERATOR`, `WASHING_MACHINE`, `WATER_HEATER`, `ELECTRIC_HEATER`, `TELEVISION`, `OVEN`, `MICROWAVE`, `IRON`, `LIGHTING`, `WATER_PUMP`, `OTHER`.
 
 ---
 
-## 6. Dart models
+## 7. Meters and household profile: FR-06 to FR-08 🟡 DRAFT
 
-Plain Dart, no code generation needed.
+### 7.1 `Meter` object
+
+```json
+{
+  "meterId": 12,
+  "meterNumber": "JE-4471029",
+  "nickname": "Home",
+  "categoryCode": "SUBSIDIZED",
+  "company": { "companyId": 1, "code": "JEPCO", "name": "Jordan Electric Power Company" },
+  "governorate": { "govCode": "AM", "nameEn": "Amman", "nameAr": "عمّان" },
+  "isSimulated": false,
+  "hasHouseholdProfile": true,
+  "lastReading": { "readingId": 305, "readingKwh": 18452.300, "readingAt": "2026-12-13T19:30:00+03:00" }
+}
+```
+`lastReading` is `null` until the first reading.
+
+### 7.2 List: `GET /api/meters` → 200 `Meter[]`
+
+### 7.3 One: `GET /api/meters/{meterId}` → 200 `Meter` · 404
+
+### 7.4 Add: `POST /api/meters` (FR-06, FR-07)
+
+```json
+{
+  "meterNumber": "JE-4471029",
+  "companyId": 1,
+  "govCode": "AM",
+  "categoryCode": "SUBSIDIZED",
+  "nickname": "Home",
+  "isSimulated": false
+}
+```
+
+| Field | Rules |
+|---|---|
+| `meterNumber` | required, 1–50 chars; unique per company |
+| `companyId`, `govCode`, `categoryCode` | required, from the lookups |
+| `nickname` | optional, max 100 |
+| `isSimulated` | optional, default `false`. `true` = demo meter that can generate readings (FR-11) |
+
+**201 → `MeterCreatedResponse`**
+```json
+{
+  "meter": { "...": "Meter object" },
+  "categoryAdjusted": false,
+  "notice": null
+}
+```
+
+**FR-07 (UC-03 alternative flow):** if the user already has a `SUBSIDIZED` meter and adds another as `SUBSIDIZED`, the meter is **saved as `NON_SUBSIDIZED`**:
+```json
+{
+  "meter": { "...": "categoryCode is NON_SUBSIDIZED" },
+  "categoryAdjusted": true,
+  "notice": "You already have a subsidized meter. This meter was saved as non-subsidized."
+}
+```
+Show `notice` to the user when `categoryAdjusted` is `true`.
+
+Errors: **400** fields · **409** "This meter number is already registered for this company."
+
+### 7.5 Edit: `PUT /api/meters/{meterId}`
+
+Same body as add, without `isSimulated`. **200 → `Meter`**.
+Changing to `SUBSIDIZED` while another meter is subsidized → **409** "You already have a subsidized meter." (on edit the category is not changed silently).
+
+### 7.6 Delete: `DELETE /api/meters/{meterId}` → **204**
+
+Deletes the meter and all its readings, bills, alert rules, alerts and appliances. Ask for confirmation.
+
+### 7.7 Household profile: FR-08
+
+`GET /api/meters/{meterId}/household-profile` → **200** or **404** (not filled in yet).
+
+`PUT /api/meters/{meterId}/household-profile` (creates or replaces) → **200**:
+```json
+{
+  "occupants": 5,
+  "areaM2": 140,
+  "hasAc": true,
+  "waterHeaterType": "SOLAR",
+  "heatingType": "GAS"
+}
+```
+
+| Field | Rules |
+|---|---|
+| `occupants` | optional, integer ≥ 1 |
+| `areaM2` | optional, number > 0 |
+| `hasAc` | optional, bool |
+| `waterHeaterType` | optional: `ELECTRIC`, `SOLAR`, `GAS`, `NONE` |
+| `heatingType` | optional: `ELECTRIC`, `GAS`, `DIESEL`, `NONE` |
+
+---
+
+## 8. Readings and consumption: FR-09 to FR-12 🟡 DRAFT
+
+A **reading** is the number shown on the meter (cumulative kWh), not the usage. The server computes usage from the difference between readings.
+
+### 8.1 Add a reading: `POST /api/meters/{meterId}/readings` (FR-09, FR-10, UC-04)
+
+```json
+{
+  "readingKwh": 18452.3,
+  "readingAt": "2026-12-13T19:30:00+03:00",
+  "isReplacement": false
+}
+```
+
+| Field | Rules |
+|---|---|
+| `readingKwh` | required, ≥ 0, up to 3 decimals |
+| `readingAt` | required, not in the future, unique per meter |
+| `isReplacement` | default `false`. `true` = the meter was replaced, so a lower number is allowed |
+
+**201 → `ReadingResult`** (reading saved, consumption updated, bill recalculated, alerts checked):
+```json
+{
+  "reading": { "readingId": 306, "readingKwh": 18452.300, "readingAt": "2026-12-13T19:30:00+03:00",
+               "source": "MANUAL", "isReplacement": false },
+  "consumptionSinceLastKwh": 14.200,
+  "monthToDateKwh": 212.600,
+  "billSummary": { "totalJd": 8.630, "currentTierNo": 1, "remainingKwhInTier": 87.400 },
+  "alertsTriggered": [
+    { "alertId": 91, "alertType": "TIER_WARNING", "message": "Only 87.4 kWh left before tier 2 (100 fils/kWh)." }
+  ]
+}
+```
+
+**FR-10:** a reading lower than the previous one without `isReplacement: true` → **400** with `code: "READING_DECREASED"`:
+```json
+{ "status": 400, "title": "Business rule violated", "code": "READING_DECREASED",
+  "detail": "The reading is lower than the previous reading (18438.100). Was the meter replaced?" }
+```
+App: show a dialog *"Was the meter replaced?"* → if yes, send the same request with `isReplacement: true`.
+
+Other errors: **400** `READING_IN_FUTURE` · **409** `READING_DUPLICATE_TIME` (a reading already exists at that time).
+
+### 8.2 Reading history: `GET /api/meters/{meterId}/readings?from=2026-12-01&to=2026-12-31&page=1&pageSize=50` *(paged)*
+
+Newest first. `from`/`to` optional.
+```json
+{ "items": [ { "readingId": 306, "readingKwh": 18452.300, "readingAt": "2026-12-13T19:30:00+03:00",
+               "source": "MANUAL", "isReplacement": false } ],
+  "page": 1, "pageSize": 50, "totalCount": 13 }
+```
+
+### 8.3 Delete a reading: `DELETE /api/meters/{meterId}/readings/{readingId}` → **204**
+
+For typing mistakes. Consumption and the bill are recalculated.
+
+### 8.4 Simulated readings: `POST /api/meters/{meterId}/readings/simulate` (FR-11)
+
+Only for meters with `isSimulated: true` (otherwise **400** `METER_NOT_SIMULATED`).
+```json
+{ "days": 30, "profile": "TYPICAL" }
+```
+
+| Field | Rules |
+|---|---|
+| `days` | 1–365; generates one reading per day ending today |
+| `profile` | `LOW`, `TYPICAL`, `HIGH` (daily usage level) |
+
+**201**
+```json
+{ "generatedCount": 30, "from": "2026-11-15", "to": "2026-12-14", "averageDailyKwh": 9.8 }
+```
+
+### 8.5 Daily consumption: `GET /api/meters/{meterId}/consumption/daily?from=2026-12-01&to=2026-12-14` (FR-12)
+
+```json
+[
+  { "day": "2026-12-12", "kwh": 9.400, "isInterpolated": false },
+  { "day": "2026-12-13", "kwh": 11.100, "isInterpolated": true }
+]
+```
+`isInterpolated: true` = no reading that day; the value was spread from the readings around it. Show it lighter or dashed.
+
+### 8.6 Monthly consumption: `GET /api/meters/{meterId}/consumption/monthly?year=2026` (FR-12)
+
+```json
+[
+  { "month": "2026-11", "kwh": 298.400, "days": 30, "isComplete": true },
+  { "month": "2026-12", "kwh": 131.300, "days": 14, "isComplete": false }
+]
+```
+
+---
+
+## 9. Bill estimate: FR-13 to FR-16 🟡 DRAFT
+
+### 9.1 `BillEstimate` object
+
+Example: subsidized meter, 420 kWh this month.
+
+```json
+{
+  "billId": 57,
+  "meterId": 12,
+  "periodStart": "2026-12-01",
+  "periodEnd": "2026-12-31",
+  "isProjection": false,
+  "categoryCode": "SUBSIDIZED",
+  "tariff": { "versionId": 1, "name": "EMRC residential tariff 2022", "effectiveFrom": "2022-04-01" },
+  "totalKwh": 420.000,
+  "lines": [
+    { "lineNo": 1, "tierNo": 1, "fromKwh": 0,   "toKwh": 300,  "kwh": 300.000, "rateFils": 50,  "amountJd": 15.000 },
+    { "lineNo": 2, "tierNo": 2, "fromKwh": 300, "toKwh": 600,  "kwh": 120.000, "rateFils": 100, "amountJd": 12.000 }
+  ],
+  "energyJd": 27.000,
+  "deductionJd": 2.000,
+  "ceiling": { "applied": false, "nonSubsidizedJd": 50.400 },
+  "otherCharges": [],
+  "otherChargesJd": 0.000,
+  "totalJd": 25.000,
+  "nextTier": { "currentTierNo": 2, "nextTierNo": 3, "startsAfterKwh": 600, "remainingKwh": 180.000, "nextRateFils": 200 },
+  "disclaimer": "Estimate – not an official bill",
+  "calculatedAt": "2026-12-14T08:00:00+03:00"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `lines` | FR-15: one line per tier used. `toKwh` is `null` for the last (unlimited) tier |
+| `energyJd` | Sum of `lines.amountJd` |
+| `deductionJd` | FR-14: fixed subsidy deduction (2.5 JD for 51–200 kWh, 2.0 JD for 201–600 kWh, else 0). Always 0 for non-subsidized and service meters |
+| `ceiling.applied` | FR-14: `true` when the subsidized amount was capped at the non-subsidized amount (happens above ≈ 937.5 kWh) |
+| `ceiling.nonSubsidizedJd` | What the same kWh would cost non-subsidized (subsidized meters only; else `null`) |
+| `otherCharges` | Extra charges set by the admin: `[{ "name": "...", "chargeType": "FIXED", "value": 1.000, "amountJd": 1.000 }]` |
+| `totalJd` | `energyJd − deductionJd`, capped by the ceiling, `+ otherChargesJd`, rounded to fils |
+| `nextTier` | FR-16: kWh left before the next, more expensive tier. `null` when already in the last tier |
+
+**Reference results (from the tariff in the analysis report).** The API must return exactly these `totalJd` values:
+
+| kWh | SUBSIDIZED | NON_SUBSIDIZED | SERVICE_METER |
+|---|---|---|---|
+| 100 | 2.500 | 12.000 | 5.000 |
+| 200 | 7.500 | 24.000 | 10.000 |
+| 300 | 13.000 | 36.000 | 15.000 |
+| 600 | 43.000 | 72.000 | 45.000 |
+| 800 | 85.000 | 96.000 | 85.000 |
+| 1000 | 120.000 (ceiling) | 120.000 | 125.000 |
+
+Use them as fake data while the backend is being built.
+
+### 9.2 Current month: `GET /api/meters/{meterId}/bill/current` → 200 `BillEstimate`
+
+Month-to-date bill. Before any reading this month, `totalKwh` is `0` and `lines` is `[]`.
+
+### 9.3 History: `GET /api/meters/{meterId}/bills?year=2026` → 200
+
+Summaries, newest first:
+```json
+[
+  { "billId": 57, "periodStart": "2026-12-01", "periodEnd": "2026-12-31", "totalKwh": 420.000,
+    "totalJd": 25.000, "isProjection": false, "isComplete": false },
+  { "billId": 49, "periodStart": "2026-11-01", "periodEnd": "2026-11-30", "totalKwh": 298.400,
+    "totalJd": 12.920, "isProjection": false, "isComplete": true }
+]
+```
+
+### 9.4 One bill: `GET /api/bills/{billId}` → 200 `BillEstimate`
+
+### 9.5 Bill calculator: `POST /api/bills/calculate`
+
+Calculates without saving: for a "what if I use X kWh?" screen.
+```json
+{ "categoryCode": "SUBSIDIZED", "kwh": 420, "date": "2026-12-14" }
+```
+`date` is optional (default today; picks the tariff in force on that date). **200 → `BillEstimate`** with `billId: null` and `meterId: null`.
+
+---
+
+## 10. Charts and comparison: FR-17, FR-18 🟡 DRAFT
+
+### 10.1 Chart data: `GET /api/meters/{meterId}/analytics/chart?granularity=daily&from=2026-12-01&to=2026-12-31` (FR-17)
+
+| Parameter | Values | Default range |
+|---|---|---|
+| `granularity` | `daily`, `monthly`, `yearly` | daily: last 30 days · monthly: last 12 months · yearly: all |
+| `from`, `to` | dates (optional) | |
+
+```json
+{
+  "granularity": "daily",
+  "from": "2026-12-01",
+  "to": "2026-12-14",
+  "unit": "kWh",
+  "points": [
+    { "label": "2026-12-01", "periodStart": "2026-12-01", "kwh": 8.900, "costJd": null, "isPartial": false },
+    { "label": "2026-12-14", "periodStart": "2026-12-14", "kwh": 4.100, "costJd": null, "isPartial": true }
+  ],
+  "totalKwh": 131.300,
+  "averageKwh": 9.379
+}
+```
+`costJd` is filled for `monthly` and `yearly` (the bill of that month/year) and `null` for `daily` (tiers apply to the whole month). `isPartial` marks the current, unfinished period.
+
+### 10.2 Compare periods: `GET /api/meters/{meterId}/analytics/compare` (FR-18)
+
+Either a preset or custom ranges:
+
+```
+?preset=THIS_MONTH_VS_LAST_MONTH
+?preset=THIS_MONTH_VS_SAME_MONTH_LAST_YEAR
+?aFrom=2026-12-01&aTo=2026-12-14&bFrom=2026-11-01&bTo=2026-11-14
+```
+
+For `THIS_MONTH_VS_LAST_MONTH` the same number of days is compared (1–14 Dec vs 1–14 Nov), so the comparison is fair.
+
+```json
+{
+  "periodA": { "label": "Dec 2026 (1–14)", "from": "2026-12-01", "to": "2026-12-14",
+               "kwh": 131.300, "costJd": 4.065, "averageDailyKwh": 9.379 },
+  "periodB": { "label": "Nov 2026 (1–14)", "from": "2026-11-01", "to": "2026-11-14",
+               "kwh": 118.900, "costJd": 3.445, "averageDailyKwh": 8.493 },
+  "differenceKwh": 12.400,
+  "differencePercent": 10.43,
+  "trend": "UP"
+}
+```
+`trend`: `UP`, `DOWN`, `SAME` (within ±2 %). `costJd` here is the bill those kWh would make on their own.
+
+---
+
+## 11. Forecast: FR-19 🟡 DRAFT
+
+### `GET /api/meters/{meterId}/forecast` → 200
+
+Month-end prediction with a low–high range (UC-05).
+
+```json
+{
+  "asOf": "2026-12-14",
+  "periodStart": "2026-12-01",
+  "periodEnd": "2026-12-31",
+  "monthToDateKwh": 131.300,
+  "predicted": { "kwh": 301.800, "jd": 13.180, "tierNo": 2 },
+  "low":       { "kwh": 268.400, "jd": 11.420, "tierNo": 1 },
+  "high":      { "kwh": 352.100, "jd": 18.210, "tierNo": 2 },
+  "method": "MODEL",
+  "model": { "modelId": 3, "name": "lightgbm_monthly_v1" },
+  "confidenceNote": "About 9 in 10 months end inside this range.",
+  "billId": 58,
+  "disclaimer": "Estimate – not an official bill"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `method` | `MODEL` (machine-learning model) or `DAILY_AVERAGE` (UC-05 fallback: not enough history; `average so far × days in month`) |
+| `model` | `null` when `method` is `DAILY_AVERAGE` |
+| `low` / `high` | The range. With `DAILY_AVERAGE` the range is ±15 % of `predicted` |
+| `jd` | Bill for that kWh (with deduction and ceiling for the meter's category) |
+| `tierNo` | Tier the month would end in: show a warning if it is higher than now |
+| `billId` | The saved projection (`isProjection: true` in bill history) |
+
+**422** `NOT_ENOUGH_DATA` when there are fewer than 3 days of readings this month. Show "Add a few more readings to see a forecast."
+
+---
+
+## 12. Home dashboard 🟡 DRAFT
+
+### `GET /api/meters/{meterId}/dashboard` → 200
+
+Everything the home screen needs in one call.
+
+```json
+{
+  "meter": { "meterId": 12, "nickname": "Home", "categoryCode": "SUBSIDIZED" },
+  "today": { "day": "2026-12-14", "kwh": 4.100 },
+  "monthToDate": { "kwh": 131.300, "jd": 4.065, "days": 14 },
+  "nextTier": { "currentTierNo": 1, "nextTierNo": 2, "startsAfterKwh": 300, "remainingKwh": 168.700, "nextRateFils": 100 },
+  "forecast": { "predictedKwh": 301.800, "predictedJd": 13.180, "lowJd": 11.420, "highJd": 18.210, "method": "MODEL" },
+  "lastMonth": { "month": "2026-11", "kwh": 298.400, "jd": 12.920 },
+  "lastReadingAt": "2026-12-13T19:30:00+03:00",
+  "unreadNotifications": 2,
+  "disclaimer": "Estimate – not an official bill"
+}
+```
+`forecast` is `null` when there is not enough data.
+
+---
+
+## 13. Alerts and notifications: FR-20 to FR-22 🟡 DRAFT
+
+### 13.1 Rule types
+
+| `ruleType` | FR | `thresholdValue` means | Fires when |
+|---|---|---|---|
+| `KWH_LIMIT` | 20 | Monthly kWh limit, e.g. `300` | Month-to-date kWh passes the limit |
+| `BUDGET_JD` | 20 | Monthly budget in JD, e.g. `20` | Current bill **or** forecast bill passes the budget |
+| `TIER_WARNING` | 20 | kWh before the next tier, e.g. `20` | Remaining kWh in the current tier drops to or below this |
+| `ABOVE_FORECAST` | 21 | Not used: send `0` | Actual use so far is above the forecast's **high** estimate |
+
+Each rule fires **at most once per month** (no repeated alerts).
+
+### 13.2 Rules of a meter: `GET /api/meters/{meterId}/alert-rules` → 200
+
+```json
+[
+  { "ruleId": 7, "meterId": 12, "ruleType": "BUDGET_JD", "thresholdValue": 20.000, "isActive": true },
+  { "ruleId": 8, "meterId": 12, "ruleType": "TIER_WARNING", "thresholdValue": 20.000, "isActive": true }
+]
+```
+
+### 13.3 Add a rule: `POST /api/meters/{meterId}/alert-rules`
+
+```json
+{ "ruleType": "BUDGET_JD", "thresholdValue": 20, "isActive": true }
+```
+**201 → rule**. **409** `RULE_EXISTS` when the meter already has a rule of that type (edit it instead).
+
+### 13.4 Edit: `PUT /api/alert-rules/{ruleId}`
+
+```json
+{ "thresholdValue": 25, "isActive": true }
+```
+**200 → rule**. Use `isActive: false` to pause a rule.
+
+### 13.5 Delete: `DELETE /api/alert-rules/{ruleId}` → **204**
+
+### 13.6 Alert history: `GET /api/alerts?meterId=12&page=1&pageSize=50` *(paged)*
+
+```json
+{
+  "items": [
+    { "alertId": 91, "ruleId": 8, "meterId": 12, "alertType": "TIER_WARNING",
+      "observedValue": 280.600, "expectedValue": 300.000,
+      "message": "Only 19.4 kWh left before tier 2 (100 fils/kWh).",
+      "triggeredAt": "2026-12-13T19:30:05+03:00" }
+  ],
+  "page": 1, "pageSize": 50, "totalCount": 1
+}
+```
+
+| `alertType` | `observedValue` | `expectedValue` |
+|---|---|---|
+| `KWH_LIMIT` | month-to-date kWh | the limit |
+| `BUDGET_JD` | bill / forecast JD | the budget |
+| `TIER_WARNING` | month-to-date kWh | kWh where the next tier starts |
+| `ABOVE_FORECAST` | actual kWh so far | forecast high for this date |
+
+### 13.7 Notifications (FR-22)
+
+Every alert creates one notification. It is kept in the app list even if push is off.
+
+`GET /api/notifications?unreadOnly=false&page=1&pageSize=50` *(paged)*
+```json
+{
+  "items": [
+    { "notificationId": 140, "alertId": 91, "meterId": 12, "meterNickname": "Home",
+      "alertType": "TIER_WARNING",
+      "title": "Only 19.4 kWh left before tier 2",
+      "body": "Your Home meter is close to the 100 fils/kWh tier.",
+      "sentAt": "2026-12-13T19:30:06+03:00", "isRead": false,
+      "createdAt": "2026-12-13T19:30:05+03:00" }
+  ],
+  "page": 1, "pageSize": 50, "totalCount": 1
+}
+```
+`sentAt` is `null` when no push was delivered (no device registered or push failed).
+
+| Endpoint | Response |
+|---|---|
+| `GET /api/notifications/unread-count` | `{ "count": 2 }`: for the bell badge |
+| `POST /api/notifications/{notificationId}/read` | **204** |
+| `POST /api/notifications/read-all` | **204** |
+
+Notification titles and bodies are in the user's `language` (`ar`/`en`).
+
+### 13.8 Push devices (FR-22)
+
+Push uses **Firebase Cloud Messaging (FCM)**. After login and whenever FCM gives a new token:
+
+`PUT /api/devices` (creates or updates) → **204**
+```json
+{ "fcmToken": "dXk3...:APA91b...", "platform": "ANDROID" }
+```
+`platform`: `ANDROID` or `IOS`.
+
+On logout, before calling `/api/auth/logout`: `DELETE /api/devices/{fcmToken}` → **204**.
+
+**Push payload the app receives** (FCM `data`):
+```json
+{ "type": "ALERT", "notificationId": "140", "alertId": "91", "meterId": "12", "alertType": "TIER_WARNING" }
+```
+On tap: open the meter's home screen, then call `/read`. (FCM data values are strings.)
+
+> Backend note: device tokens need a new `device_token` table (not in the current schema).
+
+---
+
+## 14. Appliances: FR-23 🟡 DRAFT (optional feature, priority C)
+
+### 14.1 `Appliance` object
+
+```json
+{
+  "applianceId": 31,
+  "meterId": 12,
+  "applianceType": "AIR_CONDITIONER",
+  "ratedPowerW": 2100,
+  "hoursPerDay": 6,
+  "reference": { "refId": 4, "brand": "Gree", "model": "GWH18", "ratedPowerW": 1650 },
+  "estimatedDailyKwh": 12.600,
+  "estimatedMonthlyKwh": 378.000,
+  "shareOfMonthPercent": 41.7,
+  "comparison": { "differencePercent": 27.3, "status": "ABOVE_REFERENCE" }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `estimatedDailyKwh` | `ratedPowerW × hoursPerDay / 1000` |
+| `estimatedMonthlyKwh` | daily × 30 |
+| `shareOfMonthPercent` | Share of last month's consumption (`null` without data) |
+| `comparison` | FR-23: vs the reference model's power. `status`: `BELOW_REFERENCE`, `NEAR_REFERENCE` (±10 %), `ABOVE_REFERENCE`. `null` when no reference was chosen |
+
+### 14.2 Endpoints
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/api/meters/{meterId}/appliances` | — | **200** `Appliance[]` |
+| POST | `/api/meters/{meterId}/appliances` | see below | **201** `Appliance` |
+| PUT | `/api/appliances/{applianceId}` | see below | **200** `Appliance` |
+| DELETE | `/api/appliances/{applianceId}` | — | **204** |
+
+```json
+{ "applianceType": "AIR_CONDITIONER", "refId": 4, "ratedPowerW": 2100, "hoursPerDay": 6 }
+```
+
+| Field | Rules |
+|---|---|
+| `applianceType` | required, from the appliance types list |
+| `refId` | optional, from `/api/lookups/appliance-references` |
+| `ratedPowerW` | required, > 0. If omitted while `refId` is given, the reference's power is used |
+| `hoursPerDay` | required, 0–24 |
+
+---
+
+## 15. Administration: FR-24 to FR-26 🟡 DRAFT
+
+All endpoints need `role = "ADMIN"`; otherwise **403**.
+
+### 15.1 Tariff versions: FR-24, FR-25, UC-10
+
+**Lifecycle:** `DRAFT` → (test passes) → `ACTIVE` → `ARCHIVED`.
+Only `DRAFT` versions can be edited or deleted. New bills use the version in force on their date; **old bills keep the version they were calculated with**.
+
+**`TariffVersion` object**
+```json
+{
+  "versionId": 2,
+  "name": "EMRC residential tariff 2027",
+  "decisionRef": "EMRC decision 2027/14",
+  "effectiveFrom": "2027-01-01",
+  "effectiveTo": null,
+  "status": "DRAFT",
+  "tiers": [
+    { "categoryCode": "SUBSIDIZED", "tierNo": 1, "lowerKwh": 0,   "upperKwh": 300,  "rateFils": 50 },
+    { "categoryCode": "SUBSIDIZED", "tierNo": 2, "lowerKwh": 300, "upperKwh": 600,  "rateFils": 100 },
+    { "categoryCode": "SUBSIDIZED", "tierNo": 3, "lowerKwh": 600, "upperKwh": null, "rateFils": 200 }
+  ],
+  "deductions": [
+    { "categoryCode": "SUBSIDIZED", "minKwh": 51,  "maxKwh": 200, "amountJd": 2.500 },
+    { "categoryCode": "SUBSIDIZED", "minKwh": 201, "maxKwh": 600, "amountJd": 2.000 }
+  ],
+  "otherCharges": [
+    { "name": "TV fee", "chargeType": "FIXED", "value": 0.000 }
+  ],
+  "lastTest": { "testedAt": "2026-12-14T09:00:00+03:00", "passed": true }
+}
+```
+Tiers: `lowerKwh` exclusive, `upperKwh` inclusive, `null` = unlimited, first tier starts at `0`. `chargeType`: `FIXED` (JD) or `PERCENT` (`5` = 5 %).
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/api/admin/tariffs` | — | **200** list (without tiers): `versionId, name, effectiveFrom, effectiveTo, status` |
+| GET | `/api/admin/tariffs/{versionId}` | — | **200** `TariffVersion` |
+| POST | `/api/admin/tariffs` | `TariffVersion` without `versionId`, `status`, `lastTest` | **201** `TariffVersion` (status `DRAFT`) |
+| PUT | `/api/admin/tariffs/{versionId}` | same as POST | **200**; **409** `TARIFF_NOT_DRAFT` |
+| DELETE | `/api/admin/tariffs/{versionId}` | — | **204**; **409** `TARIFF_NOT_DRAFT` |
+
+**Test (UC-10 step 3):** `POST /api/admin/tariffs/{versionId}/test`
+
+Optional body with expected results; without a body, only the structure checks run.
+```json
+{ "cases": [ { "categoryCode": "SUBSIDIZED", "kwh": 300, "expectedJd": 13.000 },
+             { "categoryCode": "NON_SUBSIDIZED", "kwh": 1000, "expectedJd": 120.000 } ] }
+```
+**200**
+```json
+{
+  "passed": false,
+  "structureErrors": [ "SERVICE_METER: tiers have a gap between 300 and 350 kWh." ],
+  "cases": [
+    { "categoryCode": "SUBSIDIZED", "kwh": 300, "expectedJd": 13.000, "actualJd": 13.000, "passed": true },
+    { "categoryCode": "NON_SUBSIDIZED", "kwh": 1000, "expectedJd": 120.000, "actualJd": 120.000, "passed": true }
+  ]
+}
+```
+Structure checks: every category has tiers starting at 0, no gaps or overlaps, exactly one unlimited last tier, rates ≥ 0.
+
+**Activate (UC-10 step 4):** `POST /api/admin/tariffs/{versionId}/activate` → **200** `TariffVersion` (status `ACTIVE`).
+The previous active version gets `effectiveTo` = this version's `effectiveFrom` and status `ARCHIVED`.
+Errors: **409** `TARIFF_NOT_TESTED` (last test missing or failed) · **409** `TARIFF_OVERLAP` (dates overlap another published version).
+
+### 15.2 Reference appliances: FR-25
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/api/admin/appliance-references` | — | **200** list |
+| POST | `/api/admin/appliance-references` | `{ "applianceType": "REFRIGERATOR", "brand": "LG", "model": "GN-B422", "ratedPowerW": 150 }` | **201** |
+| PUT | `/api/admin/appliance-references/{refId}` | same | **200** |
+| DELETE | `/api/admin/appliance-references/{refId}` | — | **204** (user appliances keep their own power; the link is cleared) |
+
+**Other charges** (FR-25) are part of each tariff version: edit them in the tariff's `otherCharges`.
+
+### 15.3 Forecast model versions: FR-26
+
+**`ModelVersion` object**
+```json
+{
+  "modelId": 3,
+  "name": "lightgbm_monthly_v1",
+  "algorithm": "LightGBM (point + low/high quantiles)",
+  "trainingDataset": "household consumption dataset v1",
+  "trainedAt": "2026-11-20T12:00:00+00:00",
+  "maeJd": 4.250,
+  "isActive": true
+}
+```
+
+| Method | Path | Body | Response |
+|---|---|---|---|
+| GET | `/api/admin/models` | — | **200** `ModelVersion[]` |
+| POST | `/api/admin/models` | object without `modelId`, `isActive` | **201** (inactive) |
+| POST | `/api/admin/models/{modelId}/activate` | — | **200**: this model becomes the only active one |
+
+---
+
+## 16. Errors
+
+### 16.1 Shapes
+
+**A. Field validation (400):** `errors`, one message list per field (field names start with a capital letter):
+```json
+{
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": { "Mobile": ["Mobile must be a Jordanian number, e.g. 0791234567 or +962791234567."] }
+}
+```
+
+**B. Business / auth errors:** readable `detail`, and (🟡 from Step 2 on) a stable `code` for the app to switch on:
+```json
+{
+  "title": "Business rule violated",
+  "status": 400,
+  "code": "READING_DECREASED",
+  "detail": "The reading is lower than the previous reading (18438.100). Was the meter replaced?",
+  "instance": "/api/meters/12/readings"
+}
+```
+> 🟢 LIVE endpoints do not send `code` yet; it will be added. Until then use `status` + `detail`.
+
+### 16.2 Status codes
+
+| Status | Meaning | App action |
+|---|---|---|
+| 400 | Invalid input / rule broken | `errors` under fields, or `detail` in a snackbar |
+| 401 | Not logged in, token expired or logged out, wrong credentials | Login screen shows `detail`; elsewhere clear token → login |
+| 403 | Admin-only endpoint | Hide admin screens for non-admins |
+| 404 | Not found (or not yours) | Show `detail`, go back |
+| 409 | Conflict | Show `detail` |
+| 422 | Valid request but not enough data (forecast) | Friendly message |
+| 429 | Too many attempts (auth) | "Try again in a minute" (**no body**) |
+| 500 | Server error | "Something went wrong" |
+
+> A **401 from a missing/expired token has no body**; only the login 401 has `detail`.
+
+### 16.3 Error codes (🟡)
+
+| `code` | Status | Endpoint | Meaning |
+|---|---|---|---|
+| `CONSENT_REQUIRED` | 400 | register | Privacy notice not accepted |
+| `EMAIL_TAKEN` | 409 | register | Email already registered |
+| `INVALID_CREDENTIALS` | 401 | login | Wrong email or password |
+| `ACCOUNT_DISABLED` | 401 | login | Account disabled |
+| `INVALID_RESET_CODE` | 400 | reset-password | Code invalid, expired or used |
+| `WRONG_PASSWORD` | 400 | change-password, delete account | Password incorrect |
+| `METER_NUMBER_TAKEN` | 409 | meters | Number already registered for that company |
+| `SUBSIDIZED_METER_EXISTS` | 409 | edit meter | Second subsidized meter |
+| `READING_DECREASED` | 400 | readings | Lower than previous; ask about replacement |
+| `READING_IN_FUTURE` | 400 | readings | Date/time in the future |
+| `READING_DUPLICATE_TIME` | 409 | readings | Reading already exists at that time |
+| `METER_NOT_SIMULATED` | 400 | simulate | Meter is not a demo meter |
+| `NO_ACTIVE_TARIFF` | 409 | bills | No tariff in force for that date |
+| `NOT_ENOUGH_DATA` | 422 | forecast | Fewer than 3 days of data this month |
+| `RULE_EXISTS` | 409 | alert rules | Meter already has a rule of that type |
+| `TARIFF_NOT_DRAFT` | 409 | admin tariffs | Only drafts can be changed |
+| `TARIFF_NOT_TESTED` | 409 | activate | Last test missing or failed |
+| `TARIFF_OVERLAP` | 409 | activate | Dates overlap another version |
+
+---
+
+## 17. Dart models
+
+Plain Dart, no code generation. Helpers first:
+
+```dart
+double _d(dynamic v) => (v as num).toDouble();
+double? _dn(dynamic v) => v == null ? null : (v as num).toDouble();
+int _i(dynamic v) => (v as num).toInt();
+DateTime _t(dynamic v) => DateTime.parse(v as String);
+List<T> _list<T>(dynamic v, T Function(Map<String, dynamic>) f) =>
+    (v as List).map((e) => f(e as Map<String, dynamic>)).toList();
+```
+
+### 17.1 Accounts 🟢
 
 ```dart
 class UserProfile {
   final int userId;
-  final String fullName;
-  final String email;
-  final String mobile;
-  final String language; // "ar" | "en"
-  final String role;     // "USER" | "ADMIN"
+  final String fullName, email, mobile, language, role;
   final DateTime consentAt;
-
-  UserProfile({
-    required this.userId,
-    required this.fullName,
-    required this.email,
-    required this.mobile,
-    required this.language,
-    required this.role,
-    required this.consentAt,
-  });
-
+  UserProfile({required this.userId, required this.fullName, required this.email,
+      required this.mobile, required this.language, required this.role, required this.consentAt});
   factory UserProfile.fromJson(Map<String, dynamic> j) => UserProfile(
-        userId: (j['userId'] as num).toInt(),
-        fullName: j['fullName'] as String,
-        email: j['email'] as String,
-        mobile: j['mobile'] as String,
-        language: j['language'] as String,
-        role: j['role'] as String,
-        consentAt: DateTime.parse(j['consentAt'] as String),
-      );
-
+      userId: _i(j['userId']), fullName: j['fullName'], email: j['email'], mobile: j['mobile'],
+      language: j['language'], role: j['role'], consentAt: _t(j['consentAt']));
   bool get isAdmin => role == 'ADMIN';
 }
 
@@ -326,62 +1110,174 @@ class AuthResponse {
   final String accessToken;
   final DateTime expiresAt;
   final UserProfile user;
+  AuthResponse(this.accessToken, this.expiresAt, this.user);
+  factory AuthResponse.fromJson(Map<String, dynamic> j) =>
+      AuthResponse(j['accessToken'], _t(j['expiresAt']), UserProfile.fromJson(j['user']));
+}
+```
 
-  AuthResponse({required this.accessToken, required this.expiresAt, required this.user});
+### 17.2 Common 🟡
 
-  factory AuthResponse.fromJson(Map<String, dynamic> j) => AuthResponse(
-        accessToken: j['accessToken'] as String,
-        expiresAt: DateTime.parse(j['expiresAt'] as String),
-        user: UserProfile.fromJson(j['user'] as Map<String, dynamic>),
+```dart
+class Paged<T> {
+  final List<T> items;
+  final int page, pageSize, totalCount;
+  Paged(this.items, this.page, this.pageSize, this.totalCount);
+  factory Paged.fromJson(Map<String, dynamic> j, T Function(Map<String, dynamic>) f) =>
+      Paged(_list(j['items'], f), _i(j['page']), _i(j['pageSize']), _i(j['totalCount']));
+  bool get hasMore => page * pageSize < totalCount;
+}
+
+class Lookup {           // governorates, companies, categories
+  final String code;     // govCode, company code, categoryCode
+  final String nameEn, nameAr;
+  final int? id;         // companyId only
+  Lookup(this.code, this.nameEn, this.nameAr, [this.id]);
+  String name(String lang) => lang == 'ar' ? nameAr : nameEn;
+}
+```
+
+### 17.3 Meters 🟡
+
+```dart
+class Meter {
+  final int meterId;
+  final String meterNumber, categoryCode;
+  final String? nickname;
+  final int companyId; final String companyCode, companyName;
+  final String govCode, govNameEn, govNameAr;
+  final bool isSimulated, hasHouseholdProfile;
+  final double? lastReadingKwh;
+  final DateTime? lastReadingAt;
+
+  Meter({required this.meterId, required this.meterNumber, required this.categoryCode, this.nickname,
+      required this.companyId, required this.companyCode, required this.companyName,
+      required this.govCode, required this.govNameEn, required this.govNameAr,
+      required this.isSimulated, required this.hasHouseholdProfile, this.lastReadingKwh, this.lastReadingAt});
+
+  factory Meter.fromJson(Map<String, dynamic> j) {
+    final c = j['company'], g = j['governorate'], r = j['lastReading'];
+    return Meter(
+      meterId: _i(j['meterId']), meterNumber: j['meterNumber'], categoryCode: j['categoryCode'],
+      nickname: j['nickname'],
+      companyId: _i(c['companyId']), companyCode: c['code'], companyName: c['name'],
+      govCode: g['govCode'], govNameEn: g['nameEn'], govNameAr: g['nameAr'],
+      isSimulated: j['isSimulated'], hasHouseholdProfile: j['hasHouseholdProfile'],
+      lastReadingKwh: r == null ? null : _d(r['readingKwh']),
+      lastReadingAt: r == null ? null : _t(r['readingAt']),
+    );
+  }
+}
+```
+
+### 17.4 Bills and forecast 🟡
+
+```dart
+class BillLine {
+  final int tierNo; final double fromKwh; final double? toKwh;
+  final double kwh, rateFils, amountJd;
+  BillLine(this.tierNo, this.fromKwh, this.toKwh, this.kwh, this.rateFils, this.amountJd);
+  factory BillLine.fromJson(Map<String, dynamic> j) => BillLine(_i(j['tierNo']), _d(j['fromKwh']),
+      _dn(j['toKwh']), _d(j['kwh']), _d(j['rateFils']), _d(j['amountJd']));
+}
+
+class NextTier {
+  final int currentTierNo, nextTierNo; final double startsAfterKwh, remainingKwh, nextRateFils;
+  NextTier(this.currentTierNo, this.nextTierNo, this.startsAfterKwh, this.remainingKwh, this.nextRateFils);
+  factory NextTier.fromJson(Map<String, dynamic> j) => NextTier(_i(j['currentTierNo']),
+      _i(j['nextTierNo']), _d(j['startsAfterKwh']), _d(j['remainingKwh']), _d(j['nextRateFils']));
+}
+
+class BillEstimate {
+  final int? billId, meterId;
+  final DateTime periodStart, periodEnd;
+  final String categoryCode, tariffName, disclaimer;
+  final double totalKwh, energyJd, deductionJd, otherChargesJd, totalJd;
+  final bool ceilingApplied, isProjection;
+  final List<BillLine> lines;
+  final NextTier? nextTier;
+
+  BillEstimate({this.billId, this.meterId, required this.periodStart, required this.periodEnd,
+      required this.categoryCode, required this.tariffName, required this.disclaimer,
+      required this.totalKwh, required this.energyJd, required this.deductionJd,
+      required this.otherChargesJd, required this.totalJd, required this.ceilingApplied,
+      required this.isProjection, required this.lines, this.nextTier});
+
+  factory BillEstimate.fromJson(Map<String, dynamic> j) => BillEstimate(
+        billId: j['billId'] == null ? null : _i(j['billId']),
+        meterId: j['meterId'] == null ? null : _i(j['meterId']),
+        periodStart: _t(j['periodStart']), periodEnd: _t(j['periodEnd']),
+        categoryCode: j['categoryCode'], tariffName: j['tariff']['name'], disclaimer: j['disclaimer'],
+        totalKwh: _d(j['totalKwh']), energyJd: _d(j['energyJd']), deductionJd: _d(j['deductionJd']),
+        otherChargesJd: _d(j['otherChargesJd']), totalJd: _d(j['totalJd']),
+        ceilingApplied: j['ceiling']['applied'], isProjection: j['isProjection'],
+        lines: _list(j['lines'], BillLine.fromJson),
+        nextTier: j['nextTier'] == null ? null : NextTier.fromJson(j['nextTier']),
       );
 }
 
-class RegisterRequest {
-  final String fullName, email, mobile, password, language;
-  final bool acceptPrivacyNotice;
-
-  RegisterRequest({
-    required this.fullName,
-    required this.email,
-    required this.mobile,
-    required this.password,
-    this.language = 'ar',
-    required this.acceptPrivacyNotice,
-  });
-
-  Map<String, dynamic> toJson() => {
-        'fullName': fullName,
-        'email': email,
-        'mobile': mobile,
-        'password': password,
-        'language': language,
-        'acceptPrivacyNotice': acceptPrivacyNotice,
-      };
+class ForecastPoint {
+  final double kwh, jd; final int tierNo;
+  ForecastPoint(this.kwh, this.jd, this.tierNo);
+  factory ForecastPoint.fromJson(Map<String, dynamic> j) => ForecastPoint(_d(j['kwh']), _d(j['jd']), _i(j['tierNo']));
 }
 
-class UpdateProfileRequest {
-  final String fullName, mobile, language;
-  UpdateProfileRequest({required this.fullName, required this.mobile, required this.language});
-  Map<String, dynamic> toJson() => {'fullName': fullName, 'mobile': mobile, 'language': language};
+class Forecast {
+  final DateTime asOf; final double monthToDateKwh;
+  final ForecastPoint predicted, low, high;
+  final String method, disclaimer; final String? modelName, confidenceNote;
+  Forecast(this.asOf, this.monthToDateKwh, this.predicted, this.low, this.high, this.method,
+      this.disclaimer, this.modelName, this.confidenceNote);
+  factory Forecast.fromJson(Map<String, dynamic> j) => Forecast(_t(j['asOf']), _d(j['monthToDateKwh']),
+      ForecastPoint.fromJson(j['predicted']), ForecastPoint.fromJson(j['low']), ForecastPoint.fromJson(j['high']),
+      j['method'], j['disclaimer'], j['model']?['name'], j['confidenceNote']);
+}
+```
+
+### 17.5 Consumption, alerts, notifications 🟡
+
+```dart
+class DailyKwh {
+  final DateTime day; final double kwh; final bool isInterpolated;
+  DailyKwh(this.day, this.kwh, this.isInterpolated);
+  factory DailyKwh.fromJson(Map<String, dynamic> j) => DailyKwh(_t(j['day']), _d(j['kwh']), j['isInterpolated']);
 }
 
-/// Parsed error from any failed call.
+class AlertRule {
+  final int ruleId, meterId; final String ruleType; final double thresholdValue; final bool isActive;
+  AlertRule(this.ruleId, this.meterId, this.ruleType, this.thresholdValue, this.isActive);
+  factory AlertRule.fromJson(Map<String, dynamic> j) =>
+      AlertRule(_i(j['ruleId']), _i(j['meterId']), j['ruleType'], _d(j['thresholdValue']), j['isActive']);
+  Map<String, dynamic> toJson() => {'ruleType': ruleType, 'thresholdValue': thresholdValue, 'isActive': isActive};
+}
+
+class AppNotification {
+  final int notificationId, alertId, meterId; final String alertType, title, body;
+  final bool isRead; final DateTime createdAt;
+  AppNotification(this.notificationId, this.alertId, this.meterId, this.alertType, this.title,
+      this.body, this.isRead, this.createdAt);
+  factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(_i(j['notificationId']),
+      _i(j['alertId']), _i(j['meterId']), j['alertType'], j['title'], j['body'], j['isRead'], _t(j['createdAt']));
+}
+```
+
+### 17.6 Errors
+
+```dart
 class ApiError implements Exception {
   final int status;
-  final String message;                        // detail, title, or a fallback
-  final Map<String, List<String>> fieldErrors; // keys like "Mobile", "Password"
-
-  ApiError(this.status, this.message, [this.fieldErrors = const {}]);
+  final String message;
+  final String? code;                          // e.g. READING_DECREASED (Step 2+)
+  final Map<String, List<String>> fieldErrors; // keys like "Mobile"
+  ApiError(this.status, this.message, {this.code, this.fieldErrors = const {}});
 
   factory ApiError.fromResponse(int status, dynamic body) {
     if (body is Map<String, dynamic>) {
       final errors = <String, List<String>>{};
       final raw = body['errors'];
-      if (raw is Map<String, dynamic>) {
-        raw.forEach((k, v) => errors[k] = List<String>.from(v as List));
-      }
-      final msg = (body['detail'] ?? body['title'] ?? 'Request failed') as String;
-      return ApiError(status, msg, errors);
+      if (raw is Map<String, dynamic>) raw.forEach((k, v) => errors[k] = List<String>.from(v));
+      return ApiError(status, (body['detail'] ?? body['title'] ?? 'Request failed') as String,
+          code: body['code'] as String?, fieldErrors: errors);
     }
     return ApiError(status, switch (status) {
       401 => 'Please log in again.',
@@ -392,25 +1288,15 @@ class ApiError implements Exception {
 }
 ```
 
-### Request bodies for the small calls
-
-```dart
-{'email': email, 'password': password}                      // login
-{'email': email}                                            // forgot-password
-{'token': code, 'newPassword': newPassword}                 // reset-password
-{'currentPassword': current, 'newPassword': newPassword}    // change-password
-{'password': password}                                      // delete account
-```
-
 ---
 
-## 7. Example client (Dio)
+## 18. Example client (Dio)
 
 ```dart
 import 'package:dio/dio.dart';
 
 class VoltSightApi {
-  VoltSightApi(String baseUrl, this._readToken)
+  VoltSightApi(String baseUrl, this._readToken, {this.onUnauthorized})
       : _dio = Dio(BaseOptions(baseUrl: baseUrl, contentType: 'application/json')) {
     _dio.interceptors.add(InterceptorsWrapper(onRequest: (o, h) async {
       final token = await _readToken();
@@ -421,6 +1307,7 @@ class VoltSightApi {
 
   final Dio _dio;
   final Future<String?> Function() _readToken;
+  final void Function()? onUnauthorized;
 
   Future<T> _call<T>(Future<Response> Function() send, [T Function(dynamic)? parse]) async {
     try {
@@ -429,92 +1316,84 @@ class VoltSightApi {
     } on DioException catch (e) {
       final r = e.response;
       if (r == null) throw ApiError(0, 'Cannot reach the server.');
-      throw ApiError.fromResponse(r.statusCode ?? 0, r.data);
+      final err = ApiError.fromResponse(r.statusCode ?? 0, r.data);
+      if (err.status == 401 && !e.requestOptions.path.endsWith('/auth/login')) onUnauthorized?.call();
+      throw err;
     }
   }
 
-  Future<AuthResponse> register(RegisterRequest req) =>
-      _call(() => _dio.post('/api/auth/register', data: req.toJson()), (d) => AuthResponse.fromJson(d));
-
-  Future<AuthResponse> login(String email, String password) =>
-      _call(() => _dio.post('/api/auth/login', data: {'email': email, 'password': password}),
-          (d) => AuthResponse.fromJson(d));
-
+  // ── Accounts (LIVE) ──
+  Future<AuthResponse> login(String email, String password) => _call(
+      () => _dio.post('/api/auth/login', data: {'email': email, 'password': password}),
+      (d) => AuthResponse.fromJson(d));
   Future<void> logout() => _call(() => _dio.post('/api/auth/logout'));
-
-  Future<void> forgotPassword(String email) =>
-      _call(() => _dio.post('/api/auth/forgot-password', data: {'email': email}));
-
-  Future<void> resetPassword(String code, String newPassword) =>
-      _call(() => _dio.post('/api/auth/reset-password', data: {'token': code, 'newPassword': newPassword}));
-
   Future<UserProfile> me() => _call(() => _dio.get('/api/users/me'), (d) => UserProfile.fromJson(d));
-
-  Future<UserProfile> updateMe(UpdateProfileRequest req) =>
-      _call(() => _dio.put('/api/users/me', data: req.toJson()), (d) => UserProfile.fromJson(d));
-
-  Future<void> changePassword(String current, String next) => _call(() => _dio
-      .post('/api/users/me/change-password', data: {'currentPassword': current, 'newPassword': next}));
-
   Future<void> deleteAccount(String password) =>
       _call(() => _dio.delete('/api/users/me', data: {'password': password}));
+
+  // ── Meters (DRAFT) ──
+  Future<List<Meter>> meters() => _call(() => _dio.get('/api/meters'), (d) => _list(d, Meter.fromJson));
+  Future<Map<String, dynamic>> addMeter(Map<String, dynamic> body) =>
+      _call(() => _dio.post('/api/meters', data: body), (d) => d as Map<String, dynamic>);
+
+  // ── Readings (DRAFT) ──
+  Future<Map<String, dynamic>> addReading(int meterId, double kwh, DateTime at, {bool replacement = false}) =>
+      _call(() => _dio.post('/api/meters/$meterId/readings', data: {
+            'readingKwh': kwh, 'readingAt': at.toIso8601String(), 'isReplacement': replacement}),
+          (d) => d as Map<String, dynamic>);
+
+  // ── Bills & forecast (DRAFT) ──
+  Future<BillEstimate> currentBill(int meterId) =>
+      _call(() => _dio.get('/api/meters/$meterId/bill/current'), (d) => BillEstimate.fromJson(d));
+  Future<Forecast> forecast(int meterId) =>
+      _call(() => _dio.get('/api/meters/$meterId/forecast'), (d) => Forecast.fromJson(d));
+
+  // ── Notifications (DRAFT) ──
+  Future<int> unreadCount() =>
+      _call(() => _dio.get('/api/notifications/unread-count'), (d) => _i(d['count']));
 }
 ```
 
-Handle a `401` from any call except login by clearing the stored token and opening the login screen.
+**Reading with replacement question (FR-10):**
+```dart
+try {
+  await api.addReading(meterId, kwh, DateTime.now());
+} on ApiError catch (e) {
+  if (e.code == 'READING_DECREASED' && await askWasMeterReplaced(context)) {
+    await api.addReading(meterId, kwh, DateTime.now(), replacement: true);
+  } else {
+    showError(e.message);
+  }
+}
+```
 
 ---
 
-## 8. Client-side validation (same rules as the server)
-
-Validating in the app gives instant feedback; the server checks again anyway.
+## 19. Client-side validation
 
 ```dart
 final jordanMobile = RegExp(r'^(\+9627|07)[789]\d{7}$');
-final strongPassword = RegExp(r'^(?=.*[A-Za-z])(?=.*\d).+$'); // plus length 8–64
+final strongPassword = RegExp(r'^(?=.*[A-Za-z])(?=.*\d).+$'); // + length 8–64
 
 String? validateMobile(String v) =>
     jordanMobile.hasMatch(v.trim()) ? null : 'Enter a Jordanian mobile, e.g. 0791234567';
-
 String? validatePassword(String v) =>
-    v.length < 8 || v.length > 64 || !strongPassword.hasMatch(v)
-        ? '8–64 characters, with a letter and a digit'
-        : null;
+    v.length < 8 || v.length > 64 || !strongPassword.hasMatch(v) ? '8–64 characters, with a letter and a digit' : null;
+String? validateReading(String v) {
+  final x = double.tryParse(v);
+  return x == null || x < 0 ? 'Enter the number shown on the meter' : null;
+}
+String? validateHours(String v) {
+  final x = double.tryParse(v);
+  return x == null || x < 0 || x > 24 ? 'Between 0 and 24 hours' : null;
+}
 ```
 
 ---
 
-## 9. Generating code from `openapi.json` (optional)
-
-Instead of writing models by hand, the team can generate a Dart client:
-
-```
-dart pub global activate openapi_generator_cli   # or use the openapi-generator Docker image
-openapi-generator generate -i openapi.json -g dart-dio -o lib/api
-```
-
-Regenerate whenever this contract version changes.
-
----
-
-## 10. Coming next (not available yet)
-
-| Backend step | Endpoints (planned) |
-|---|---|
-| 2 | Meters, household profile, lists of governorates / companies / categories |
-| 3 | Meter readings and daily consumption |
-| 4 | Bill estimate with tier breakdown, kWh left before the next tier |
-| 5 | Charts: daily / monthly / yearly, period comparison |
-| 6 | Month-end forecast with low–high range |
-| 7 | Alert rules and notifications |
-| 8 | Appliances, admin data |
-
-Each will be added to this file and to `openapi.json` when finished.
-
----
-
-## 11. Changelog
+## 20. Changelog
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0.0 | 2026-12-14 | First version: accounts & authentication (10 endpoints) |
+| 1.0.0 | 2026-12-14 | Accounts & authentication (10 endpoints, LIVE) |
+| 2.0.0 | 2026-12-14 | Full project contract: 54 DRAFT endpoints for FR-06 to FR-26, error `code` values, dashboard, push devices, Dart models for all features |
