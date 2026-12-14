@@ -1,0 +1,18 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+# Local secrets and environment files (secrets belong in user-secrets, never in git)
+*.env
+appsettings.*.local.json
+
+# OS files
+Thumbs.db
+.DS_Store

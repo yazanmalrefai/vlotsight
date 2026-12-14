@@ -1,0 +1,430 @@
+# VoltSight — Progress Report (all work to date)
+
+| | |
+|---|---|
+| **Project** | VoltSight: Smart Electricity Consumption Monitoring and Analytics System |
+| **University** | Yarmouk University, Graduation Project 2026/2027 |
+| **Report date** | 14 December 2026 |
+| **Covers** | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation) and Step 1 (accounts & authentication) |
+| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md) |
+
+---
+
+## Contents
+
+1. Summary
+2. Review of the Analysis and Design Report
+3. Review of the database and ML model folder
+4. Backend: architecture and agreed decisions
+5. Backend: build plan (FR groups)
+6. Backend: Step 0 completed
+7. Questions answered during the work
+8. Environment and how to run
+9. Open issues and to-do list
+10. Next step
+
+---
+
+## 1. Summary
+
+| Area | Status |
+|---|---|
+| Analysis & Design Report | Reviewed. Tariff math verified correct; 5 small issues found. |
+| Database (PostgreSQL) + ML (LightGBM) | Reviewed. Solid code; key gaps: subsidized tariff not implemented, demo data not reproducible, model barely beats baselines. |
+| Backend architecture | Agreed: ASP.NET Core (.NET 10), Onion architecture, 3 projects, interfaces + DI, EF Core database-first. |
+| Backend Step 0 (foundation) | **Done.** 21 entities, 21 repository + 21 service interfaces in Core with implementations in Infra, DbContext, unit of work, error handling, health check. Builds with 0 warnings. |
+| Backend Step 1 (accounts & auth) | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass. |
+| Backend Steps 2–8 | Not started. Step 2 (meters) is next. |
+
+---
+
+## 2. Review of the Analysis and Design Report
+
+**File:** `D:\Graduation Project\VoltSight Analysis and Design Report.docx` (7 sections, 8 diagrams).
+
+### 2.1 Contents
+
+| Section | Content |
+|---|---|
+| 1 | Description, objectives, audience, scope: mobile app for Jordanian households using EMRC tariff; simulated/manual readings; no real smart meters |
+| 2 | Tariff rules: subsidized / non-subsidized / service-meter categories, tiers, fixed deduction, ceiling, test cases |
+| 3 | FR-01 to FR-26 with MoSCoW priorities, NFR-01 to NFR-06 |
+| 4 | Activity diagrams AD-1 to AD-4 (images) |
+| 5 | Actors, use-case diagram, 6 use-case specifications |
+| 6–7 | ER relationships, 21 relations, constraints, seed SQL for the 2022 tariff |
+
+### 2.2 Tariff verification
+
+Every row of the Section 2.5 test-case table was recalculated and **matches** Sections 2.3–2.4.
+
+| kWh | Subsidized | Non-subsidized | Service meter | Check |
+|---|---|---|---|---|
+| 100 | 5.000 − 2.5 = **2.500** | **12.000** | **5.000** | ✓ |
+| 200 | 10.000 − 2.5 = **7.500** | **24.000** | **10.000** | ✓ |
+| 300 | 15.000 − 2.0 = **13.000** | **36.000** | **15.000** | ✓ |
+| 600 | 45.000 − 2.0 = **43.000** | **72.000** | **45.000** | ✓ |
+| 800 | **85.000** (no deduction above 600) | **96.000** | **85.000** | ✓ |
+| 1000 | 125.000 → ceiling **120.000** | **120.000** | **125.000** (no ceiling) | ✓ |
+
+The "about 937 kWh" ceiling crossover is also correct: 45 + 0.2(x − 600) = 0.12x → **x = 937.5 kWh**.
+
+### 2.3 Issues found in the report
+
+| # | Issue | Fix |
+|---|---|---|
+| 1 | UC-10 says "lternative" | Change to "Alternative" |
+| 2 | Only UC-01, 03, 04, 05, 08, 10 are specified | Add a note that only the main use cases are detailed, if the diagram shows UC-02/06/07/09 |
+| 3 | Supervisor name is blank on the cover | Fill it in |
+| 4 | Seed data uses `lower_kwh = 0` while Section 2.3 says "1 – 300" | State once that lower bounds are exclusive and upper bounds inclusive |
+| 5 | No seed data shown for `SUBSCRIBER_CATEGORY` (which holds `apply_ceiling`) | Add it to Section 7.3 |
+
+---
+
+## 3. Review of the database and ML model folder
+
+**Folder:** `D:\Graduation Project\voltsight -DB & model\voltsight\`
+
+### 3.1 Contents
+
+| File / folder | Purpose |
+|---|---|
+| `create_voltsight_schema.sql` | Creates all 21 tables, constraints, triggers, indexes, categories, and the 2022 tariff as a DRAFT |
+| `create_demo_budget_alert.sql.sql` | One-off demo: budget alert for bill 57 |
+| `automate_demo_budget_alerts.sql.sql` | Trigger that creates budget alerts when a forecast is saved |
+| `list_meters_with_customer_details.sql`, `show_demo_bill_forecast*.sql.sql` | Demo queries |
+| `VoltSight_ML/prepare_monthly.py` | Builds month-end training snapshots at days 7, 14, 21, 28 |
+| `VoltSight_ML/train_daily.py` | Next-day LightGBM model |
+| `VoltSight_ML/train_monthly.py` | Month-end LightGBM point model |
+| `VoltSight_ML/train_monthly_intervals.py` | 5th/95th quantile models for a low–high range |
+| `VoltSight_ML/register_model.py` | Registers the model in `model_version` |
+| `VoltSight_ML/forecast_meter.py`, `forecast_meter_intervals.py` | Forecast a meter from the database, optionally save `bill_estimate` + `bill_line` |
+| `VoltSight_ML/predict_from_db.py`, `save_forecast.py`, `predict_example.py` | Earlier versions of the above |
+| `VoltSight_ML/models/` | `daily_v1`, `monthly_v1`, `monthly_intervals_v1` with metadata |
+| `VoltSight_ML/data/` | ESHED-38 dataset (Erbil, 38 houses, 2020–2025) and train/valid/test splits |
+
+### 3.2 Strengths
+
+- The schema enforces the report's rules **in the database itself**: one subsidized meter per user, no decreasing readings unless replaced, no overlapping published tariffs, `model_id` only on projections, notification goes to the meter owner.
+- Uses `NUMERIC` for money and kWh, identity keys, cascading deletes for the privacy law.
+- The ML scripts are careful: time-based splits, validation-based model selection, SHA-256 checks on model files, no duplicate saved forecasts, no stored passwords.
+
+### 3.3 Model results
+
+| Model | LightGBM MAE | Simple baseline MAE | Verdict |
+|---|---|---|---|
+| Month-end consumption | 46.5 kWh | 48.1 kWh (daily average × days) | ~3% better |
+| Month-end energy bill | 5.96 JD | 6.24 JD | ~4% better |
+| Next-day consumption | 5.74 kWh | 5.70 kWh (7-day average) | **Worse** than baseline |
+
+| Range model (target 90%) | Validation coverage | Test coverage |
+|---|---|---|
+| All days | 86.0% | 89.6% |
+| Day 28 | 81.4% | 88.8% |
+
+### 3.4 Issues found
+
+| # | Issue | Impact |
+|---|---|---|
+| 1 | **Subsidized tariff not implemented anywhere.** All scripts accept only `NON_SUBSIDIZED` meters; no fixed deduction or ceiling code. | FR-13, FR-14, NFR-01 unmet; main audience not served |
+| 2 | **Demo data not reproducible.** Tariff `SEED-JO-RESIDENTIAL-2026-V1`, meter `SEED-JO-2026-12`, daily consumption, governorates and companies are not created by any file. Alert scripts hardcode `bill_id = 56/57` and a 60 JD budget. | Nothing runs on a fresh database |
+| 3 | **Model barely beats baselines**, and it is trained on Erbil (Iraq) data, not Jordan (`jordan_validated: false`). | Must be presented honestly in the report |
+| 4 | **Forecast only works on days 7, 14, 21, 28** with 30 consecutive days of data. The daily-average fallback from UC-05 is not written. | FR-19 limited |
+| 5 | Missing: reading → daily consumption conversion, "above forecast high" alert (FR-21), tier warning (FR-16, FR-20), tariff activation with test cases (UC-10). | Several FRs unmet |
+| 6 | Housekeeping: `.sql.sql` file names, duplicated tier-billing code in 3 scripts, outdated scripts, usage notes pointing to `C:\Users\pc\VoltSight_ML`. | Tidiness |
+
+These gaps will be closed in backend Steps 3, 4, 6 and 7.
+
+---
+
+## 4. Backend: architecture and agreed decisions
+
+### 4.1 Projects
+
+| Folder | Project file | Namespace | Role |
+|---|---|---|---|
+| `VoltsightCore` | `VoltsightCore.csproj` | `VoltSight.Core` | Domain: entities and **interfaces only** |
+| `voltsigtInfra` | `voltsightInfra.csproj` | `VoltSight.Infrastructure` | **All implementations**: EF Core, repositories, services |
+| `voltsight` | `voltsight.csproj` | `VoltSight.Api` | ASP.NET Core Web API: controllers, middleware, startup |
+
+References: Core → nothing; Infra → Core; API → Core + Infra.
+
+### 4.2 Decisions made with you
+
+| # | Your request | What was done |
+|---|---|---|
+| 1 | Build the backend with ASP.NET and Onion architecture | 3 layers, dependencies point inward |
+| 2 | Separate files and classes; use interfaces and DI | One class per file; every class used through an interface; all registrations in one DI method |
+| 3 | Each entity and the base functions get a separate class and interface | Base interfaces + 21 per-entity repository interfaces and classes; base service + 21 per-entity service interfaces and classes |
+| 4 | Folders organized **by type** (chosen over by-entity) | `Entities/`, `Repositories/`, `Services/` |
+| 5 | Core `Repositories/` and `Services/` hold the **interfaces**; Infra `Repositories/` and `Services/` hold the **implementations** | Done, with the same folder names on both sides |
+| 6 | A detailed document after each step | `docs/Step-00-Foundation.md`, plus this progress report |
+| 7 | Split the work into small groups of related FRs | 9 steps (Section 5) |
+
+### 4.3 Technical decisions
+
+| Decision | Reason |
+|---|---|
+| .NET 10 (LTS) | Matches the projects you created; 11.x packages were rejected as incompatible |
+| EF Core 10 + Npgsql, **database-first** (no migrations) | `create_voltsight_schema.sql` already has triggers, partial unique indexes and an exclusion constraint. EF only maps the tables. |
+| Snake-case naming convention | `ReadingKwh` ↔ `reading_kwh` automatically |
+| `decimal` for kWh and JD | Exact bills (NFR-01) |
+| Text constants instead of enums | Match the database's uppercase strings exactly |
+| No repository factory in the unit of work | Constructor injection keeps every dependency visible and testable |
+| Password in .NET user secrets | Never stored in the project or Git |
+| Scalar UI for testing | Browse and call endpoints at `/scalar` |
+
+---
+
+## 5. Backend: build plan (FR groups)
+
+| Step | Group | Requirements | Status |
+|---|---|---|---|
+| **0** | Foundation | — | ✅ Done |
+| **1** | Accounts & authentication | FR-01–05, NFR-03, NFR-04 | ✅ Done |
+| 2 | Meters, household profile, lookup data | FR-06–08 | ⏭ Next |
+| 3 | Readings & daily consumption | FR-09–12 | Planned |
+| 4 | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | Planned |
+| 5 | Analytics & charts | FR-17–18 | Planned |
+| 6 | Forecasting (uses the Python model) | FR-19, FR-26 | Planned |
+| 7 | Alerts & notifications | FR-20–22 | Planned |
+| 8 | Appliances & admin reference data | FR-23, FR-25 | Planned |
+
+---
+
+## 6. Backend: Step 0 completed
+
+Full detail is in [`Step-00-Foundation.md`](Step-00-Foundation.md). Summary:
+
+### 6.1 Folder structure
+
+```
+voltsight/
+├── voltsight.slnx
+├── docs/
+│   ├── Progress-Report.md                    this file
+│   └── Step-00-Foundation.md
+├── VoltsightCore/                            INTERFACES + DOMAIN
+│   ├── Entities/                  21         one class per table
+│   ├── Constants/                  6         DB allowed values
+│   ├── Exceptions/                 4         404 / 400 / 409 / 403
+│   ├── Repositories/
+│   │   ├── Base/                   4         IReadRepository, IWriteRepository, IRepository, IUnitOfWork
+│   │   └── I<Entity>Repository    21
+│   └── Services/
+│       ├── Base/                   1         IBaseService
+│       └── I<Entity>Service       21
+├── voltsigtInfra/                            IMPLEMENTATIONS
+│   ├── DependencyInjection.cs                AddInfrastructure(): all registrations
+│   ├── Data/
+│   │   ├── VoltSightDbContext.cs
+│   │   └── Configurations/        21         EF mapping per entity
+│   ├── Persistence/UnitOfWork.cs
+│   ├── Repositories/
+│   │   ├── Base/Repository.cs      1
+│   │   └── <Entity>Repository     21
+│   └── Services/
+│       ├── Base/BaseService.cs     1
+│       └── <Entity>Service        21
+└── voltsight/                                API
+    ├── Program.cs
+    ├── appsettings.json
+    ├── Properties/launchSettings.json
+    ├── Controllers/HealthController.cs
+    └── Middleware/ExceptionHandlingMiddleware.cs
+```
+
+### 6.2 What each part does
+
+| Part | Description |
+|---|---|
+| **Entities** | Plain C# classes matching the 21 tables. `AppUser` = report's USER (`user` is reserved in PostgreSQL). |
+| **Repository interfaces** | `IRepository<T>` = read (get, list, first, any, count) + write (add, add range, update, remove). `IUserRepository` adds email lookup; `IMeterRepository` adds meters-by-user and the one-subsidized-meter check (FR-07). |
+| **Service interfaces** | `IBaseService<T>`: get by id (throws 404), get all, create, update, delete. One interface per entity extends it. |
+| **Repository implementations** | Abstract `Repository<T>` written once with EF Core; 21 entity classes inherit it. |
+| **Service implementations** | Abstract `BaseService<T>` written once; methods are `virtual` so entity services can override them to add rules. Each entity service receives its own typed repository. |
+| **Unit of work** | Commits changes from all repositories at once; can run several steps in one transaction. |
+| **DbContext + configurations** | Map entities to the existing tables: keys, composite keys, identity columns, unique indexes, relationships, delete rules, and the database triggers (`reading`, `notification`, `bill_estimate`). |
+| **Exception middleware** | Turns errors into standard JSON (RFC 7807). Business exceptions → 404/400/409/403. PostgreSQL trigger errors → 400 with the trigger's message; unique violations → 409; anything else → 500 with details hidden. |
+| **Health check** | `GET /api/health/db` goes controller → service → repository → database and lists the subscriber categories. |
+
+### 6.3 Request flow
+
+```
+HTTP request
+  → Controller                     (voltsight)
+  → I<Entity>Service               (Core interface)
+      ↳ <Entity>Service            (Infra implementation)
+  → I<Entity>Repository            (Core interface)
+      ↳ <Entity>Repository         (Infra implementation)
+  → VoltSightDbContext (EF Core)   (Infra)
+  → PostgreSQL                     (triggers and constraints still apply)
+```
+
+### 6.4 Packages (resolved versions)
+
+| Project | Package | Version |
+|---|---|---|
+| Infra | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 |
+| Infra | EFCore.NamingConventions | 10.0.1 |
+| API | Microsoft.AspNetCore.OpenApi | 10.0.16 |
+| API | Scalar.AspNetCore | 3.5.0 |
+| Core | — | none |
+
+### 6.5 Verification
+
+| Check | Result |
+|---|---|
+| `dotnet build voltsight.slnx` | Succeeded, **0 warnings, 0 errors** |
+| Startup DI validation | All 21 services, 21 repositories and the unit of work resolved |
+| `GET /openapi/v1.json` | 200 OK |
+| `GET /api/health/db` without a password | Clean error JSON; log shows the query reached PostgreSQL and only the password was missing |
+| `GET /api/health/db` with the password | **Pending:** you need to set the user secret (Section 8) |
+
+### 6.6 How the structure evolved
+
+| Revision | Change | Why |
+|---|---|---|
+| 1 | Generic `IRepository<T>` and a unit of work that created repositories | First version |
+| 2 | Split into read/write interfaces; one repository interface and class per entity; removed the repository factory | Your request: separate class and interface per entity and for the base functions |
+| 3 | Added base service + one service interface and class per entity | Your request: folders for entities, services, repositories (by type) |
+| 4 | Moved all implementations to Infra; Core holds only interfaces in `Repositories/` and `Services/` | Your request: Core defines, Infra implements |
+
+---
+
+## 6A. Backend: Step 1 completed
+
+Full detail, including **a line-by-line explanation of all 41 new and changed files**, is in [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md). Summary:
+
+### 6A.1 Requirements met
+
+| Req. | How |
+|---|---|
+| FR-01 | `POST /api/auth/register`: validated name, email, Jordanian mobile, strong password; email stored lower-case; duplicate → 409 |
+| FR-02 | `acceptPrivacyNotice` must be true or no account is created; `consent_at` saved |
+| FR-03 | Login → 60-minute JWT; logout revokes the token; forgot/reset password with a single-use 30-minute code |
+| FR-04 | `GET`/`PUT /api/users/me`: name, mobile, language (ar/en) |
+| FR-05 | `DELETE /api/users/me` with password; database cascade removes all the user's data |
+| NFR-03 | BCrypt (cost 12); HTTPS redirect; HSTS in production |
+| NFR-04 | Consent required and time-stamped; full deletion |
+
+### 6A.2 New pieces (Core interface → Infra implementation)
+
+| Core `Services/` | Infra `Services/` |
+|---|---|
+| `IPasswordHasher` | `BcryptPasswordHasher` |
+| `ITokenService` | `JwtTokenService` |
+| `IRevokedTokenStore` | `InMemoryRevokedTokenStore` |
+| `ICurrentUserService` | `CurrentUserService` |
+| `IEmailSender` | `LogEmailSender` (writes emails to the console) |
+| `IAuthService` | `AuthService` |
+| `IUserService` (extended) | `UserService` (extended) |
+
+Plus Core `DTOs/Auth`, `DTOs/Users`, `Validation/`; Infra `Settings/JwtSettings`, `Mappings/UserMappings`; API `AuthController`, `UsersController` and `Extensions/` (JWT, rate limiting, OpenAPI Bearer).
+
+### 6A.3 Endpoints
+
+| Method | URL | Login? |
+|---|---|---|
+| POST | `/api/auth/register` | No |
+| POST | `/api/auth/login` | No |
+| POST | `/api/auth/logout` | Yes |
+| POST | `/api/auth/forgot-password` | No |
+| POST | `/api/auth/reset-password` | No |
+| GET / PUT / DELETE | `/api/users/me` | Yes |
+| POST | `/api/users/me/change-password` | Yes |
+
+All other endpoints now **require login by default**.
+
+### 6A.4 Security highlights
+
+- Same error and same timing for unknown email and wrong password; forgot-password always returns 202.
+- 10 auth requests per minute per IP, then 429.
+- Reset codes use a different audience (cannot log in) and stop working once the password changes.
+- JWT signing key stored in user secrets (generated during this step), validated at startup.
+- Vulnerable indirect package `Microsoft.Bcl.Cryptography` 10.0.2 replaced with patched 10.0.16.
+
+### 6A.5 Verification
+
+| Check | Result |
+|---|---|
+| Build | 0 warnings, 0 errors |
+| Service checks (real classes + fake repository) | **32/32 passed** |
+| Live API checks (401s, validation, consent, logout, rate limit, OpenAPI) | **11/11 as expected** |
+| Full round-trip with PostgreSQL | Pending: needs the connection-string password |
+
+---
+
+## 7. Questions answered during the work
+
+**How do I give Claude external files?**
+Paste the full path in a message, drag a file into the terminal, use `@` for files in the project, paste images with Alt+V, or run `/add-dir` for another folder.
+
+**Why the `Base` folder?**
+It holds the generic code every entity shares (`IRepository<T>`, `Repository<T>`, `IBaseService<T>`, `BaseService<T>`, `IUnitOfWork`), kept apart from the 21 entity-specific files. The base code is written once instead of 21 times. The folder itself is only organization and can be removed without changing any code.
+
+**Why does each entity have a configuration class if we do not use EF Core?**
+We **do** use EF Core, to read and write data. We only do not use its **migrations** (creating tables). The configuration classes describe how each **entity** maps to its existing table (names, keys, identity columns, triggers); they are not repository configurations. Decision: **keep EF Core**.
+
+**Are we using EF Core?**
+Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it maps the tables created by your SQL script and never runs migrations, so all your triggers and constraints stay in force. Core has no EF code, so the data technology could be swapped by rewriting only Infra.
+
+---
+
+## 8. Environment and how to run
+
+| Item | Value |
+|---|---|
+| OS | Windows 11 Pro |
+| .NET SDK | 11.0.101 (projects target .NET 10) |
+| PostgreSQL | Running locally on port 5432, database `voltsight`, user `postgres` |
+| API URLs | `http://localhost:5254`, `https://localhost:7074` |
+
+**Steps**
+
+1. Make sure `create_voltsight_schema.sql` has been run on the `voltsight` database.
+2. Store the connection string once (in the solution folder):
+   ```
+   dotnet user-secrets set "ConnectionStrings:VoltSight" "Host=localhost;Port=5432;Database=voltsight;Username=postgres;Password=YOUR_PASSWORD" --project voltsight
+   ```
+3. Run the `voltsight` project from Visual Studio, or `dotnet run --project voltsight`.
+4. Open `http://localhost:5254/scalar` and call **GET /api/health/db**.
+
+---
+
+## 9. Open issues and to-do list
+
+### Backend
+- [ ] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
+- [ ] Run the Step 1 manual test in Scalar (`Step-01-Accounts-Auth.md`, Section 11).
+- [ ] Optional: rename the `voltsigtInfra` folder to `voltsightInfra` (missing "h").
+- [ ] Pin exact NuGet versions (currently `10.*`) before submission.
+- [x] Add authentication (Step 1).
+- [ ] Later: real email sending (SMTP), persistent logout list, refresh tokens (see Step 1 limitations).
+
+### Report
+- [ ] Fix "lternative" in UC-10.
+- [ ] Fill in the supervisor name.
+- [ ] Note that only the main use cases are detailed.
+- [ ] State the tier boundary rule (lower exclusive, upper inclusive).
+- [ ] Add `SUBSCRIBER_CATEGORY` seed data to Section 7.3.
+- [ ] Present model accuracy honestly: small gain over baseline, trained on Erbil data.
+
+### Database / ML
+- [ ] Write a seed script that builds all demo data from scratch.
+- [ ] Remove hardcoded `bill_id` values from the alert scripts.
+- [ ] Rename `.sql.sql` files.
+- [ ] Remove or archive the older scripts (`predict_from_db.py`, `save_forecast.py`).
+
+---
+
+## 10. Next step
+
+**Step 2: Meters, household profile and lookup data**
+
+| FR | Feature |
+|---|---|
+| FR-06 | Add, edit and delete meters (number, company, governorate, category) |
+| FR-07 | Allow only one subsidized meter per user |
+| FR-08 | Household profile per meter (occupants, area, AC, heating, water heater) |
+| — | Lookup endpoints for the app's dropdowns: governorates, distribution companies, subscriber categories |
+| — | Ownership check: users can only see and change their own meters (403 otherwise) |
