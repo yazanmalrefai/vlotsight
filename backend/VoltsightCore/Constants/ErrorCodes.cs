@@ -19,4 +19,16 @@ public static class ErrorCodes
     public const string MeterNumberTaken = "METER_NUMBER_TAKEN";
     public const string SubsidizedMeterExists = "SUBSIDIZED_METER_EXISTS";
     public const string InvalidReference = "INVALID_REFERENCE";
+
+    // Step 3: readings
+    public const string ReadingNotFound = "READING_NOT_FOUND";
+    public const string ReadingDecreased = "READING_DECREASED";
+    public const string ReadingAboveNext = "READING_ABOVE_NEXT";
+    public const string ReadingInFuture = "READING_IN_FUTURE";
+    public const string ReadingTooOld = "READING_TOO_OLD";
+    public const string ReadingDuplicateTime = "READING_DUPLICATE_TIME";
+    public const string ReadingMarksReplacement = "READING_MARKS_REPLACEMENT";
+    public const string MeterNotSimulated = "METER_NOT_SIMULATED";
+    public const string ReadingsUpToDate = "READINGS_UP_TO_DATE";
+    public const string InvalidDateRange = "INVALID_DATE_RANGE";
 }
