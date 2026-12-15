@@ -2,8 +2,8 @@
 
 | Item                               | Value                                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Version**                        | 2.0.0: full project (FR-01 to FR-26)                                                     |
-| **Date**                           | 14 December 2026                                                                         |
+| **Version**                        | 2.1.0: full project (FR-01 to FR-26); FR-01 to FR-08 are LIVE                            |
+| **Date**                           | 15 December 2026                                                                         |
 | **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API) |
 | **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                           |
 
@@ -23,8 +23,8 @@
 3. Requirements → endpoints map
 4. All endpoints (summary)
 5. Accounts and profile: FR-01 to FR-05 🟢
-6. Lookups (dropdown data) 🟡
-7. Meters and household profile: FR-06 to FR-08 🟡
+6. Lookups (dropdown data) 🟢
+7. Meters and household profile: FR-06 to FR-08 🟢
 8. Readings and consumption: FR-09 to FR-12 🟡
 9. Bill estimate: FR-13 to FR-16 🟡
 10. Charts and comparison: FR-17, FR-18 🟡
@@ -111,9 +111,9 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-03  | Log in, log out, reset password                | M        | `POST /api/auth/login`, `/logout`, `/forgot-password`, `/reset-password` | 🟢     |
 | FR-04  | Edit profile and language                      | S        | `GET`/`PUT /api/users/me`                                                | 🟢     |
 | FR-05  | Delete account and all data                    | M        | `DELETE /api/users/me`                                                   | 🟢     |
-| FR-06  | Add, edit, delete meters                       | M        | `/api/meters` (GET, POST, PUT, DELETE) + `/api/lookups/*`                | 🟡     |
-| FR-07  | Only one subsidized meter per user             | M        | `POST`/`PUT /api/meters` (rule)                                          | 🟡     |
-| FR-08  | Household profile per meter                    | S        | `GET`/`PUT /api/meters/{id}/household-profile`                           | 🟡     |
+| FR-06  | Add, edit, delete meters                       | M        | `/api/meters` (GET, POST, PUT, DELETE) + `/api/lookups/*`                | 🟢     |
+| FR-07  | Only one subsidized meter per user             | M        | `POST`/`PUT /api/meters` (rule)                                          | 🟢     |
+| FR-08  | Household profile per meter                    | S        | `GET`/`PUT /api/meters/{id}/household-profile`                           | 🟢     |
 | FR-09  | Enter a reading with date and time             | M        | `POST /api/meters/{id}/readings`                                         | 🟡     |
 | FR-10  | Reject lower reading unless meter replaced     | M        | `POST .../readings` (`isReplacement`)                                    | 🟡     |
 | FR-11  | Simulated readings for a demo meter            | M        | `POST /api/meters/{id}/readings/simulate`                                | 🟡     |
@@ -157,22 +157,22 @@ A user can only see and change **their own** meters and everything under them (r
 
 | #   | Method | Path                                | Token | FR  | Status |
 | --- | ------ | ----------------------------------- | ----- | --- | ------ |
-| 11  | GET    | `/api/lookups/governorates`         | User  | 06  | 🟡     |
-| 12  | GET    | `/api/lookups/companies`            | User  | 06  | 🟡     |
-| 13  | GET    | `/api/lookups/categories`           | User  | 06  | 🟡     |
+| 11  | GET    | `/api/lookups/governorates`         | User  | 06  | 🟢     |
+| 12  | GET    | `/api/lookups/companies`            | User  | 06  | 🟢     |
+| 13  | GET    | `/api/lookups/categories`           | User  | 06  | 🟢     |
 | 14  | GET    | `/api/lookups/appliance-references` | User  | 23  | 🟡     |
 
 #### Meters
 
 | #   | Method | Path                                      | Token | FR     | Status |
 | --- | ------ | ----------------------------------------- | ----- | ------ | ------ |
-| 15  | GET    | `/api/meters`                             | User  | 06     | 🟡     |
-| 16  | GET    | `/api/meters/{meterId}`                   | User  | 06     | 🟡     |
-| 17  | POST   | `/api/meters`                             | User  | 06, 07 | 🟡     |
-| 18  | PUT    | `/api/meters/{meterId}`                   | User  | 06, 07 | 🟡     |
-| 19  | DELETE | `/api/meters/{meterId}`                   | User  | 06     | 🟡     |
-| 20  | GET    | `/api/meters/{meterId}/household-profile` | User  | 08     | 🟡     |
-| 21  | PUT    | `/api/meters/{meterId}/household-profile` | User  | 08     | 🟡     |
+| 15  | GET    | `/api/meters`                             | User  | 06     | 🟢     |
+| 16  | GET    | `/api/meters/{meterId}`                   | User  | 06     | 🟢     |
+| 17  | POST   | `/api/meters`                             | User  | 06, 07 | 🟢     |
+| 18  | PUT    | `/api/meters/{meterId}`                   | User  | 06, 07 | 🟢     |
+| 19  | DELETE | `/api/meters/{meterId}`                   | User  | 06     | 🟢     |
+| 20  | GET    | `/api/meters/{meterId}/household-profile` | User  | 08     | 🟢     |
+| 21  | PUT    | `/api/meters/{meterId}/household-profile` | User  | 08     | 🟢     |
 
 #### Readings & consumption
 
@@ -363,7 +363,7 @@ All three fields required; email cannot be changed.
 
 ---
 
-## 6. Lookups (dropdown data) 🟡 DRAFT
+## 6. Lookups (dropdown data) 🟢 LIVE
 
 Small lists for the app's pickers. Cache them for the session.
 
@@ -391,15 +391,15 @@ Small lists for the app's pickers. Cache them for the session.
 ```json
 [
   { "categoryCode": "SUBSIDIZED", "nameEn": "Subsidized", "nameAr": "مدعوم",
-    "description": "Jordanian family, one meter only", "hasFixedDeduction": true, "applyCeiling": true },
+    "hasFixedDeduction": true, "applyCeiling": true },
   { "categoryCode": "NON_SUBSIDIZED", "nameEn": "Non-subsidized", "nameAr": "غير مدعوم",
-    "description": "Non-Jordanians, second meters, empty homes", "hasFixedDeduction": false, "applyCeiling": false },
+    "hasFixedDeduction": false, "applyCeiling": false },
   { "categoryCode": "SERVICE_METER", "nameEn": "Service meter", "nameAr": "عداد خدمات",
-    "description": "Building common services", "hasFixedDeduction": false, "applyCeiling": false }
+    "hasFixedDeduction": false, "applyCeiling": false }
 ]
 ```
 
-### 6.4 `GET /api/lookups/appliance-references?type=AIR_CONDITIONER` → 200
+### 6.4 `GET /api/lookups/appliance-references?type=AIR_CONDITIONER` → 200 🟡 DRAFT
 
 `type` is optional.
 
@@ -413,7 +413,7 @@ Small lists for the app's pickers. Cache them for the session.
 
 ---
 
-## 7. Meters and household profile: FR-06 to FR-08 🟡 DRAFT
+## 7. Meters and household profile: FR-06 to FR-08 🟢 LIVE
 
 ### 7.1 `Meter` object
 
@@ -427,10 +427,11 @@ Small lists for the app's pickers. Cache them for the session.
   "governorate": { "govCode": "AM", "nameEn": "Amman", "nameAr": "عمّان" },
   "isSimulated": false,
   "hasHouseholdProfile": true,
-  "lastReading": { "readingId": 305, "readingKwh": 18452.300, "readingAt": "2026-12-13T19:30:00+03:00" }
+  "lastReading": { "readingId": 305, "readingKwh": 18452.300, "readingAt": "2026-12-13T16:30:00+00:00" }
 }
 ```
 
+Times are returned in UTC (`+00:00`); call `.toLocal()` in Dart to show them in Jordan time.
 `lastReading` is `null` until the first reading.
 
 ### 7.2 List: `GET /api/meters` → 200 `Meter[]`
@@ -479,12 +480,14 @@ Small lists for the app's pickers. Cache them for the session.
 
 Show `notice` to the user when `categoryAdjusted` is `true`.
 
-Errors: **400** fields · **409** "This meter number is already registered for this company."
+The `Location` header contains the address of the new meter. `notice` is in English; when the app is in Arabic, show your own text when `categoryAdjusted` is `true`.
+
+Errors: **400** fields · **400** `INVALID_REFERENCE` (unknown company, governorate or category) · **409** `METER_NUMBER_TAKEN` "This meter number is already registered for this company." · rarely **409** `SUBSIDIZED_METER_EXISTS`, when two subsidized meters are added at the same moment: send the request again.
 
 ### 7.5 Edit: `PUT /api/meters/{meterId}`
 
 Same body as add, without `isSimulated`. **200 → `Meter`**.
-Changing to `SUBSIDIZED` while another meter is subsidized → **409** "You already have a subsidized meter." (on edit the category is not changed silently).
+Changing to `SUBSIDIZED` while another meter is subsidized → **409** `SUBSIDIZED_METER_EXISTS` "You already have a subsidized meter." (on edit the category is not changed silently).
 
 ### 7.6 Delete: `DELETE /api/meters/{meterId}` → **204**
 
@@ -492,9 +495,9 @@ Deletes the meter and all its readings, bills, alert rules, alerts and appliance
 
 ### 7.7 Household profile: FR-08
 
-`GET /api/meters/{meterId}/household-profile` → **200** or **404** (not filled in yet).
+`GET /api/meters/{meterId}/household-profile` → **200**, or **404** `HOUSEHOLD_PROFILE_NOT_FOUND` (not filled in yet: show an empty form).
 
-`PUT /api/meters/{meterId}/household-profile` (creates or replaces) → **200**:
+`PUT /api/meters/{meterId}/household-profile` (creates or replaces) → **200** with the saved profile. Fields left out are cleared, so always send all of them:
 
 ```json
 {
@@ -506,13 +509,13 @@ Deletes the meter and all its readings, bills, alert rules, alerts and appliance
 }
 ```
 
-| Field             | Rules                                         |
-| ----------------- | --------------------------------------------- |
-| `occupants`       | optional, integer ≥ 1                         |
-| `areaM2`          | optional, number > 0                          |
-| `hasAc`           | optional, bool                                |
-| `waterHeaterType` | optional: `ELECTRIC`, `SOLAR`, `GAS`, `NONE`  |
-| `heatingType`     | optional: `ELECTRIC`, `GAS`, `DIESEL`, `NONE` |
+| Field             | Rules                                          |
+| ----------------- | ---------------------------------------------- |
+| `occupants`       | optional, integer ≥ 1                          |
+| `areaM2`          | optional, number ≥ 0.01, saved with 2 decimals |
+| `hasAc`           | optional, bool                                 |
+| `waterHeaterType` | optional: `ELECTRIC`, `SOLAR`, `GAS`, `NONE`   |
+| `heatingType`     | optional: `ELECTRIC`, `GAS`, `DIESEL`, `NONE`  |
 
 ---
 
@@ -1105,7 +1108,7 @@ Errors: **409** `TARIFF_NOT_TESTED` (last test missing or failed) · **409** `TA
 }
 ```
 
-**B. Business / auth errors:** readable `detail`, and (🟡 from Step 2 on) a stable `code` for the app to switch on:
+**B. Business / auth errors:** readable `detail`, and a stable `code` for the app to switch on:
 
 ```json
 {
@@ -1117,7 +1120,7 @@ Errors: **409** `TARIFF_NOT_TESTED` (last test missing or failed) · **409** `TA
 }
 ```
 
-> 🟢 LIVE endpoints do not send `code` yet; it will be added. Until then use `status` + `detail`.
+> Switch on `code`, not on `detail`: the text of `detail` may be reworded. A few rare errors have no `code`, so always keep a fallback that shows `detail`.
 
 ### 16.2 Status codes
 
@@ -1134,28 +1137,34 @@ Errors: **409** `TARIFF_NOT_TESTED` (last test missing or failed) · **409** `TA
 
 > A **401 from a missing/expired token has no body**; only the login 401 has `detail`.
 
-### 16.3 Error codes (🟡)
+### 16.3 Error codes
 
-| `code`                    | Status | Endpoint                        | Meaning                                    |
-| ------------------------- | ------ | ------------------------------- | ------------------------------------------ |
-| `CONSENT_REQUIRED`        | 400    | register                        | Privacy notice not accepted                |
-| `EMAIL_TAKEN`             | 409    | register                        | Email already registered                   |
-| `INVALID_CREDENTIALS`     | 401    | login                           | Wrong email or password                    |
-| `ACCOUNT_DISABLED`        | 401    | login                           | Account disabled                           |
-| `INVALID_RESET_CODE`      | 400    | reset-password                  | Code invalid, expired or used              |
-| `WRONG_PASSWORD`          | 400    | change-password, delete account | Password incorrect                         |
-| `METER_NUMBER_TAKEN`      | 409    | meters                          | Number already registered for that company |
-| `SUBSIDIZED_METER_EXISTS` | 409    | edit meter                      | Second subsidized meter                    |
-| `READING_DECREASED`       | 400    | readings                        | Lower than previous; ask about replacement |
-| `READING_IN_FUTURE`       | 400    | readings                        | Date/time in the future                    |
-| `READING_DUPLICATE_TIME`  | 409    | readings                        | Reading already exists at that time        |
-| `METER_NOT_SIMULATED`     | 400    | simulate                        | Meter is not a demo meter                  |
-| `NO_ACTIVE_TARIFF`        | 409    | bills                           | No tariff in force for that date           |
-| `NOT_ENOUGH_DATA`         | 422    | forecast                        | Fewer than 3 days of data this month       |
-| `RULE_EXISTS`             | 409    | alert rules                     | Meter already has a rule of that type      |
-| `TARIFF_NOT_DRAFT`        | 409    | admin tariffs                   | Only drafts can be changed                 |
-| `TARIFF_NOT_TESTED`       | 409    | activate                        | Last test missing or failed                |
-| `TARIFF_OVERLAP`          | 409    | activate                        | Dates overlap another version              |
+The codes for accounts and meters are 🟢 LIVE; the codes from `READING_DECREASED` on are 🟡 DRAFT.
+
+| `code`                        | Status    | Endpoint                                 | Meaning                                    |
+| ----------------------------- | --------- | ---------------------------------------- | ------------------------------------------ |
+| `CONSENT_REQUIRED`            | 400       | register                                 | Privacy notice not accepted                |
+| `EMAIL_TAKEN`                 | 409       | register                                 | Email already registered                   |
+| `INVALID_CREDENTIALS`         | 401       | login                                    | Wrong email or password                    |
+| `ACCOUNT_DISABLED`            | 401       | login                                    | Account disabled                           |
+| `INVALID_RESET_CODE`          | 400       | reset-password                           | Code invalid, expired or used              |
+| `WRONG_PASSWORD`              | 400       | change-password, delete account          | Password incorrect                         |
+| `NOT_FOUND`                   | 404       | all                                      | The account or item no longer exists       |
+| `METER_NOT_FOUND`             | 404       | everything under `/api/meters/{meterId}` | Meter does not exist or is someone else's  |
+| `HOUSEHOLD_PROFILE_NOT_FOUND` | 404       | household profile                        | Not filled in yet                          |
+| `INVALID_REFERENCE`           | 400 / 409 | meters                                   | Unknown company, governorate or category   |
+| `METER_NUMBER_TAKEN`          | 409       | meters                                   | Number already registered for that company |
+| `SUBSIDIZED_METER_EXISTS`     | 409       | edit meter                               | Second subsidized meter                    |
+| `READING_DECREASED`           | 400       | readings                                 | Lower than previous; ask about replacement |
+| `READING_IN_FUTURE`           | 400       | readings                                 | Date/time in the future                    |
+| `READING_DUPLICATE_TIME`      | 409       | readings                                 | Reading already exists at that time        |
+| `METER_NOT_SIMULATED`         | 400       | simulate                                 | Meter is not a demo meter                  |
+| `NO_ACTIVE_TARIFF`            | 409       | bills                                    | No tariff in force for that date           |
+| `NOT_ENOUGH_DATA`             | 422       | forecast                                 | Fewer than 3 days of data this month       |
+| `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type      |
+| `TARIFF_NOT_DRAFT`            | 409       | admin tariffs                            | Only drafts can be changed                 |
+| `TARIFF_NOT_TESTED`           | 409       | activate                                 | Last test missing or failed                |
+| `TARIFF_OVERLAP`              | 409       | activate                                 | Dates overlap another version              |
 
 ---
 
@@ -1197,7 +1206,7 @@ class AuthResponse {
 }
 ```
 
-### 17.2 Common 🟡
+### 17.2 Common
 
 ```dart
 class Paged<T> {
@@ -1218,7 +1227,7 @@ class Lookup {           // governorates, companies, categories
 }
 ```
 
-### 17.3 Meters 🟡
+### 17.3 Meters 🟢
 
 ```dart
 class Meter {
@@ -1248,6 +1257,28 @@ class Meter {
       lastReadingAt: r == null ? null : _t(r['readingAt']),
     );
   }
+}
+
+class MeterCreated {           // response of POST /api/meters
+  final Meter meter;
+  final bool categoryAdjusted; // true → show the notice (FR-07)
+  final String? notice;
+  MeterCreated(this.meter, this.categoryAdjusted, this.notice);
+  factory MeterCreated.fromJson(Map<String, dynamic> j) =>
+      MeterCreated(Meter.fromJson(j['meter']), j['categoryAdjusted'], j['notice']);
+}
+
+class HouseholdProfile {       // same shape for GET and PUT
+  final int? occupants;
+  final double? areaM2;
+  final bool? hasAc;
+  final String? waterHeaterType, heatingType;
+  HouseholdProfile({this.occupants, this.areaM2, this.hasAc, this.waterHeaterType, this.heatingType});
+  factory HouseholdProfile.fromJson(Map<String, dynamic> j) => HouseholdProfile(
+      occupants: j['occupants'] == null ? null : _i(j['occupants']), areaM2: _dn(j['areaM2']),
+      hasAc: j['hasAc'], waterHeaterType: j['waterHeaterType'], heatingType: j['heatingType']);
+  Map<String, dynamic> toJson() => {'occupants': occupants, 'areaM2': areaM2, 'hasAc': hasAc,
+      'waterHeaterType': waterHeaterType, 'heatingType': heatingType};
 }
 ```
 
@@ -1412,10 +1443,16 @@ class VoltSightApi {
   Future<void> deleteAccount(String password) =>
       _call(() => _dio.delete('/api/users/me', data: {'password': password}));
 
-  // ── Meters (DRAFT) ──
+  // ── Meters (LIVE) ──
   Future<List<Meter>> meters() => _call(() => _dio.get('/api/meters'), (d) => _list(d, Meter.fromJson));
-  Future<Map<String, dynamic>> addMeter(Map<String, dynamic> body) =>
-      _call(() => _dio.post('/api/meters', data: body), (d) => d as Map<String, dynamic>);
+  Future<MeterCreated> addMeter(Map<String, dynamic> body) =>
+      _call(() => _dio.post('/api/meters', data: body), (d) => MeterCreated.fromJson(d));
+  Future<Meter> editMeter(int meterId, Map<String, dynamic> body) =>
+      _call(() => _dio.put('/api/meters/$meterId', data: body), (d) => Meter.fromJson(d));
+  Future<void> deleteMeter(int meterId) => _call(() => _dio.delete('/api/meters/$meterId'));
+  Future<HouseholdProfile> saveHouseholdProfile(int meterId, HouseholdProfile p) =>
+      _call(() => _dio.put('/api/meters/$meterId/household-profile', data: p.toJson()),
+          (d) => HouseholdProfile.fromJson(d));
 
   // ── Readings (DRAFT) ──
   Future<Map<String, dynamic>> addReading(int meterId, double kwh, DateTime at, {bool replacement = false}) =>
@@ -1475,7 +1512,8 @@ String? validateHours(String v) {
 
 ## 20. Changelog
 
-| Version | Date       | Change                                                                                                                                   |
-| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0.0   | 2026-12-14 | Accounts & authentication (10 endpoints, LIVE)                                                                                           |
-| 2.0.0   | 2026-12-14 | Full project contract: 54 DRAFT endpoints for FR-06 to FR-26, error `code` values, dashboard, push devices, Dart models for all features |
+| Version | Date       | Change                                                                                                                                                                                                                                                                                        |
+| ------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0.0   | 2026-12-14 | Accounts & authentication (10 endpoints, LIVE)                                                                                                                                                                                                                                                |
+| 2.0.0   | 2026-12-14 | Full project contract: 54 DRAFT endpoints for FR-06 to FR-26, error `code` values, dashboard, push devices, Dart models for all features                                                                                                                                                      |
+| 2.1.0   | 2026-12-15 | FR-06 to FR-08 are LIVE: 3 lookups, 5 meter and 2 household profile endpoints (20 of 64 LIVE). All LIVE endpoints now send `code`. New codes: `NOT_FOUND`, `METER_NOT_FOUND`, `HOUSEHOLD_PROFILE_NOT_FOUND`, `INVALID_REFERENCE`. Removed `description` from categories (not in the database) |
