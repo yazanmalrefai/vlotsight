@@ -8,6 +8,7 @@ public class TariffVersionConfiguration : IEntityTypeConfiguration<TariffVersion
 {
     public void Configure(EntityTypeBuilder<TariffVersion> b)
     {
+        b.ToTable("tariff_version");
         b.HasKey(x => x.VersionId);
         b.Property(x => x.VersionId).UseIdentityAlwaysColumn();
     }

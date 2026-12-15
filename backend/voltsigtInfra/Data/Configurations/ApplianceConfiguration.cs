@@ -8,6 +8,7 @@ public class ApplianceConfiguration : IEntityTypeConfiguration<Appliance>
 {
     public void Configure(EntityTypeBuilder<Appliance> b)
     {
+        b.ToTable("appliance");
         b.HasKey(x => x.ApplianceId);
         b.Property(x => x.ApplianceId).UseIdentityAlwaysColumn();
         b.HasOne(x => x.Meter).WithMany().HasForeignKey(x => x.MeterId).OnDelete(DeleteBehavior.Cascade);

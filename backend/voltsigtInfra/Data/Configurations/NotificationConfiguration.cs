@@ -15,6 +15,6 @@ public class NotificationConfiguration : IEntityTypeConfiguration<Notification>
         b.HasOne(x => x.Alert).WithOne(a => a.Notification)
             .HasForeignKey<Notification>(x => x.AlertId).OnDelete(DeleteBehavior.Cascade);
         // Database trigger checks that the recipient owns the alerted meter.
-        b.ToTable(t => t.HasTrigger("notification_check_owner"));
+        b.ToTable("notification", t => t.HasTrigger("notification_check_owner"));
     }
 }

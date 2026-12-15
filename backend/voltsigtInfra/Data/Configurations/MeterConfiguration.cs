@@ -8,6 +8,7 @@ public class MeterConfiguration : IEntityTypeConfiguration<Meter>
 {
     public void Configure(EntityTypeBuilder<Meter> b)
     {
+        b.ToTable("meter");
         b.HasKey(x => x.MeterId);
         b.Property(x => x.MeterId).UseIdentityAlwaysColumn();
         b.HasIndex(x => new { x.CompanyId, x.MeterNumber }).IsUnique();

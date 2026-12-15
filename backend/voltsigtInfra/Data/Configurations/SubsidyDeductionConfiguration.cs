@@ -8,6 +8,7 @@ public class SubsidyDeductionConfiguration : IEntityTypeConfiguration<SubsidyDed
 {
     public void Configure(EntityTypeBuilder<SubsidyDeduction> b)
     {
+        b.ToTable("subsidy_deduction");
         b.HasKey(x => x.DeductionId);
         b.Property(x => x.DeductionId).UseIdentityAlwaysColumn();
         b.HasOne(x => x.Version).WithMany(v => v.Deductions).HasForeignKey(x => x.VersionId);

@@ -8,6 +8,7 @@ public class DistributionCompanyConfiguration : IEntityTypeConfiguration<Distrib
 {
     public void Configure(EntityTypeBuilder<DistributionCompany> b)
     {
+        b.ToTable("distribution_company");
         b.HasKey(x => x.CompanyId);
         b.Property(x => x.CompanyId).UseIdentityAlwaysColumn();
         b.HasIndex(x => x.Code).IsUnique();

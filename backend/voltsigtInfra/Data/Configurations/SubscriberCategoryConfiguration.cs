@@ -8,6 +8,7 @@ public class SubscriberCategoryConfiguration : IEntityTypeConfiguration<Subscrib
 {
     public void Configure(EntityTypeBuilder<SubscriberCategory> b)
     {
+        b.ToTable("subscriber_category");
         b.HasKey(x => x.CategoryCode);
         b.Property(x => x.CategoryCode).HasMaxLength(30);
     }

@@ -8,6 +8,7 @@ public class TariffTierConfiguration : IEntityTypeConfiguration<TariffTier>
 {
     public void Configure(EntityTypeBuilder<TariffTier> b)
     {
+        b.ToTable("tariff_tier");
         b.HasKey(x => x.TierId);
         b.Property(x => x.TierId).UseIdentityAlwaysColumn();
         b.HasIndex(x => new { x.VersionId, x.CategoryCode, x.TierNo }).IsUnique();
