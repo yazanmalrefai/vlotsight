@@ -29,4 +29,8 @@ public class BillEstimateRepository(VoltSightDbContext db) : Repository<BillEsti
             .Include(b => b.Lines)
             .Where(b => (meterId == null || b.MeterId == meterId) && (from == null || b.PeriodStart >= from))
             .ToListAsync(ct);
+
+    public Task<BillEstimate?> GetProjectionForUpdateAsync(long meterId, DateOnly month, CancellationToken ct = default) =>
+        Set.Include(b => b.Lines)
+            .FirstOrDefaultAsync(b => b.IsProjection && b.MeterId == meterId && b.PeriodStart == month, ct);
 }

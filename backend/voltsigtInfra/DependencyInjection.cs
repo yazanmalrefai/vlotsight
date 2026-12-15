@@ -5,6 +5,7 @@ using VoltSight.Core.Repositories;
 using VoltSight.Core.Repositories.Base;
 using VoltSight.Core.Services;
 using VoltSight.Infrastructure.Data;
+using VoltSight.Infrastructure.Forecasting;
 using VoltSight.Infrastructure.Persistence;
 using VoltSight.Infrastructure.Repositories;
 using VoltSight.Infrastructure.Services;
@@ -31,6 +32,7 @@ public static class DependencyInjection
         services.AddConsumptionServices();
         services.AddBillServices();
         services.AddAnalyticsServices();
+        services.AddForecastServices();
 
         return services;
     }
@@ -107,6 +109,14 @@ public static class DependencyInjection
     {
         services.AddScoped<IUsagePricer, UsagePricer>();
         services.AddScoped<IAnalyticsService, AnalyticsService>();
+    }
+
+    /// <summary>Step 6: the forecast. The models stay in memory, so the store is a singleton.</summary>
+    private static void AddForecastServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IForecastModelStore, ForecastModelStore>();
+        services.AddSingleton<IMonthForecaster, MonthForecaster>();
+        services.AddScoped<IForecastService, ForecastService>();
     }
 
     /// <summary>Step 1: authentication support services.</summary>
