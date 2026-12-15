@@ -1,3 +1,4 @@
+using VoltSight.Core.Constants;
 using VoltSight.Core.DTOs.Users;
 using VoltSight.Core.Entities;
 using VoltSight.Core.Exceptions;
@@ -40,7 +41,7 @@ public class UserService(
         var user = await GetByIdAsync([userId], ct);
 
         if (!passwordHasher.Verify(request.CurrentPassword, user.PasswordHash))
-            throw new BusinessRuleException("The current password is incorrect.");
+            throw new BusinessRuleException("The current password is incorrect.", ErrorCodes.WrongPassword);
 
         user.PasswordHash = passwordHasher.Hash(request.NewPassword);
         await UnitOfWork.SaveChangesAsync(ct);
@@ -51,7 +52,7 @@ public class UserService(
         var user = await GetByIdAsync([userId], ct);
 
         if (!passwordHasher.Verify(request.Password, user.PasswordHash))
-            throw new BusinessRuleException("The password is incorrect.");
+            throw new BusinessRuleException("The password is incorrect.", ErrorCodes.WrongPassword);
 
         // FR-05 / NFR-04: ON DELETE CASCADE in the database removes the user's meters,
         // readings, bills, alerts, notifications and appliances in the same statement.
