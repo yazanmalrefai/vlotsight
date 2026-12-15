@@ -130,6 +130,9 @@ public static class DependencyInjection
     /// <summary>Step 7: the alert check, and the push in the background.</summary>
     private static void AddAlertServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddSingleton<IAlertEvaluator, AlertEvaluator>();
+        services.AddScoped<IAlertChecker, AlertChecker>();
+
         services.AddSingleton<IPushQueue, PushQueue>();
         services.AddHostedService<PushWorker>();
 

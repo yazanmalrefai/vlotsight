@@ -1,5 +1,6 @@
 using System.Globalization;
 using VoltSight.Core.Constants;
+using VoltSight.Core.DTOs.Alerts;
 using VoltSight.Core.DTOs.Common;
 using VoltSight.Core.DTOs.Readings;
 using VoltSight.Core.Entities;
@@ -21,6 +22,8 @@ public partial class ReadingService(
     IDailyConsumptionService consumption,
     IBillUpdater billUpdater,
     IBillEstimateService bills,
+    IAlertChecker alertChecker,
+    IPushQueue pushQueue,
     IJordanCalendar calendar,
     IUnitOfWork unitOfWork)
     : BaseService<Reading>(repository, unitOfWork), IReadingService
@@ -56,7 +59,7 @@ public partial class ReadingService(
         EnsureAcceptableTime(reading.ReadingAt);
 
         Reading? previous = null;
-        var monthToDate = await ChangeReadingsAsync(userId, meterId, async all =>
+        var (monthToDate, alerts) = await ChangeReadingsAsync(userId, meterId, async all =>
         {
             previous = all.LastOrDefault(r => r.ReadingAt < reading.ReadingAt);
             EnsureFits(reading, previous, all);
@@ -66,7 +69,7 @@ public partial class ReadingService(
 
         var sinceLast = previous is null || reading.IsReplacement ? (decimal?)null : reading.ReadingKwh - previous.ReadingKwh;
         var bill = await bills.GetCurrentSummaryAsync(userId, meterId, ct);
-        return new ReadingResult(reading.ToResponse(), sinceLast, monthToDate, bill);
+        return new ReadingResult(reading.ToResponse(), sinceLast, monthToDate, bill, alerts);
     }
 
     public Task RemoveAsync(long userId, long meterId, long readingId, CancellationToken ct = default) =>
@@ -84,28 +87,41 @@ public partial class ReadingService(
             Repository.Remove(all[i]);
             all.RemoveAt(i);
             return Task.CompletedTask;
-        }, ct);
+        }, ct, deleted: true);
 
     /// <summary>
-    /// Changes a meter's readings and updates its consumption and bills in one transaction; returns the current month's total.
+    /// Changes a meter's readings and updates its consumption, bills and alerts in one transaction.
+    /// Returns the current month's total and the new alerts.
     /// The meter is locked first, so two changes at the same moment run one after the other.
     /// </summary>
-    private async Task<decimal> ChangeReadingsAsync(long userId, long meterId, Func<List<Reading>, Task> change, CancellationToken ct)
+    private async Task<(decimal MonthToDateKwh, IReadOnlyList<TriggeredAlert> Alerts)> ChangeReadingsAsync(
+        long userId, long meterId, Func<List<Reading>, Task> change, CancellationToken ct, bool deleted = false)
     {
         var monthToDate = 0m;
+        IReadOnlyList<Alert> alerts = [];
         await UnitOfWork.ExecuteInTransactionAsync(async token =>
         {
             await meterRepository.LockAsync(meterId, token);
-            await meters.GetOwnedAsync(userId, meterId, token);
+            var meter = await meters.GetOwnedAsync(userId, meterId, token);
 
             var all = (await Repository.ListByMeterAsync(meterId, token)).ToList();
             await change(all);
             await UnitOfWork.SaveChangesAsync(token);
 
-            monthToDate = await consumption.RebuildAsync(meterId, all.OrderBy(r => r.ReadingAt).ToList(), token);
+            var ordered = all.OrderBy(r => r.ReadingAt).ToList();
+            monthToDate = await consumption.RebuildAsync(meterId, ordered, token);
             await billUpdater.UpdateMeterAsync(meterId, token);
+
+            if (deleted)
+                await alertChecker.WithdrawAsync(meter, ordered, token);
+            else
+                alerts = await alertChecker.CheckAsync(meter, ordered, token);
         }, ct);
-        return monthToDate;
+
+        // Only after the commit: a push cannot be taken back.
+        foreach (var alert in alerts)
+            pushQueue.Enqueue(alert.Notification!.NotificationId);
+        return (monthToDate, alerts.Select(a => a.ToTriggered()).ToList());
     }
 
     private void EnsureAcceptableTime(DateTimeOffset at)
