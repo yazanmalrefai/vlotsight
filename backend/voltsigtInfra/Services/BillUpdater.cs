@@ -1,9 +1,9 @@
-using VoltSight.Core.DTOs.Bills;
 using VoltSight.Core.Entities;
 using VoltSight.Core.Extensions;
 using VoltSight.Core.Repositories;
 using VoltSight.Core.Repositories.Base;
 using VoltSight.Core.Services;
+using VoltSight.Infrastructure.Mappings;
 
 namespace VoltSight.Infrastructure.Services;
 
@@ -41,7 +41,7 @@ public class BillUpdater(
                 bill = new BillEstimate { MeterId = month.MeterId, PeriodStart = month.Month, PeriodEnd = month.Month.EndOfMonth() };
                 await bills.AddAsync(bill, ct);
             }
-            Apply(bill, tariff, calculator.Calculate(tariff, categoryByCode[month.CategoryCode], month.Kwh));
+            calculator.Calculate(tariff, categoryByCode[month.CategoryCode], month.Kwh).CopyTo(bill, tariff);
         }
 
         // What is left has no consumption any more, e.g. after a reading was deleted.
@@ -49,30 +49,5 @@ public class BillUpdater(
             bills.Remove(bill);
 
         await unitOfWork.SaveChangesAsync(ct);
-    }
-
-    /// <summary>Copies the result to the bill. Values that did not change are not written again.</summary>
-    private static void Apply(BillEstimate bill, TariffVersion tariff, BillCalculation result)
-    {
-        bill.VersionId = tariff.VersionId;
-        bill.TotalKwh = result.TotalKwh;
-        bill.DeductionJd = result.DeductionJd;
-        bill.TotalJd = result.TotalJd;
-
-        var existing = bill.Lines.ToDictionary(l => l.LineNo);
-        foreach (var line in result.Lines)
-        {
-            if (!existing.Remove(line.LineNo, out var target))
-            {
-                target = new BillLine { LineNo = line.LineNo };
-                bill.Lines.Add(target);
-            }
-            target.TierNo = line.TierNo;
-            target.Kwh = line.Kwh;
-            target.RateFils = line.RateFils;
-            target.AmountJd = line.AmountJd;
-        }
-        foreach (var line in existing.Values)
-            bill.Lines.Remove(line);
     }
 }

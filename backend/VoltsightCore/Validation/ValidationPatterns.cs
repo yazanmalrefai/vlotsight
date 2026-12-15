@@ -13,4 +13,8 @@ public static class ValidationPatterns
 
     public const string Language = "^(ar|en)$";
     public const string LanguageMessage = "Language must be 'ar' or 'en'.";
+
+    /// <summary>Also a folder name, so no slashes and no dot at the start or end.</summary>
+    public const string ModelName = "^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$";
+    public const string ModelNameMessage = "Name may contain letters, digits, '.', '_' and '-', and must start and end with a letter or digit.";
 }

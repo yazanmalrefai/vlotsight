@@ -3,7 +3,7 @@ using VoltSight.Core.Repositories.Base;
 
 namespace VoltSight.Core.Repositories;
 
-/// <summary>Data access for <see cref="BillEstimate"/>. Actual bills have IsProjection = false; forecasts come in Step 6.</summary>
+/// <summary>Data access for <see cref="BillEstimate"/>. Actual bills have IsProjection = false, forecasts true.</summary>
 public interface IBillEstimateRepository : IRepository<BillEstimate>
 {
     /// <summary>The bill with its meter, only if the meter belongs to the user.</summary>
@@ -20,4 +20,7 @@ public interface IBillEstimateRepository : IRepository<BillEstimate>
     /// Null means: of all meters / from the beginning.
     /// </summary>
     Task<IReadOnlyList<BillEstimate>> ListActualForUpdateAsync(long? meterId, DateOnly? from, CancellationToken ct = default);
+
+    /// <summary>The forecast of a month with its lines, tracked, so that changes to it are saved.</summary>
+    Task<BillEstimate?> GetProjectionForUpdateAsync(long meterId, DateOnly month, CancellationToken ct = default);
 }

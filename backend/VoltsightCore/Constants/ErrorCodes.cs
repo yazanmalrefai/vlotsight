@@ -43,4 +43,9 @@ public static class ErrorCodes
 
     // Step 5: analytics
     public const string NotEnoughData = "NOT_ENOUGH_DATA";
+
+    // Step 6: forecast models
+    public const string ModelNotFound = "MODEL_NOT_FOUND";
+    public const string ModelNameTaken = "MODEL_NAME_TAKEN";
+    public const string ModelFilesInvalid = "MODEL_FILES_INVALID";
 }
