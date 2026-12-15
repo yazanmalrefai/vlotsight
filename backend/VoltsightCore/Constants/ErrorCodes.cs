@@ -48,4 +48,9 @@ public static class ErrorCodes
     public const string ModelNotFound = "MODEL_NOT_FOUND";
     public const string ModelNameTaken = "MODEL_NAME_TAKEN";
     public const string ModelFilesInvalid = "MODEL_FILES_INVALID";
+
+    // Step 7: alerts and notifications
+    public const string RuleNotFound = "RULE_NOT_FOUND";
+    public const string RuleExists = "RULE_EXISTS";
+    public const string InvalidThreshold = "INVALID_THRESHOLD";
 }
