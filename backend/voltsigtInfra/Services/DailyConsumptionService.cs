@@ -1,6 +1,7 @@
 using VoltSight.Core.DTOs.Common;
 using VoltSight.Core.DTOs.Consumption;
 using VoltSight.Core.Entities;
+using VoltSight.Core.Extensions;
 using VoltSight.Core.Repositories;
 using VoltSight.Core.Repositories.Base;
 using VoltSight.Core.Services;
@@ -27,7 +28,7 @@ public class DailyConsumptionService(
         await meters.GetOwnedAsync(userId, meterId, ct);
 
         var to = period.To ?? calendar.Today;
-        var from = period.From ?? FirstOfMonth(to);
+        var from = period.From ?? to.StartOfMonth();
         new DateRangeQuery { From = from, To = to }.EnsureValid();
 
         return (await Repository.ListPeriodAsync(meterId, from, to, ct)).Select(d => d.ToResponse()).ToList();
@@ -42,7 +43,7 @@ public class DailyConsumptionService(
         var allReadings = await readings.ListByMeterAsync(meterId, ct);
 
         return days
-            .GroupBy(d => FirstOfMonth(d.Day))
+            .GroupBy(d => d.Day.StartOfMonth())
             .Select(month => new MonthlyConsumptionResponse(
                 $"{month.Key.Year:0000}-{month.Key.Month:00}",
                 month.Sum(d => d.Kwh),
@@ -76,9 +77,7 @@ public class DailyConsumptionService(
 
         await UnitOfWork.SaveChangesAsync(ct);
 
-        var monthStart = FirstOfMonth(calendar.Today);
+        var monthStart = calendar.Today.StartOfMonth();
         return calculated.Where(d => d.Day >= monthStart).Sum(d => d.Kwh);
     }
-
-    private static DateOnly FirstOfMonth(DateOnly day) => new(day.Year, day.Month, 1);
 }

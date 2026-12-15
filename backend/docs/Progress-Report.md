@@ -1,12 +1,12 @@
 # VoltSight — Progress Report (all work to date)
 
-|                             |                                                                                                                                                                                                                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project**                 | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                     |
-| **University**              | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                             |
-| **Report date**             | 15 December 2026                                                                                                                                                                                                                             |
-| **Covers**                  | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile) and Step 3 (readings & consumption) |
-| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md), [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md), [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.md) |
+|                             |                                                                                                                                                                                                                                                                                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Project**                 | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                             |
+| **University**              | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                     |
+| **Report date**             | 15 December 2026                                                                                                                                                                                                                                                                                     |
+| **Covers**                  | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption) and Step 4 (tariffs & the bill)                            |
+| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md), [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md), [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.md), [`Step-04-Tariffs-Bills.md`](Step-04-Tariffs-Bills.md) |
 
 ---
 
@@ -36,7 +36,8 @@
 | Backend Step 1 (accounts & auth)            | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass; 23/23 checks pass against the real database. |
 | Backend Step 2 (meters & household profile) | **Done.** Lookups, meters with the one subsidized meter rule, household profile, error codes. 33/33 checks pass against the real database.                                                                                     |
 | Backend Step 3 (readings & consumption)     | **Done.** Readings, meter replacement, demo readings, daily and monthly consumption. 43/43 API checks pass against the real database, and 12/12 calculation checks.                                                            |
-| Backend Steps 4–8                           | Not started. Step 4 (tariffs and the bill) is next.                                                                                                                                                                            |
+| Backend Step 4 (tariffs & the bill)         | **Done.** Bill with tiers, deduction and ceiling, bill history, calculator, tariff versions with test and activation. All 18 amounts of Section 2.5 match; 55/55 API checks and 38/38 calculation checks pass.                 |
+| Backend Steps 5–8                           | Not started. Step 5 (analytics & charts) is next.                                                                                                                                                                              |
 
 ---
 
@@ -185,8 +186,8 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 | **1** | Accounts & authentication                              | FR-01–05, NFR-03, NFR-04                | ✅ Done |
 | **2** | Meters, household profile, lookup data                 | FR-06–08                                | ✅ Done |
 | **3** | Readings & daily consumption                           | FR-09–12                                | ✅ Done |
-| 4     | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ⏭ Next  |
-| 5     | Analytics & charts                                     | FR-17–18                                | Planned |
+| **4** | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
+| 5     | Analytics & charts                                     | FR-17–18                                | ⏭ Next  |
 | 6     | Forecasting (uses the Python model)                    | FR-19, FR-26                            | Planned |
 | 7     | Alerts & notifications                                 | FR-20–22                                | Planned |
 | 8     | Appliances & admin reference data                      | FR-23, FR-25                            | Planned |
@@ -387,6 +388,21 @@ Full details: [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.m
 
 ---
 
+## 6D. Backend: Step 4 completed
+
+Full details: [`Step-04-Tariffs-Bills.md`](Step-04-Tariffs-Bills.md).
+
+| Item         | Result                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| FR-13, FR-14 | Monthly bill from the tariff of the meter's category, with fixed deduction and ceiling         |
+| FR-15, FR-16 | Price per tier, and kWh left before the next tier                                              |
+| FR-24, UC-10 | Administrators add, test and activate tariff versions; old bills keep their old tariff         |
+| NFR-01       | All 18 amounts of Section 2.5 of the report match exactly                                      |
+| Setup        | `backend/database/activate_tariff_2022.sql` activates the 2022 tariff                          |
+| Tests        | Calculation: 38/38. API with PostgreSQL: 55/55. Steps 3, 2 and 1 repeated: 43/43, 32/32, 23/23 |
+
+---
+
 ## 7. Questions answered during the work
 
 **How do I give Claude external files?**
@@ -414,7 +430,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 **Steps**
 
-1. Make sure `create_voltsight_schema.sql`, then `backend/database/seed_reference_data.sql`, have been run on the `voltsight` database.
+1. Make sure `create_voltsight_schema.sql`, then `backend/database/seed_reference_data.sql` and `backend/database/activate_tariff_2022.sql`, have been run on the `voltsight` database.
 2. Store the connection string once (in the solution folder):
 
    ```
@@ -432,7 +448,8 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 - [x] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
 - [x] Test Step 1 against the real database.
-- [ ] Every teammate: run `backend/database/seed_reference_data.sql` once.
+- [ ] Every teammate: run `backend/database/seed_reference_data.sql` and `backend/database/activate_tariff_2022.sql` once.
+- [ ] Check whether EMRC has published a newer tariff than April 2022.
 - [ ] Add an automated test project (the tests so far are scripts outside the repository).
 - [ ] Optional: rename the `voltsigtInfra` folder to `voltsightInfra` (missing "h").
 - [ ] Pin exact NuGet versions (currently `10.*`) before submission.
@@ -459,9 +476,9 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 ## 10. Next step
 
-**Step 4: Tariffs and the bill**
+**Step 5: Analytics and charts**
 
-| FR             | Feature                                                                                                                     |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| FR-13 to FR-16 | Calculate the monthly bill from the official tariff: tiers, fixed deduction, ceiling, and the kWh left before the next tier |
-| FR-24          | Add a new tariff version with a start date                                                                                  |
+| FR    | Feature                                                     |
+| ----- | ----------------------------------------------------------- |
+| FR-17 | Daily, monthly and yearly charts of kWh and JD              |
+| FR-18 | Compare two periods, for example this month with last month |

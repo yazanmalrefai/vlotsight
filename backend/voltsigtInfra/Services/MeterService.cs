@@ -17,6 +17,7 @@ public class MeterService(
     IDistributionCompanyRepository companies,
     IGovernorateRepository governorates,
     ISubscriberCategoryRepository categories,
+    IBillUpdater billUpdater,
     IUnitOfWork unitOfWork)
     : BaseService<Meter>(repository, unitOfWork), IMeterService
 {
@@ -54,17 +55,27 @@ public class MeterService(
 
     public async Task<MeterResponse> EditAsync(long userId, long meterId, UpdateMeterRequest request, CancellationToken ct = default)
     {
-        var meter = await GetOwnedAsync(userId, meterId, ct);
+        await UnitOfWork.ExecuteInTransactionAsync(async token =>
+        {
+            await Repository.LockAsync(meterId, token);
+            var meter = await GetOwnedAsync(userId, meterId, token);
+            var categoryChanged = request.CategoryCode != meter.CategoryCode;
 
-        // FR-07: only checked when the meter becomes subsidized, so editing the subsidized meter itself works.
-        if (request.CategoryCode == SubscriberCategories.Subsidized
-            && meter.CategoryCode != SubscriberCategories.Subsidized
-            && await Repository.UserHasSubsidizedMeterAsync(userId, ct))
-            throw new ConflictException("You already have a subsidized meter.", ErrorCodes.SubsidizedMeterExists);
+            // FR-07: only checked when the meter becomes subsidized, so editing the subsidized meter itself works.
+            if (categoryChanged
+                && request.CategoryCode == SubscriberCategories.Subsidized
+                && await Repository.UserHasSubsidizedMeterAsync(userId, token))
+                throw new ConflictException("You already have a subsidized meter.", ErrorCodes.SubsidizedMeterExists);
 
-        await ApplyAsync(meter, request, ct);
-        await UnitOfWork.SaveChangesAsync(ct);
-        return await ToResponseAsync(meter, ct);
+            await ApplyAsync(meter, request, token);
+            await UnitOfWork.SaveChangesAsync(token);
+
+            // The category decides the price, so the meter's bills are calculated again.
+            if (categoryChanged)
+                await billUpdater.UpdateMeterAsync(meterId, token);
+        }, ct);
+
+        return await GetAsync(userId, meterId, ct);
     }
 
     public async Task RemoveAsync(long userId, long meterId, CancellationToken ct = default)
