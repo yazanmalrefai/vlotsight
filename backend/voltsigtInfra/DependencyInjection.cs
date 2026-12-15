@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddServices();
         services.AddAuthServices();
         services.AddConsumptionServices();
+        services.AddBillServices();
 
         return services;
     }
@@ -90,6 +91,14 @@ public static class DependencyInjection
     {
         services.AddSingleton<IJordanCalendar, JordanCalendar>();
         services.AddSingleton<IConsumptionCalculator, ConsumptionCalculator>();
+    }
+
+    /// <summary>Step 4: the bill calculation, the tariff checks and the update of saved bills.</summary>
+    private static void AddBillServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IBillCalculator, BillCalculator>();
+        services.AddSingleton<ITariffValidator, TariffValidator>();
+        services.AddScoped<IBillUpdater, BillUpdater>();
     }
 
     /// <summary>Step 1: authentication support services.</summary>

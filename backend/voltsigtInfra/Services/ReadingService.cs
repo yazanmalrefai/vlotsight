@@ -19,6 +19,8 @@ public partial class ReadingService(
     IMeterRepository meterRepository,
     IMeterService meters,
     IDailyConsumptionService consumption,
+    IBillUpdater billUpdater,
+    IBillEstimateService bills,
     IJordanCalendar calendar,
     IUnitOfWork unitOfWork)
     : BaseService<Reading>(repository, unitOfWork), IReadingService
@@ -63,7 +65,8 @@ public partial class ReadingService(
         }, ct);
 
         var sinceLast = previous is null || reading.IsReplacement ? (decimal?)null : reading.ReadingKwh - previous.ReadingKwh;
-        return new ReadingResult(reading.ToResponse(), sinceLast, monthToDate);
+        var bill = await bills.GetCurrentSummaryAsync(userId, meterId, ct);
+        return new ReadingResult(reading.ToResponse(), sinceLast, monthToDate, bill);
     }
 
     public Task RemoveAsync(long userId, long meterId, long readingId, CancellationToken ct = default) =>
@@ -84,7 +87,7 @@ public partial class ReadingService(
         }, ct);
 
     /// <summary>
-    /// Changes a meter's readings and updates its consumption in one transaction; returns the current month's total.
+    /// Changes a meter's readings and updates its consumption and bills in one transaction; returns the current month's total.
     /// The meter is locked first, so two changes at the same moment run one after the other.
     /// </summary>
     private async Task<decimal> ChangeReadingsAsync(long userId, long meterId, Func<List<Reading>, Task> change, CancellationToken ct)
@@ -100,6 +103,7 @@ public partial class ReadingService(
             await UnitOfWork.SaveChangesAsync(token);
 
             monthToDate = await consumption.RebuildAsync(meterId, all.OrderBy(r => r.ReadingAt).ToList(), token);
+            await billUpdater.UpdateMeterAsync(meterId, token);
         }, ct);
         return monthToDate;
     }
