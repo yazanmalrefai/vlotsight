@@ -31,4 +31,13 @@ public static class ErrorCodes
     public const string MeterNotSimulated = "METER_NOT_SIMULATED";
     public const string ReadingsUpToDate = "READINGS_UP_TO_DATE";
     public const string InvalidDateRange = "INVALID_DATE_RANGE";
+
+    // Step 4: bills and tariffs
+    public const string NoActiveTariff = "NO_ACTIVE_TARIFF";
+    public const string BillNotFound = "BILL_NOT_FOUND";
+    public const string TariffNotFound = "TARIFF_NOT_FOUND";
+    public const string TariffNotDraft = "TARIFF_NOT_DRAFT";
+    public const string TariffNotTested = "TARIFF_NOT_TESTED";
+    public const string TariffTestFailed = "TARIFF_TEST_FAILED";
+    public const string TariffOverlap = "TARIFF_OVERLAP";
 }
