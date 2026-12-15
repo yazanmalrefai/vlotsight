@@ -1,11 +1,11 @@
 # VoltSight — Progress Report (all work to date)
 
-|                 |                                                                                                                                                                                                                                                                                                                              |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                                                     |
-| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                                             |
-| **Report date** | 15 December 2026                                                                                                                                                                                                                                                                                                             |
-| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill), Step 5 (analytics & charts) and Step 6 (forecasting) |
+|                 |                                                                                                                                                                                                                                                                                                                                                               |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                                                                                      |
+| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                                                                              |
+| **Report date** | 15 December 2026                                                                                                                                                                                                                                                                                                                                              |
+| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill), Step 5 (analytics & charts), Step 6 (forecasting) and Step 7 (alerts & notifications) |
 
 ---
 
@@ -26,19 +26,20 @@
 
 ## 1. Summary
 
-| Area                                        | Status                                                                                                                                                                                                                         |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Analysis & Design Report                    | Reviewed. Tariff math verified correct; 5 small issues found.                                                                                                                                                                  |
-| Database (PostgreSQL) + ML (LightGBM)       | Reviewed. Solid code; key gaps: subsidized tariff not implemented, demo data not reproducible, model barely beats baselines.                                                                                                   |
-| Backend architecture                        | Agreed: ASP.NET Core (.NET 10), Onion architecture, 3 projects, interfaces + DI, EF Core database-first.                                                                                                                       |
-| Backend Step 0 (foundation)                 | **Done.** 21 entities, 21 repository + 21 service interfaces in Core with implementations in Infra, DbContext, unit of work, error handling, health check. Builds with 0 warnings.                                             |
-| Backend Step 1 (accounts & auth)            | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass; 23/23 checks pass against the real database. |
-| Backend Step 2 (meters & household profile) | **Done.** Lookups, meters with the one subsidized meter rule, household profile, error codes. 33/33 checks pass against the real database.                                                                                     |
-| Backend Step 3 (readings & consumption)     | **Done.** Readings, meter replacement, demo readings, daily and monthly consumption. 43/43 API checks pass against the real database, and 12/12 calculation checks.                                                            |
-| Backend Step 4 (tariffs & the bill)         | **Done.** Bill with tiers, deduction and ceiling, bill history, calculator, tariff versions with test and activation. All 18 amounts of Section 2.5 match; 55/55 API checks and 38/38 calculation checks pass.                 |
-| Backend Step 5 (analytics & charts)         | **Done.** Daily, monthly and yearly charts, and a fair comparison of two periods. 34/34 checks pass against the real database.                                                                                                 |
-| Backend Step 6 (forecasting)                | **Done.** Month-end forecast with a range from the trained model, without Python at run time; model versions for administrators. 39/39 checks pass against the real database.                                                  |
-| Backend Steps 7–8                           | Not started. Step 7 (alerts & notifications) is next.                                                                                                                                                                          |
+| Area                                        | Status                                                                                                                                                                                                                                       |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Analysis & Design Report                    | Reviewed. Tariff math verified correct; 5 small issues found.                                                                                                                                                                                |
+| Database (PostgreSQL) + ML (LightGBM)       | Reviewed. Solid code; key gaps: subsidized tariff not implemented, demo data not reproducible, model barely beats baselines.                                                                                                                 |
+| Backend architecture                        | Agreed: ASP.NET Core (.NET 10), Onion architecture, 3 projects, interfaces + DI, EF Core database-first.                                                                                                                                     |
+| Backend Step 0 (foundation)                 | **Done.** 21 entities, 21 repository + 21 service interfaces in Core with implementations in Infra, DbContext, unit of work, error handling, health check. Builds with 0 warnings.                                                           |
+| Backend Step 1 (accounts & auth)            | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass; 23/23 checks pass against the real database.               |
+| Backend Step 2 (meters & household profile) | **Done.** Lookups, meters with the one subsidized meter rule, household profile, error codes. 33/33 checks pass against the real database.                                                                                                   |
+| Backend Step 3 (readings & consumption)     | **Done.** Readings, meter replacement, demo readings, daily and monthly consumption. 43/43 API checks pass against the real database, and 12/12 calculation checks.                                                                          |
+| Backend Step 4 (tariffs & the bill)         | **Done.** Bill with tiers, deduction and ceiling, bill history, calculator, tariff versions with test and activation. All 18 amounts of Section 2.5 match; 55/55 API checks and 38/38 calculation checks pass.                               |
+| Backend Step 5 (analytics & charts)         | **Done.** Daily, monthly and yearly charts, and a fair comparison of two periods. 34/34 checks pass against the real database.                                                                                                               |
+| Backend Step 6 (forecasting)                | **Done.** Month-end forecast with a range from the trained model, without Python at run time; model versions for administrators. 39/39 checks pass against the real database.                                                                |
+| Backend Step 7 (alerts & notifications)     | **Done.** Alert rules (kWh, budget, tier, above the forecast), alert history, notifications in Arabic and English, and push with Firebase. 65/65 API checks and 14/14 push checks pass. Real pushes need the key file of a Firebase project. |
+| Backend Step 8                              | Not started. Step 8 (appliances & reference data) is next.                                                                                                                                                                                   |
 
 ---
 
@@ -133,7 +134,7 @@ The "about 937 kWh" ceiling crossover is also correct: 45 + 0.2(x − 600) = 0.1
 | 2   | **Demo data not reproducible.** Tariff `SEED-JO-RESIDENTIAL-2026-V1`, meter `SEED-JO-2026-12`, daily consumption, governorates and companies are not created by any file. Alert scripts hardcode `bill_id = 56/57` and a 60 JD budget. | Nothing runs on a fresh database                     |
 | 3   | **Model barely beats baselines**, and it is trained on Erbil (Iraq) data, not Jordan (`jordan_validated: false`).                                                                                                                      | Must be presented honestly in the report             |
 | 4   | **Forecast only works on days 7, 14, 21, 28** with 30 consecutive days of data. The daily-average fallback from UC-05 is not written. **Solved in Step 6:** works every day, with the fallback.                                        | FR-19 limited                                        |
-| 5   | Missing: reading → daily consumption conversion, "above forecast high" alert (FR-21), tier warning (FR-16, FR-20), tariff activation with test cases (UC-10).                                                                          | Several FRs unmet                                    |
+| 5   | Missing: reading → daily consumption conversion, "above forecast high" alert (FR-21), tier warning (FR-16, FR-20), tariff activation with test cases (UC-10). **Solved in Steps 3, 4 and 7.**                                          | Several FRs unmet                                    |
 | 6   | Housekeeping: `.sql.sql` file names, duplicated tier-billing code in 3 scripts, outdated scripts, usage notes pointing to `C:\Users\pc\VoltSight_ML`.                                                                                  | Tidiness                                             |
 
 These gaps will be closed in backend Steps 3, 4, 6 and 7.
@@ -190,8 +191,8 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 | **4** | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
 | **5** | Analytics & charts                                     | FR-17–18                                | ✅ Done |
 | **6** | Forecasting (uses the Python model)                    | FR-19, FR-26                            | ✅ Done |
-| 7     | Alerts & notifications                                 | FR-20–22                                | ⏭ Next  |
-| 8     | Appliances & admin reference data                      | FR-23, FR-25                            | Planned |
+| **7** | Alerts & notifications                                 | FR-20–22                                | ✅ Done |
+| 8     | Appliances & admin reference data                      | FR-23, FR-25                            | ⏭ Next  |
 
 ---
 
@@ -422,6 +423,28 @@ All other endpoints now **require login by default**.
 
 ---
 
+## 6G. Backend: Step 7 completed
+
+| Item           | Result                                                                                                                                                                                                                                                          |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-20          | Rules for a kWh limit, a budget in JD and a tier warning. A budget warns first with the forecast, then with the bill itself                                                                                                                                     |
+| FR-21          | Alert when use is above the high value of the first forecast of the month, checked from 7 days after it. On the 2024 and 2025 test homes this gives an alert in 10 to 15% of the months; comparing with a forecast of 3 days before would give one in 38 to 61% |
+| FR-22, UC-08   | Every alert is kept in the app as a notification, in the user's language, and is pushed in the background with Firebase                                                                                                                                         |
+| No repeats     | Once a month for each rule and limit. Deleting a wrong reading removes the alerts it caused                                                                                                                                                                     |
+| New table      | `device_token` (the phones), created by `backend/database/add_device_token.sql`                                                                                                                                                                                 |
+| Tests          | API with PostgreSQL: 65/65. Push with a fake Firebase server: 14/14. Steps 6 to 1 repeated: 39/39, 34/34, 55/55, 43/43, 32/32, 23/23                                                                                                                            |
+| Not tested yet | A push to a real phone: it needs the team's Firebase project                                                                                                                                                                                                    |
+
+**Setup of real pushes** (once, on the computer that runs the API): create a project in the Firebase console, download the service account key (Project settings → Service accounts), keep the file **outside the repository**, and in `backend/voltsight` run:
+
+```
+dotnet user-secrets set "Firebase:CredentialsFile" "C:\path\to\key.json"
+```
+
+Without this setting everything works, but pushes are only written to the log.
+
+---
+
 ## 7. Questions answered during the work
 
 **How do I give Claude external files?**
@@ -449,7 +472,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 **Steps**
 
-1. Make sure `create_voltsight_schema.sql`, then `seed_reference_data.sql`, `activate_tariff_2022.sql` and `register_forecast_model.sql` from `backend/database`, have been run on the `voltsight` database.
+1. Make sure `create_voltsight_schema.sql`, then `seed_reference_data.sql`, `activate_tariff_2022.sql`, `register_forecast_model.sql` and `add_device_token.sql` from `backend/database`, have been run on the `voltsight` database.
 2. Store the connection string once (in the solution folder):
 
    ```
@@ -467,7 +490,8 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 - [x] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
 - [x] Test Step 1 against the real database.
-- [ ] Every teammate: run `seed_reference_data.sql`, `activate_tariff_2022.sql` and `register_forecast_model.sql` from `backend/database` once.
+- [ ] Every teammate: run `seed_reference_data.sql`, `activate_tariff_2022.sql`, `register_forecast_model.sql` and `add_device_token.sql` from `backend/database` once.
+- [ ] Create the Firebase project, set `Firebase:CredentialsFile` and test a push on a real phone.
 - [ ] Check whether EMRC has published a newer tariff than April 2022.
 - [ ] Add an automated test project (the tests so far are scripts outside the repository).
 - [ ] Optional: rename the `voltsigtInfra` folder to `voltsightInfra` (missing "h").
@@ -495,8 +519,11 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 ## 10. Next step
 
-**Step 7: Alerts and notifications**
+**Step 8: Appliances and reference data**
 
-| FR             | Feature                                                                                                       |
-| -------------- | ------------------------------------------------------------------------------------------------------------- |
-| FR-20 to FR-22 | Budget and alert rules, alerts such as use above the high value of the forecast, and notifications in the app |
+| FR    | Feature                                                              |
+| ----- | -------------------------------------------------------------------- |
+| FR-23 | Optional: the user's appliances, compared with reference values      |
+| FR-25 | Administrators manage the reference appliances and the other charges |
+
+The home dashboard endpoint of the API contract (Section 12) is also still open. All the data it needs exists now.
