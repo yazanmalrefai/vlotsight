@@ -2,10 +2,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using VoltSight.Core.Exceptions;
+using static VoltSight.Api.Middleware.DatabaseErrors;
 
 namespace VoltSight.Api.Middleware;
 
-/// <summary>Turns exceptions into RFC 7807 problem responses with the right status code.</summary>
+/// <summary>Turns exceptions into RFC 7807 problem responses with the right status and a stable "code".</summary>
 public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
 {
     public async Task InvokeAsync(HttpContext context)
@@ -16,39 +17,37 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
         }
         catch (Exception ex)
         {
-            var (status, title) = ex switch
+            var error = ToApiError(ex);
+            if (error is null)
             {
-                NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
-                BusinessRuleException => (StatusCodes.Status400BadRequest, "Business rule violated"),
-                ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
-                ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
-                UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
-                // Database triggers and CHECK constraints raise these (e.g. a decreasing reading).
-                DbUpdateException { InnerException: PostgresException pg } when pg.SqlState is "P0001" or "23514"
-                    => (StatusCodes.Status400BadRequest, "Business rule violated"),
-                DbUpdateException { InnerException: PostgresException { SqlState: "23505" } }
-                    => (StatusCodes.Status409Conflict, "Conflict"),
-                _ => (StatusCodes.Status500InternalServerError, "Server error"),
-            };
-
-            if (status == StatusCodes.Status500InternalServerError)
                 logger.LogError(ex, "Unhandled exception");
+                error = new ApiError(StatusCodes.Status500InternalServerError, "Server error", "An unexpected error occurred.");
+            }
 
-            var detail = ex switch
+            var problem = new ProblemDetails
             {
-                DbUpdateException { InnerException: PostgresException pg } when status != 500 => pg.MessageText,
-                _ when status != 500 => ex.Message,
-                _ => "An unexpected error occurred.",
-            };
-
-            context.Response.StatusCode = status;
-            await context.Response.WriteAsJsonAsync(new ProblemDetails
-            {
-                Status = status,
-                Title = title,
-                Detail = detail,
+                Status = error.Status,
+                Title = error.Title,
+                Detail = error.Detail,
                 Instance = context.Request.Path,
-            });
+            };
+            if (error.Code is not null)
+                problem.Extensions["code"] = error.Code;
+
+            context.Response.StatusCode = error.Status;
+            await context.Response.WriteAsJsonAsync(problem);
         }
     }
+
+    /// <summary>Returns null for unexpected exceptions (→ 500, details only in the log).</summary>
+    private static ApiError? ToApiError(Exception ex) => ex switch
+    {
+        NotFoundException e => new(StatusCodes.Status404NotFound, "Not found", e.Message, e.Code),
+        BusinessRuleException e => new(StatusCodes.Status400BadRequest, "Business rule violated", e.Message, e.Code),
+        ConflictException e => new(StatusCodes.Status409Conflict, "Conflict", e.Message, e.Code),
+        ForbiddenException e => new(StatusCodes.Status403Forbidden, "Forbidden", e.Message, e.Code),
+        UnauthorizedException e => new(StatusCodes.Status401Unauthorized, "Unauthorized", e.Message, e.Code),
+        DbUpdateException { InnerException: PostgresException pg } => Translate(pg),
+        _ => null,
+    };
 }

@@ -4,9 +4,9 @@
 |---|---|
 | **Project** | VoltSight: Smart Electricity Consumption Monitoring and Analytics System |
 | **University** | Yarmouk University, Graduation Project 2026/2027 |
-| **Report date** | 14 December 2026 |
-| **Covers** | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation) and Step 1 (accounts & authentication) |
-| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md) |
+| **Report date** | 15 December 2026 |
+| **Covers** | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication) and Step 2 (meters & household profile) |
+| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md), [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md) |
 
 ---
 
@@ -33,8 +33,9 @@
 | Database (PostgreSQL) + ML (LightGBM) | Reviewed. Solid code; key gaps: subsidized tariff not implemented, demo data not reproducible, model barely beats baselines. |
 | Backend architecture | Agreed: ASP.NET Core (.NET 10), Onion architecture, 3 projects, interfaces + DI, EF Core database-first. |
 | Backend Step 0 (foundation) | **Done.** 21 entities, 21 repository + 21 service interfaces in Core with implementations in Infra, DbContext, unit of work, error handling, health check. Builds with 0 warnings. |
-| Backend Step 1 (accounts & auth) | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass. |
-| Backend Steps 2–8 | Not started. Step 2 (meters) is next. |
+| Backend Step 1 (accounts & auth) | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass; 23/23 checks pass against the real database. |
+| Backend Step 2 (meters & household profile) | **Done.** Lookups, meters with the one subsidized meter rule, household profile, error codes. 33/33 checks pass against the real database. |
+| Backend Steps 3–8 | Not started. Step 3 (readings) is next. |
 
 ---
 
@@ -181,8 +182,8 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 |---|---|---|---|
 | **0** | Foundation | — | ✅ Done |
 | **1** | Accounts & authentication | FR-01–05, NFR-03, NFR-04 | ✅ Done |
-| 2 | Meters, household profile, lookup data | FR-06–08 | ⏭ Next |
-| 3 | Readings & daily consumption | FR-09–12 | Planned |
+| **2** | Meters, household profile, lookup data | FR-06–08 | ✅ Done |
+| 3 | Readings & daily consumption | FR-09–12 | ⏭ Next |
 | 4 | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | Planned |
 | 5 | Analytics & charts | FR-17–18 | Planned |
 | 6 | Forecasting (uses the Python model) | FR-19, FR-26 | Planned |
@@ -350,7 +351,23 @@ All other endpoints now **require login by default**.
 | Build | 0 warnings, 0 errors |
 | Service checks (real classes + fake repository) | **32/32 passed** |
 | Live API checks (401s, validation, consent, logout, rate limit, OpenAPI) | **11/11 as expected** |
-| Full round-trip with PostgreSQL | Pending: needs the connection-string password |
+| Full round-trip with PostgreSQL | **23/23 passed** (15 December 2026). The first run found that 19 entities used wrong (plural) table names; fixed. |
+
+---
+
+## 6B. Backend: Step 2 completed
+
+Full details: [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md).
+
+| Item | Result |
+|---|---|
+| FR-06 | Add, view, edit and delete meters, with lookups for governorates, companies and categories |
+| FR-07 | One subsidized meter per user: adding a second saves it as non-subsidized; editing to subsidized gives 409 |
+| FR-08 | Household profile per meter |
+| Ownership | Users only reach their own meters; any other meter gives 404 |
+| Error codes | Every expected error has a stable `code`, including Step 1 |
+| Reference data | `backend/database/seed_reference_data.sql`: 12 governorates, 3 companies |
+| Tests against PostgreSQL | Step 2: 33/33. Step 1 repeated: 23/23 |
 
 ---
 
@@ -381,7 +398,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 **Steps**
 
-1. Make sure `create_voltsight_schema.sql` has been run on the `voltsight` database.
+1. Make sure `create_voltsight_schema.sql`, then `backend/database/seed_reference_data.sql`, have been run on the `voltsight` database.
 2. Store the connection string once (in the solution folder):
    ```
    dotnet user-secrets set "ConnectionStrings:VoltSight" "Host=localhost;Port=5432;Database=voltsight;Username=postgres;Password=YOUR_PASSWORD" --project voltsight
@@ -394,8 +411,10 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 ## 9. Open issues and to-do list
 
 ### Backend
-- [ ] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
-- [ ] Run the Step 1 manual test in Scalar (`Step-01-Accounts-Auth.md`, Section 11).
+- [x] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
+- [x] Test Step 1 against the real database.
+- [ ] Every teammate: run `backend/database/seed_reference_data.sql` once.
+- [ ] Add an automated test project (the tests so far are scripts outside the repository).
 - [ ] Optional: rename the `voltsigtInfra` folder to `voltsightInfra` (missing "h").
 - [ ] Pin exact NuGet versions (currently `10.*`) before submission.
 - [x] Add authentication (Step 1).
@@ -419,12 +438,11 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 ## 10. Next step
 
-**Step 2: Meters, household profile and lookup data**
+**Step 3: Readings and consumption**
 
 | FR | Feature |
 |---|---|
-| FR-06 | Add, edit and delete meters (number, company, governorate, category) |
-| FR-07 | Allow only one subsidized meter per user |
-| FR-08 | Household profile per meter (occupants, area, AC, heating, water heater) |
-| — | Lookup endpoints for the app's dropdowns: governorates, distribution companies, subscriber categories |
-| — | Ownership check: users can only see and change their own meters (403 otherwise) |
+| FR-09 | Enter a meter reading with date and time |
+| FR-10 | Refuse a reading lower than the last one, unless the meter was replaced |
+| FR-11 | Generate simulated readings for a demo meter |
+| FR-12 | Calculate daily and monthly consumption |

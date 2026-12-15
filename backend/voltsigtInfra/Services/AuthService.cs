@@ -27,13 +27,13 @@ public class AuthService(
     {
         // FR-02 / UC-01 alternative flow: consent refused → no account.
         if (!request.AcceptPrivacyNotice)
-            throw new BusinessRuleException("You must accept the privacy notice to create an account.");
+            throw new BusinessRuleException("You must accept the privacy notice to create an account.", ErrorCodes.ConsentRequired);
 
         var email = NormalizeEmail(request.Email);
 
         // UC-01 alternative flow: email already used.
         if (await users.EmailExistsAsync(email, ct))
-            throw new ConflictException("An account with this email already exists.");
+            throw new ConflictException("An account with this email already exists.", ErrorCodes.EmailTaken);
 
         var user = new AppUser
         {
@@ -62,10 +62,10 @@ public class AuthService(
         var passwordOk = passwordHasher.Verify(request.Password, user?.PasswordHash ?? DummyHash);
 
         if (user is null || !passwordOk)
-            throw new UnauthorizedException("Invalid email or password.");
+            throw new UnauthorizedException("Invalid email or password.", ErrorCodes.InvalidCredentials);
 
         if (!user.IsActive)
-            throw new UnauthorizedException("This account is disabled.");
+            throw new UnauthorizedException("This account is disabled.", ErrorCodes.AccountDisabled);
 
         var token = tokenService.CreateAccessToken(user);
         return new AuthResponse(token.Token, token.ExpiresAt, user.ToProfileResponse());
@@ -99,13 +99,13 @@ public class AuthService(
         const string invalid = "The reset code is invalid or has expired.";
 
         var data = await tokenService.ReadPasswordResetTokenAsync(request.Token)
-            ?? throw new BusinessRuleException(invalid);
+            ?? throw new BusinessRuleException(invalid, ErrorCodes.InvalidResetCode);
 
         var user = await users.GetByIdAsync([data.UserId], ct);
 
         // The stamp no longer matches once the password has changed, so each code works only once.
         if (user is null || !user.IsActive || tokenService.GetPasswordStamp(user.PasswordHash) != data.PasswordStamp)
-            throw new BusinessRuleException(invalid);
+            throw new BusinessRuleException(invalid, ErrorCodes.InvalidResetCode);
 
         user.PasswordHash = passwordHasher.Hash(request.NewPassword);
         await unitOfWork.SaveChangesAsync(ct);
