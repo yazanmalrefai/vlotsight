@@ -4,9 +4,11 @@
 |---|---|
 | **Step** | 1 of 8 |
 | **Requirements** | FR-01, FR-02, FR-03, FR-04, FR-05, NFR-03, NFR-04, UC-01 |
-| **Status** | Done. Builds with 0 warnings; 32/32 service checks and 11/11 live API checks pass. Database round-trip pending your password (Section 10). |
+| **Status** | Done. Builds with 0 warnings; 32/32 service checks and 11/11 live API checks pass. Tested against the real database on 15 December 2026: 23/23. |
 | **Date** | 14 December 2026 |
 | **Previous step** | [Step 0: Foundation](Step-00-Foundation.md) |
+
+> **Changed since:** Step 2 added an error `code` to these endpoints, so `AuthService`, `UserService`, the exceptions and `ExceptionHandlingMiddleware` differ slightly from the listings below. See [Step 2](Step-02-Meters-Household.md), sections 6 and 12.
 
 ---
 
@@ -440,9 +442,9 @@ The API was started and called over HTTP. A token signed with your real key was 
 | 10 auth requests within a minute | allowed | allowed |
 | 11th–15th auth request within the minute | 429 | **429** |
 
-### 10.4 Not yet verified
+### 10.4 Real database check (15 December 2026)
 
-Calls that need the database (register, login, profile, delete **against PostgreSQL**) were not run, because the connection-string password is not set. The logic was verified by the service checks; the database mapping was verified in Step 0. After you set the password, follow Section 11 to check the full round-trip.
+All FR-01 to FR-05 flows were run through the API against PostgreSQL: **23 of 23 checks passed**. The first run showed that 19 of the 21 entities used wrong (plural) table names. Accounts were not affected, but the health check was. Every entity now sets its table name explicitly.
 
 ---
 
