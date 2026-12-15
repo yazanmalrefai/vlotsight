@@ -1,12 +1,12 @@
 # VoltSight — Progress Report (all work to date)
 
-|                             |                                                                                                                                                                                                                                                                                                      |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project**                 | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                             |
-| **University**              | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                     |
-| **Report date**             | 15 December 2026                                                                                                                                                                                                                                                                                     |
-| **Covers**                  | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption) and Step 4 (tariffs & the bill)                            |
-| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md), [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md), [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.md), [`Step-04-Tariffs-Bills.md`](Step-04-Tariffs-Bills.md) |
+|                             |                                                                                                                                                                                                                                                                                                        |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Project**                 | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                               |
+| **University**              | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                       |
+| **Report date**             | 15 December 2026                                                                                                                                                                                                                                                                                       |
+| **Covers**                  | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill) and Step 5 (analytics & charts) |
+| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md), [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md), [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.md), [`Step-04-Tariffs-Bills.md`](Step-04-Tariffs-Bills.md)   |
 
 ---
 
@@ -37,7 +37,8 @@
 | Backend Step 2 (meters & household profile) | **Done.** Lookups, meters with the one subsidized meter rule, household profile, error codes. 33/33 checks pass against the real database.                                                                                     |
 | Backend Step 3 (readings & consumption)     | **Done.** Readings, meter replacement, demo readings, daily and monthly consumption. 43/43 API checks pass against the real database, and 12/12 calculation checks.                                                            |
 | Backend Step 4 (tariffs & the bill)         | **Done.** Bill with tiers, deduction and ceiling, bill history, calculator, tariff versions with test and activation. All 18 amounts of Section 2.5 match; 55/55 API checks and 38/38 calculation checks pass.                 |
-| Backend Steps 5–8                           | Not started. Step 5 (analytics & charts) is next.                                                                                                                                                                              |
+| Backend Step 5 (analytics & charts)         | **Done.** Daily, monthly and yearly charts, and a fair comparison of two periods. 34/34 checks pass against the real database.                                                                                                 |
+| Backend Steps 6–8                           | Not started. Step 6 (forecasting) is next.                                                                                                                                                                                     |
 
 ---
 
@@ -187,8 +188,8 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 | **2** | Meters, household profile, lookup data                 | FR-06–08                                | ✅ Done |
 | **3** | Readings & daily consumption                           | FR-09–12                                | ✅ Done |
 | **4** | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
-| 5     | Analytics & charts                                     | FR-17–18                                | ⏭ Next  |
-| 6     | Forecasting (uses the Python model)                    | FR-19, FR-26                            | Planned |
+| **5** | Analytics & charts                                     | FR-17–18                                | ✅ Done |
+| 6     | Forecasting (uses the Python model)                    | FR-19, FR-26                            | ⏭ Next  |
 | 7     | Alerts & notifications                                 | FR-20–22                                | Planned |
 | 8     | Appliances & admin reference data                      | FR-23, FR-25                            | Planned |
 
@@ -403,6 +404,17 @@ Full details: [`Step-04-Tariffs-Bills.md`](Step-04-Tariffs-Bills.md).
 
 ---
 
+## 6E. Backend: Step 5 completed
+
+| Item     | Result                                                                               |
+| -------- | ------------------------------------------------------------------------------------ |
+| FR-17    | Daily, monthly and yearly charts of kWh; cost per month and year                     |
+| FR-18    | This month with last month or the same month last year, or any two periods           |
+| Fairness | Only complete days and the same number of days are compared                          |
+| Tests    | API with PostgreSQL: 34/34. Steps 4, 3, 2 and 1 repeated: 55/55, 43/43, 32/32, 23/23 |
+
+---
+
 ## 7. Questions answered during the work
 
 **How do I give Claude external files?**
@@ -476,9 +488,9 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 ## 10. Next step
 
-**Step 5: Analytics and charts**
+**Step 6: Forecasting**
 
-| FR    | Feature                                                     |
-| ----- | ----------------------------------------------------------- |
-| FR-17 | Daily, monthly and yearly charts of kWh and JD              |
-| FR-18 | Compare two periods, for example this month with last month |
+| FR    | Feature                                                                                    |
+| ----- | ------------------------------------------------------------------------------------------ |
+| FR-19 | Forecast the consumption and the bill at the end of the month, with a low and a high value |
+| FR-26 | Administrators register a model version and set the active one                             |
