@@ -28,6 +28,7 @@ public static class DependencyInjection
         services.AddRepositories();
         services.AddServices();
         services.AddAuthServices();
+        services.AddConsumptionServices();
 
         return services;
     }
@@ -82,6 +83,13 @@ public static class DependencyInjection
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IApplianceReferenceService, ApplianceReferenceService>();
         services.AddScoped<IApplianceService, ApplianceService>();
+    }
+
+    /// <summary>Step 3: stateless helpers that turn readings into consumption.</summary>
+    private static void AddConsumptionServices(this IServiceCollection services)
+    {
+        services.AddSingleton<IJordanCalendar, JordanCalendar>();
+        services.AddSingleton<IConsumptionCalculator, ConsumptionCalculator>();
     }
 
     /// <summary>Step 1: authentication support services.</summary>
