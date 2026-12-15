@@ -1,7 +1,22 @@
+using VoltSight.Core.DTOs.Common;
+using VoltSight.Core.DTOs.Readings;
 using VoltSight.Core.Entities;
 using VoltSight.Core.Services.Base;
 
 namespace VoltSight.Core.Services;
 
-/// <summary>Business operations for <see cref="Reading"/>. Add Reading-specific operations here.</summary>
-public interface IReadingService : IBaseService<Reading>;
+/// <summary>FR-09, FR-10, FR-11 and UC-04: the readings of the user's meters.</summary>
+public interface IReadingService : IBaseService<Reading>
+{
+    /// <summary>The reading history, newest first.</summary>
+    Task<PagedResponse<ReadingResponse>> ListAsync(long userId, long meterId, ReadingListQuery query, CancellationToken ct = default);
+
+    /// <summary>FR-09 / FR-10: saves a reading and updates the consumption. It may be older than the last reading.</summary>
+    Task<ReadingResult> AddAsync(long userId, long meterId, AddReadingRequest request, CancellationToken ct = default);
+
+    /// <summary>Deletes a reading entered by mistake and updates the consumption.</summary>
+    Task RemoveAsync(long userId, long meterId, long readingId, CancellationToken ct = default);
+
+    /// <summary>FR-11: adds one reading per day until today, continuing after the last reading.</summary>
+    Task<SimulationResult> SimulateAsync(long userId, long meterId, SimulateReadingsRequest request, CancellationToken ct = default);
+}
