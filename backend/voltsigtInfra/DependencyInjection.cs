@@ -116,6 +116,7 @@ public static class DependencyInjection
     {
         services.AddSingleton<IForecastModelStore, ForecastModelStore>();
         services.AddSingleton<IMonthForecaster, MonthForecaster>();
+        services.AddScoped<IMeterForecaster, MeterForecaster>();
         services.AddScoped<IForecastService, ForecastService>();
     }
 
