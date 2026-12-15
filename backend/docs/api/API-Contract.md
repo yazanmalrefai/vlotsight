@@ -2,7 +2,7 @@
 
 | Item                               | Value                                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Version**                        | 2.2.0: full project (FR-01 to FR-26); FR-01 to FR-12 are LIVE                            |
+| **Version**                        | 2.3.0: full project (FR-01 to FR-26); FR-01 to FR-16 and FR-24 are LIVE                  |
 | **Date**                           | 15 December 2026                                                                         |
 | **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API) |
 | **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                           |
@@ -26,13 +26,13 @@
 6. Lookups (dropdown data) 🟢
 7. Meters and household profile: FR-06 to FR-08 🟢
 8. Readings and consumption: FR-09 to FR-12 🟢
-9. Bill estimate: FR-13 to FR-16 🟡
+9. Bill estimate: FR-13 to FR-16 🟢
 10. Charts and comparison: FR-17, FR-18 🟡
 11. Forecast: FR-19 🟡
 12. Home dashboard 🟡
 13. Alerts and notifications: FR-20 to FR-22 🟡
 14. Appliances: FR-23 🟡
-15. Administration: FR-24 to FR-26 🟡
+15. Administration: FR-24 🟢, FR-25 and FR-26 🟡
 16. Errors
 17. Dart models
 18. Example client (Dio)
@@ -118,10 +118,10 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-10  | Reject lower reading unless meter replaced     | M        | `POST .../readings` (`isReplacement`)                                    | 🟢     |
 | FR-11  | Simulated readings for a demo meter            | M        | `POST /api/meters/{id}/readings/simulate`                                | 🟢     |
 | FR-12  | Daily and monthly consumption                  | M        | `GET .../consumption/daily`, `.../consumption/monthly`                   | 🟢     |
-| FR-13  | Monthly bill with EMRC tariff                  | M        | `GET /api/meters/{id}/bill/current`, `POST /api/bills/calculate`         | 🟡     |
-| FR-14  | Fixed deduction and ceiling (subsidized)       | M        | in every bill response                                                   | 🟡     |
-| FR-15  | Bill breakdown per tier                        | M        | `lines` in every bill response                                           | 🟡     |
-| FR-16  | kWh left before the next tier                  | S        | `nextTier` in the bill response                                          | 🟡     |
+| FR-13  | Monthly bill with EMRC tariff                  | M        | `GET /api/meters/{id}/bill/current`, `POST /api/bills/calculate`         | 🟢     |
+| FR-14  | Fixed deduction and ceiling (subsidized)       | M        | in every bill response                                                   | 🟢     |
+| FR-15  | Bill breakdown per tier                        | M        | `lines` in every bill response                                           | 🟢     |
+| FR-16  | kWh left before the next tier                  | S        | `nextTier` in the bill response                                          | 🟢     |
 | FR-17  | Daily, monthly, yearly charts                  | M        | `GET /api/meters/{id}/analytics/chart`                                   | 🟡     |
 | FR-18  | Compare two periods                            | M        | `GET /api/meters/{id}/analytics/compare`                                 | 🟡     |
 | FR-19  | Month-end forecast with range                  | M        | `GET /api/meters/{id}/forecast`                                          | 🟡     |
@@ -129,10 +129,10 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-21  | Alert when use is above the forecast's high    | M        | rule type `ABOVE_FORECAST`                                               | 🟡     |
 | FR-22  | Push notifications, kept in the app            | M        | `/api/notifications`, `/api/devices`                                     | 🟡     |
 | FR-23  | (Optional) appliances vs reference values      | C        | `/api/meters/{id}/appliances`, `/api/lookups/appliance-references`       | 🟡     |
-| FR-24  | New tariff version with effective date         | M        | `/api/admin/tariffs` (+ `/test`, `/activate`)                            | 🟡     |
+| FR-24  | New tariff version with effective date         | M        | `/api/admin/tariffs` (+ `/test`, `/activate`)                            | 🟢     |
 | FR-25  | Manage reference appliances, other charges     | S        | `/api/admin/appliance-references`, tariff `otherCharges`                 | 🟡     |
 | FR-26  | Register model version, set active             | S        | `/api/admin/models` (+ `/activate`)                                      | 🟡     |
-| NFR-06 | “Estimate – not an official bill”              | —        | `disclaimer` field                                                       | 🟡     |
+| NFR-06 | “Estimate – not an official bill”              | —        | `disclaimer` field                                                       | 🟢     |
 
 ---
 
@@ -189,10 +189,10 @@ A user can only see and change **their own** meters and everything under them (r
 
 | #   | Method | Path                                 | Token | FR     | Status |
 | --- | ------ | ------------------------------------ | ----- | ------ | ------ |
-| 28  | GET    | `/api/meters/{meterId}/bill/current` | User  | 13–16  | 🟡     |
-| 29  | GET    | `/api/meters/{meterId}/bills`        | User  | 13     | 🟡     |
-| 30  | GET    | `/api/bills/{billId}`                | User  | 13, 15 | 🟡     |
-| 31  | POST   | `/api/bills/calculate`               | User  | 13–16  | 🟡     |
+| 28  | GET    | `/api/meters/{meterId}/bill/current` | User  | 13–16  | 🟢     |
+| 29  | GET    | `/api/meters/{meterId}/bills`        | User  | 13     | 🟢     |
+| 30  | GET    | `/api/bills/{billId}`                | User  | 13, 15 | 🟢     |
+| 31  | POST   | `/api/bills/calculate`               | User  | 13–16  | 🟢     |
 
 #### Analytics & forecast
 
@@ -232,13 +232,13 @@ A user can only see and change **their own** meters and everything under them (r
 
 | #   | Method | Path                                      | Token | FR     | Status |
 | --- | ------ | ----------------------------------------- | ----- | ------ | ------ |
-| 51  | GET    | `/api/admin/tariffs`                      | Admin | 24     | 🟡     |
-| 52  | GET    | `/api/admin/tariffs/{versionId}`          | Admin | 24     | 🟡     |
-| 53  | POST   | `/api/admin/tariffs`                      | Admin | 24, 25 | 🟡     |
-| 54  | PUT    | `/api/admin/tariffs/{versionId}`          | Admin | 24, 25 | 🟡     |
-| 55  | DELETE | `/api/admin/tariffs/{versionId}`          | Admin | 24     | 🟡     |
-| 56  | POST   | `/api/admin/tariffs/{versionId}/test`     | Admin | 24     | 🟡     |
-| 57  | POST   | `/api/admin/tariffs/{versionId}/activate` | Admin | 24     | 🟡     |
+| 51  | GET    | `/api/admin/tariffs`                      | Admin | 24     | 🟢     |
+| 52  | GET    | `/api/admin/tariffs/{versionId}`          | Admin | 24     | 🟢     |
+| 53  | POST   | `/api/admin/tariffs`                      | Admin | 24, 25 | 🟢     |
+| 54  | PUT    | `/api/admin/tariffs/{versionId}`          | Admin | 24, 25 | 🟢     |
+| 55  | DELETE | `/api/admin/tariffs/{versionId}`          | Admin | 24     | 🟢     |
+| 56  | POST   | `/api/admin/tariffs/{versionId}/test`     | Admin | 24     | 🟢     |
+| 57  | POST   | `/api/admin/tariffs/{versionId}/activate` | Admin | 24     | 🟢     |
 | 58  | GET    | `/api/admin/appliance-references`         | Admin | 25     | 🟡     |
 | 59  | POST   | `/api/admin/appliance-references`         | Admin | 25     | 🟡     |
 | 60  | PUT    | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟡     |
@@ -543,27 +543,29 @@ A **reading** is the number shown on the meter (cumulative kWh), not the usage. 
 
 A reading may be **older** than the last one (the user forgot to enter it). It then has to fit between the readings around it.
 
-**201 → `ReadingResult`** (reading saved, consumption updated):
+**201 → `ReadingResult`** (reading saved, consumption and bill updated):
 
 ```json
 {
   "reading": { "readingId": 306, "readingKwh": 18452.300, "readingAt": "2026-12-13T16:30:00+00:00",
                "source": "MANUAL", "isReplacement": false },
   "consumptionSinceLastKwh": 14.200,
-  "monthToDateKwh": 212.600
+  "monthToDateKwh": 212.600,
+  "billSummary": { "totalJd": 8.630, "currentTierNo": 1, "remainingKwhInTier": 87.400 }
 }
 ```
 
-| Field                     | Meaning                                            |
-| ------------------------- | -------------------------------------------------- |
-| `consumptionSinceLastKwh` | `null` for the first reading and for a replacement |
-| `monthToDateKwh`          | Total of the current month                         |
+| Field                            | Meaning                                                              |
+| -------------------------------- | -------------------------------------------------------------------- |
+| `consumptionSinceLastKwh`        | `null` for the first reading and for a replacement                   |
+| `monthToDateKwh`                 | Total of the current month                                           |
+| `billSummary`                    | The current month's bill in short. `null` when no tariff is in force |
+| `billSummary.remainingKwhInTier` | kWh left before the next tier; `null` in the last tier               |
 
-🟡 **DRAFT:** Steps 4 and 7 will add these two fields. Until then they are missing, so treat a missing field as "nothing to show":
+🟡 **DRAFT:** Step 7 will add one more field. Until then it is missing, so treat a missing field as "nothing to show":
 
 ```json
 {
-  "billSummary": { "totalJd": 8.630, "currentTierNo": 1, "remainingKwhInTier": 87.400 },
   "alertsTriggered": [
     { "alertId": 91, "alertType": "TIER_WARNING", "message": "Only 87.4 kWh left before tier 2 (100 fils/kWh)." }
   ]
@@ -648,7 +650,7 @@ Without `year`: the current year. Months without data are left out. `isComplete`
 
 ---
 
-## 9. Bill estimate: FR-13 to FR-16 🟡 DRAFT
+## 9. Bill estimate: FR-13 to FR-16 🟢 LIVE
 
 ### 9.1 `BillEstimate` object
 
@@ -662,7 +664,7 @@ Example: subsidized meter, 420 kWh this month.
   "periodEnd": "2026-12-31",
   "isProjection": false,
   "categoryCode": "SUBSIDIZED",
-  "tariff": { "versionId": 1, "name": "EMRC residential tariff 2022", "effectiveFrom": "2022-04-01" },
+  "tariff": { "versionId": 1, "name": "EMRC 2022 - report example", "effectiveFrom": "2022-04-01" },
   "totalKwh": 420.000,
   "lines": [
     { "lineNo": 1, "tierNo": 1, "fromKwh": 0,   "toKwh": 300,  "kwh": 300.000, "rateFils": 50,  "amountJd": 15.000 },
@@ -675,21 +677,20 @@ Example: subsidized meter, 420 kWh this month.
   "otherChargesJd": 0.000,
   "totalJd": 25.000,
   "nextTier": { "currentTierNo": 2, "nextTierNo": 3, "startsAfterKwh": 600, "remainingKwh": 180.000, "nextRateFils": 200 },
-  "disclaimer": "Estimate – not an official bill",
-  "calculatedAt": "2026-12-14T08:00:00+03:00"
+  "disclaimer": "Estimate – not an official bill"
 }
 ```
 
-| Field                     | Meaning                                                                                                                                |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `lines`                   | FR-15: one line per tier used. `toKwh` is `null` for the last (unlimited) tier                                                         |
-| `energyJd`                | Sum of `lines.amountJd`                                                                                                                |
-| `deductionJd`             | FR-14: fixed subsidy deduction (2.5 JD for 51–200 kWh, 2.0 JD for 201–600 kWh, else 0). Always 0 for non-subsidized and service meters |
-| `ceiling.applied`         | FR-14: `true` when the subsidized amount was capped at the non-subsidized amount (happens above ≈ 937.5 kWh)                           |
-| `ceiling.nonSubsidizedJd` | What the same kWh would cost non-subsidized (subsidized meters only; else `null`)                                                      |
-| `otherCharges`            | Extra charges set by the admin: `[{ "name": "...", "chargeType": "FIXED", "value": 1.000, "amountJd": 1.000 }]`                        |
-| `totalJd`                 | `energyJd − deductionJd`, capped by the ceiling, `+ otherChargesJd`, rounded to fils                                                   |
-| `nextTier`                | FR-16: kWh left before the next, more expensive tier. `null` when already in the last tier                                             |
+| Field                     | Meaning                                                                                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lines`                   | FR-15: one line per tier used. `toKwh` is `null` for the last (unlimited) tier                                                                                                     |
+| `energyJd`                | Sum of `lines.amountJd`                                                                                                                                                            |
+| `deductionJd`             | FR-14: fixed subsidy deduction (2.5 JD for 51–200 kWh, 2.0 JD for 201–600 kWh, else 0). Always 0 for non-subsidized and service meters                                             |
+| `ceiling.applied`         | FR-14: `true` when the subsidized amount was capped at the non-subsidized amount (happens above ≈ 937.5 kWh)                                                                       |
+| `ceiling.nonSubsidizedJd` | What the same kWh would cost non-subsidized (subsidized meters only; else `null`)                                                                                                  |
+| `otherCharges`            | Extra charges of the tariff: `[{ "name": "...", "chargeType": "FIXED", "value": 1.000, "amountJd": 1.000 }]`. `PERCENT` is taken from the bill after the deduction and the ceiling |
+| `totalJd`                 | `energyJd − deductionJd`, capped by the ceiling, `+ otherChargesJd`, rounded to fils                                                                                               |
+| `nextTier`                | FR-16: kWh left before the next, more expensive tier. `null` when already in the last tier                                                                                         |
 
 **Reference results (from the tariff in the analysis report).** The API must return exactly these `totalJd` values:
 
@@ -702,13 +703,18 @@ Example: subsidized meter, 420 kWh this month.
 | 800  | 85.000            | 96.000         | 85.000        |
 | 1000 | 120.000 (ceiling) | 120.000        | 125.000       |
 
-Use them as fake data while the backend is being built.
+### 9.2 Rules
 
-### 9.2 Current month: `GET /api/meters/{meterId}/bill/current` → 200 `BillEstimate`
+- One bill per meter and calendar month (Jordan time). It is updated after every change to the readings.
+- A month uses the tariff in force on its first day, so **old bills keep their old tariff**.
+- Changing the meter's category recalculates all bills of that meter.
+- No tariff in force → **409** `NO_ACTIVE_TARIFF`. Show "The bill cannot be calculated yet".
 
-Month-to-date bill. Before any reading this month, `totalKwh` is `0` and `lines` is `[]`.
+### 9.3 Current month: `GET /api/meters/{meterId}/bill/current` → 200 `BillEstimate`
 
-### 9.3 History: `GET /api/meters/{meterId}/bills?year=2026` → 200
+The bill until today. Before any reading this month, `totalKwh` is `0`, `lines` is `[]` and `billId` is `null`.
+
+### 9.4 History: `GET /api/meters/{meterId}/bills?year=2026` → 200
 
 Summaries, newest first:
 
@@ -721,9 +727,13 @@ Summaries, newest first:
 ]
 ```
 
-### 9.4 One bill: `GET /api/bills/{billId}` → 200 `BillEstimate`
+Without `year`: the current year. `isComplete` is `true` when the readings cover the whole month, so the bill will not grow any more.
 
-### 9.5 Bill calculator: `POST /api/bills/calculate`
+### 9.5 One bill: `GET /api/bills/{billId}` → 200 `BillEstimate`
+
+Error: **404** `BILL_NOT_FOUND` (does not exist, or belongs to another user).
+
+### 9.6 Bill calculator: `POST /api/bills/calculate`
 
 Calculates without saving: for a "what if I use X kWh?" screen.
 
@@ -731,7 +741,13 @@ Calculates without saving: for a "what if I use X kWh?" screen.
 { "categoryCode": "SUBSIDIZED", "kwh": 420, "date": "2026-12-14" }
 ```
 
-`date` is optional (default today; picks the tariff in force on that date). **200 → `BillEstimate`** with `billId: null` and `meterId: null`.
+| Field          | Rules                                                       |
+| -------------- | ----------------------------------------------------------- |
+| `categoryCode` | required: `SUBSIDIZED`, `NON_SUBSIDIZED` or `SERVICE_METER` |
+| `kwh`          | required, 0 to 1000000: the use of a whole month            |
+| `date`         | optional, default today: any day of the month to calculate  |
+
+**200 → `BillEstimate`** with `billId: null` and `meterId: null`. Errors: **400** `INVALID_REFERENCE` (unknown category) · **409** `NO_ACTIVE_TARIFF`.
 
 ---
 
@@ -1014,14 +1030,16 @@ On tap: open the meter's home screen, then call `/read`. (FCM data values are st
 
 ---
 
-## 15. Administration: FR-24 to FR-26 🟡 DRAFT
+## 15. Administration: FR-24 🟢 LIVE, FR-25 and FR-26 🟡 DRAFT
 
 All endpoints need `role = "ADMIN"`; otherwise **403**.
 
-### 15.1 Tariff versions: FR-24, FR-25, UC-10
+### 15.1 Tariff versions: FR-24, UC-10 🟢 LIVE
 
 **Lifecycle:** `DRAFT` → (test passes) → `ACTIVE` → `ARCHIVED`.
-Only `DRAFT` versions can be edited or deleted. New bills use the version in force on their date; **old bills keep the version they were calculated with**.
+Only `DRAFT` versions can be edited or deleted. Bills of months from `effectiveFrom` on use the new version; **bills of earlier months keep the old one**.
+
+`ARCHIVED` means "replaced by a newer version". It is still used for the months before its `effectiveTo`, so next month's tariff can be activated today.
 
 **`TariffVersion` object**
 
@@ -1044,24 +1062,31 @@ Only `DRAFT` versions can be edited or deleted. New bills use the version in for
   ],
   "otherCharges": [
     { "name": "TV fee", "chargeType": "FIXED", "value": 0.000 }
-  ],
-  "lastTest": { "testedAt": "2026-12-14T09:00:00+03:00", "passed": true }
+  ]
 }
 ```
 
-Tiers: `lowerKwh` exclusive, `upperKwh` inclusive, `null` = unlimited, first tier starts at `0`. `chargeType`: `FIXED` (JD) or `PERCENT` (`5` = 5 %).
+| Field           | Rules                                                                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`          | required, up to 150 characters                                                                                                                    |
+| `decisionRef`   | optional, up to 500 characters                                                                                                                    |
+| `effectiveFrom` | required, **the first day of a month**                                                                                                            |
+| `effectiveTo`   | set by the server when the next version is activated; the day itself is not included                                                              |
+| `tiers`         | required. `lowerKwh` exclusive, `upperKwh` inclusive, `null` = unlimited; the first tier starts at `0`. Send every field, also `"upperKwh": null` |
+| `deductions`    | optional. Ranges in whole kWh, both ends included; only for categories with a fixed deduction                                                     |
+| `otherCharges`  | optional. `chargeType`: `FIXED` (JD) or `PERCENT` (`5` = 5 %, at most 100)                                                                        |
 
-| Method | Path                             | Body                                                      | Response                                                                            |
-| ------ | -------------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| GET    | `/api/admin/tariffs`             | —                                                         | **200** list (without tiers): `versionId, name, effectiveFrom, effectiveTo, status` |
-| GET    | `/api/admin/tariffs/{versionId}` | —                                                         | **200** `TariffVersion`                                                             |
-| POST   | `/api/admin/tariffs`             | `TariffVersion` without `versionId`, `status`, `lastTest` | **201** `TariffVersion` (status `DRAFT`)                                            |
-| PUT    | `/api/admin/tariffs/{versionId}` | same as POST                                              | **200**; **409** `TARIFF_NOT_DRAFT`                                                 |
-| DELETE | `/api/admin/tariffs/{versionId}` | —                                                         | **204**; **409** `TARIFF_NOT_DRAFT`                                                 |
+| Method | Path                             | Body                                                         | Response                                                                            |
+| ------ | -------------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| GET    | `/api/admin/tariffs`             | —                                                            | **200** list (without tiers): `versionId, name, effectiveFrom, effectiveTo, status` |
+| GET    | `/api/admin/tariffs/{versionId}` | —                                                            | **200** `TariffVersion`                                                             |
+| POST   | `/api/admin/tariffs`             | `TariffVersion` without `versionId`, `status`, `effectiveTo` | **201** `TariffVersion` (status `DRAFT`)                                            |
+| PUT    | `/api/admin/tariffs/{versionId}` | same as POST                                                 | **200**; **409** `TARIFF_NOT_DRAFT`                                                 |
+| DELETE | `/api/admin/tariffs/{versionId}` | —                                                            | **204**; **409** `TARIFF_NOT_DRAFT`                                                 |
 
 **Test (UC-10 step 3):** `POST /api/admin/tariffs/{versionId}/test`
 
-Optional body with expected results; without a body, only the structure checks run.
+Optional body with expected results; without a body, only the structure checks run. It changes nothing.
 
 ```json
 { "cases": [ { "categoryCode": "SUBSIDIZED", "kwh": 300, "expectedJd": 13.000 },
@@ -1073,21 +1098,38 @@ Optional body with expected results; without a body, only the structure checks r
 ```json
 {
   "passed": false,
-  "structureErrors": [ "SERVICE_METER: tiers have a gap between 300 and 350 kWh." ],
+  "structureErrors": [],
   "cases": [
-    { "categoryCode": "SUBSIDIZED", "kwh": 300, "expectedJd": 13.000, "actualJd": 13.000, "passed": true },
+    { "categoryCode": "SUBSIDIZED", "kwh": 300, "expectedJd": 14.000, "actualJd": 13.000, "passed": false },
     { "categoryCode": "NON_SUBSIDIZED", "kwh": 1000, "expectedJd": 120.000, "actualJd": 120.000, "passed": true }
   ]
 }
 ```
 
-Structure checks: every category has tiers starting at 0, no gaps or overlaps, exactly one unlimited last tier, rates ≥ 0.
+With structure errors the cases cannot be calculated, so `cases` is empty:
+
+```json
+{ "passed": false, "cases": [],
+  "structureErrors": [ "SERVICE_METER: tiers have a gap between 300 and 350 kWh." ] }
+```
+
+Structure checks: every category has tiers numbered 1, 2, 3… that start at 0 without gaps or overlaps, and only the last one is unlimited. Deduction ranges are in whole kWh and do not overlap.
 
 **Activate (UC-10 step 4):** `POST /api/admin/tariffs/{versionId}/activate` → **200** `TariffVersion` (status `ACTIVE`).
-The previous active version gets `effectiveTo` = this version's `effectiveFrom` and status `ARCHIVED`.
-Errors: **409** `TARIFF_NOT_TESTED` (last test missing or failed) · **409** `TARIFF_OVERLAP` (dates overlap another published version).
 
-### 15.2 Reference appliances: FR-25
+The body is the same as for the test, with **at least one case**. The server runs the test again and activates only if everything passes; otherwise the version stays a draft. The previous version gets `effectiveTo` = this version's `effectiveFrom` and status `ARCHIVED`, and the bills from that month on are recalculated.
+
+Errors: **409** `TARIFF_NOT_TESTED` (no cases sent) · **409** `TARIFF_TEST_FAILED` (`detail` names the failed cases) · **409** `TARIFF_OVERLAP` (a published version starts on the same day or later) · **409** `TARIFF_NOT_DRAFT`.
+
+All endpoints with `{versionId}`: **404** `TARIFF_NOT_FOUND`. An unknown category: **400** `INVALID_REFERENCE`.
+
+**How to become an administrator:** there is no endpoint for it. Run this in the database, then log in again to get a new token:
+
+```sql
+UPDATE app_user SET role = 'ADMIN' WHERE email = 'you@example.com';
+```
+
+### 15.2 Reference appliances: FR-25 🟡 DRAFT
 
 | Method | Path                                      | Body                                                                                         | Response                                                            |
 | ------ | ----------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -1167,38 +1209,41 @@ Errors: **409** `TARIFF_NOT_TESTED` (last test missing or failed) · **409** `TA
 
 ### 16.3 Error codes
 
-The codes for accounts, meters and readings are 🟢 LIVE; the codes from `NO_ACTIVE_TARIFF` on are 🟡 DRAFT.
+The codes for accounts, meters, readings, bills and tariffs are 🟢 LIVE; the other codes are 🟡 DRAFT.
 
-| `code`                        | Status    | Endpoint                                 | Meaning                                      |
-| ----------------------------- | --------- | ---------------------------------------- | -------------------------------------------- |
-| `CONSENT_REQUIRED`            | 400       | register                                 | Privacy notice not accepted                  |
-| `EMAIL_TAKEN`                 | 409       | register                                 | Email already registered                     |
-| `INVALID_CREDENTIALS`         | 401       | login                                    | Wrong email or password                      |
-| `ACCOUNT_DISABLED`            | 401       | login                                    | Account disabled                             |
-| `INVALID_RESET_CODE`          | 400       | reset-password                           | Code invalid, expired or used                |
-| `WRONG_PASSWORD`              | 400       | change-password, delete account          | Password incorrect                           |
-| `NOT_FOUND`                   | 404       | all                                      | The account or item no longer exists         |
-| `METER_NOT_FOUND`             | 404       | everything under `/api/meters/{meterId}` | Meter does not exist or is someone else's    |
-| `HOUSEHOLD_PROFILE_NOT_FOUND` | 404       | household profile                        | Not filled in yet                            |
-| `INVALID_REFERENCE`           | 400 / 409 | meters                                   | Unknown company, governorate or category     |
-| `METER_NUMBER_TAKEN`          | 409       | meters                                   | Number already registered for that company   |
-| `SUBSIDIZED_METER_EXISTS`     | 409       | edit meter                               | Second subsidized meter                      |
-| `READING_DECREASED`           | 400       | readings                                 | Lower than previous; ask about replacement   |
-| `READING_IN_FUTURE`           | 400       | readings                                 | Date/time in the future                      |
-| `READING_DUPLICATE_TIME`      | 409       | readings                                 | Reading already exists at that time          |
-| `METER_NOT_SIMULATED`         | 400       | simulate                                 | Meter is not a demo meter                    |
-| `READING_NOT_FOUND`           | 404       | delete reading                           | No such reading on this meter                |
-| `READING_ABOVE_NEXT`          | 400       | readings                                 | An older reading is higher than the next one |
-| `READING_TOO_OLD`             | 400       | readings                                 | More than 5 years old                        |
-| `READING_MARKS_REPLACEMENT`   | 400       | delete reading                           | Delete the readings after it first           |
-| `READINGS_UP_TO_DATE`         | 409       | simulate                                 | Already a reading for today                  |
-| `INVALID_DATE_RANGE`          | 400       | readings, consumption                    | `from` is after `to`, or outside 2000–2100   |
-| `NO_ACTIVE_TARIFF`            | 409       | bills                                    | No tariff in force for that date             |
-| `NOT_ENOUGH_DATA`             | 422       | forecast                                 | Fewer than 3 days of data this month         |
-| `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type        |
-| `TARIFF_NOT_DRAFT`            | 409       | admin tariffs                            | Only drafts can be changed                   |
-| `TARIFF_NOT_TESTED`           | 409       | activate                                 | Last test missing or failed                  |
-| `TARIFF_OVERLAP`              | 409       | activate                                 | Dates overlap another version                |
+| `code`                        | Status    | Endpoint                                 | Meaning                                             |
+| ----------------------------- | --------- | ---------------------------------------- | --------------------------------------------------- |
+| `CONSENT_REQUIRED`            | 400       | register                                 | Privacy notice not accepted                         |
+| `EMAIL_TAKEN`                 | 409       | register                                 | Email already registered                            |
+| `INVALID_CREDENTIALS`         | 401       | login                                    | Wrong email or password                             |
+| `ACCOUNT_DISABLED`            | 401       | login                                    | Account disabled                                    |
+| `INVALID_RESET_CODE`          | 400       | reset-password                           | Code invalid, expired or used                       |
+| `WRONG_PASSWORD`              | 400       | change-password, delete account          | Password incorrect                                  |
+| `NOT_FOUND`                   | 404       | all                                      | The account or item no longer exists                |
+| `METER_NOT_FOUND`             | 404       | everything under `/api/meters/{meterId}` | Meter does not exist or is someone else's           |
+| `HOUSEHOLD_PROFILE_NOT_FOUND` | 404       | household profile                        | Not filled in yet                                   |
+| `INVALID_REFERENCE`           | 400 / 409 | meters, bill calculator, admin tariffs   | Unknown company, governorate or category            |
+| `METER_NUMBER_TAKEN`          | 409       | meters                                   | Number already registered for that company          |
+| `SUBSIDIZED_METER_EXISTS`     | 409       | edit meter                               | Second subsidized meter                             |
+| `READING_DECREASED`           | 400       | readings                                 | Lower than previous; ask about replacement          |
+| `READING_IN_FUTURE`           | 400       | readings                                 | Date/time in the future                             |
+| `READING_DUPLICATE_TIME`      | 409       | readings                                 | Reading already exists at that time                 |
+| `METER_NOT_SIMULATED`         | 400       | simulate                                 | Meter is not a demo meter                           |
+| `READING_NOT_FOUND`           | 404       | delete reading                           | No such reading on this meter                       |
+| `READING_ABOVE_NEXT`          | 400       | readings                                 | An older reading is higher than the next one        |
+| `READING_TOO_OLD`             | 400       | readings                                 | More than 5 years old                               |
+| `READING_MARKS_REPLACEMENT`   | 400       | delete reading                           | Delete the readings after it first                  |
+| `READINGS_UP_TO_DATE`         | 409       | simulate                                 | Already a reading for today                         |
+| `INVALID_DATE_RANGE`          | 400       | readings, consumption                    | `from` is after `to`, or outside 2000–2100          |
+| `NO_ACTIVE_TARIFF`            | 409       | bills                                    | No tariff in force for that month                   |
+| `BILL_NOT_FOUND`              | 404       | one bill                                 | Bill does not exist or is someone else's            |
+| `TARIFF_NOT_FOUND`            | 404       | admin tariffs                            | No such version                                     |
+| `TARIFF_NOT_DRAFT`            | 409       | admin tariffs                            | Only drafts can be changed                          |
+| `TARIFF_NOT_TESTED`           | 409       | activate                                 | No test cases sent                                  |
+| `TARIFF_TEST_FAILED`          | 409       | activate                                 | A check failed; still a draft                       |
+| `TARIFF_OVERLAP`              | 409       | activate                                 | A published version starts on the same day or later |
+| `NOT_ENOUGH_DATA`             | 422       | forecast                                 | Fewer than 3 days of data this month                |
+| `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type               |
 
 ---
 
@@ -1316,7 +1361,7 @@ class HouseholdProfile {       // same shape for GET and PUT
 }
 ```
 
-### 17.4 Bills and forecast 🟡
+### 17.4 Bills 🟢 and forecast 🟡
 
 ```dart
 class BillLine {
@@ -1360,6 +1405,20 @@ class BillEstimate {
         lines: _list(j['lines'], BillLine.fromJson),
         nextTier: j['nextTier'] == null ? null : NextTier.fromJson(j['nextTier']),
       );
+}
+
+class BillSummary {
+  final double totalJd; final int currentTierNo; final double? remainingKwhInTier;
+  BillSummary(this.totalJd, this.currentTierNo, this.remainingKwhInTier);
+  factory BillSummary.fromJson(Map<String, dynamic> j) =>
+      BillSummary(_d(j['totalJd']), _i(j['currentTierNo']), _dn(j['remainingKwhInTier']));
+}
+
+class BillListItem {
+  final int billId; final DateTime periodStart; final double totalKwh, totalJd; final bool isComplete;
+  BillListItem(this.billId, this.periodStart, this.totalKwh, this.totalJd, this.isComplete);
+  factory BillListItem.fromJson(Map<String, dynamic> j) => BillListItem(_i(j['billId']),
+      _t(j['periodStart']), _d(j['totalKwh']), _d(j['totalJd']), j['isComplete']);
 }
 
 class ForecastPoint {
@@ -1406,9 +1465,11 @@ class Reading {
 
 class ReadingResult {
   final Reading reading; final double? consumptionSinceLastKwh; final double monthToDateKwh;
-  ReadingResult(this.reading, this.consumptionSinceLastKwh, this.monthToDateKwh);
+  final BillSummary? billSummary;
+  ReadingResult(this.reading, this.consumptionSinceLastKwh, this.monthToDateKwh, this.billSummary);
   factory ReadingResult.fromJson(Map<String, dynamic> j) => ReadingResult(Reading.fromJson(j['reading']),
-      _dn(j['consumptionSinceLastKwh']), _d(j['monthToDateKwh']));
+      _dn(j['consumptionSinceLastKwh']), _d(j['monthToDateKwh']),
+      j['billSummary'] == null ? null : BillSummary.fromJson(j['billSummary']));
 }
 ```
 
@@ -1532,9 +1593,19 @@ class VoltSightApi {
       _call(() => _dio.get('/api/meters/$meterId/consumption/monthly', queryParameters: {'year': year}),
           (d) => _list(d, MonthlyKwh.fromJson));
 
-  // ── Bills & forecast (DRAFT) ──
+  // ── Bills (LIVE) ──
   Future<BillEstimate> currentBill(int meterId) =>
       _call(() => _dio.get('/api/meters/$meterId/bill/current'), (d) => BillEstimate.fromJson(d));
+  Future<BillEstimate> bill(int billId) =>
+      _call(() => _dio.get('/api/bills/$billId'), (d) => BillEstimate.fromJson(d));
+  Future<List<BillListItem>> bills(int meterId, int year) =>
+      _call(() => _dio.get('/api/meters/$meterId/bills', queryParameters: {'year': year}),
+          (d) => _list(d, BillListItem.fromJson));
+  Future<BillEstimate> calculateBill(String categoryCode, double kwh) => _call(
+      () => _dio.post('/api/bills/calculate', data: {'categoryCode': categoryCode, 'kwh': kwh}),
+      (d) => BillEstimate.fromJson(d));
+
+  // ── Forecast (DRAFT) ──
   Future<Forecast> forecast(int meterId) =>
       _call(() => _dio.get('/api/meters/$meterId/forecast'), (d) => Forecast.fromJson(d));
 
@@ -1584,9 +1655,10 @@ String? validateHours(String v) {
 
 ## 20. Changelog
 
-| Version | Date       | Change                                                                                                                                                                                                                                                                                                                                                                       |
-| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0.0   | 2026-12-14 | Accounts & authentication (10 endpoints, LIVE)                                                                                                                                                                                                                                                                                                                               |
-| 2.0.0   | 2026-12-14 | Full project contract: 54 DRAFT endpoints for FR-06 to FR-26, error `code` values, dashboard, push devices, Dart models for all features                                                                                                                                                                                                                                     |
-| 2.1.0   | 2026-12-15 | FR-06 to FR-08 are LIVE: 3 lookups, 5 meter and 2 household profile endpoints (20 of 64 LIVE). All LIVE endpoints now send `code`. New codes: `NOT_FOUND`, `METER_NOT_FOUND`, `HOUSEHOLD_PROFILE_NOT_FOUND`, `INVALID_REFERENCE`. Removed `description` from categories (not in the database)                                                                                |
-| 2.2.0   | 2026-12-15 | FR-09 to FR-12 are LIVE: 4 reading and 2 consumption endpoints (26 of 64 LIVE). `billSummary` and `alertsTriggered` come later (Steps 4 and 7). **Send `readingAt` with a time zone**: the sample code now uses `toUtc()`. New codes: `READING_NOT_FOUND`, `READING_ABOVE_NEXT`, `READING_TOO_OLD`, `READING_MARKS_REPLACEMENT`, `READINGS_UP_TO_DATE`, `INVALID_DATE_RANGE` |
+| Version | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0.0   | 2026-12-14 | Accounts & authentication (10 endpoints, LIVE)                                                                                                                                                                                                                                                                                                                                                                       |
+| 2.0.0   | 2026-12-14 | Full project contract: 54 DRAFT endpoints for FR-06 to FR-26, error `code` values, dashboard, push devices, Dart models for all features                                                                                                                                                                                                                                                                             |
+| 2.1.0   | 2026-12-15 | FR-06 to FR-08 are LIVE: 3 lookups, 5 meter and 2 household profile endpoints (20 of 64 LIVE). All LIVE endpoints now send `code`. New codes: `NOT_FOUND`, `METER_NOT_FOUND`, `HOUSEHOLD_PROFILE_NOT_FOUND`, `INVALID_REFERENCE`. Removed `description` from categories (not in the database)                                                                                                                        |
+| 2.2.0   | 2026-12-15 | FR-09 to FR-12 are LIVE: 4 reading and 2 consumption endpoints (26 of 64 LIVE). `billSummary` and `alertsTriggered` come later (Steps 4 and 7). **Send `readingAt` with a time zone**: the sample code now uses `toUtc()`. New codes: `READING_NOT_FOUND`, `READING_ABOVE_NEXT`, `READING_TOO_OLD`, `READING_MARKS_REPLACEMENT`, `READINGS_UP_TO_DATE`, `INVALID_DATE_RANGE`                                         |
+| 2.3.0   | 2026-12-15 | FR-13 to FR-16 and FR-24 are LIVE: 4 bill and 7 tariff endpoints (37 of 64 LIVE). Adding a reading now returns `billSummary`. Changed from the draft: `calculatedAt` and `lastTest` were removed (not stored in the database), activating a tariff now needs the test cases in its body, and `effectiveFrom` must be the first day of a month. New codes: `BILL_NOT_FOUND`, `TARIFF_NOT_FOUND`, `TARIFF_TEST_FAILED` |
