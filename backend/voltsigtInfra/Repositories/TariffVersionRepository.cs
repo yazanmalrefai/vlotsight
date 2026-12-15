@@ -28,6 +28,14 @@ public class TariffVersionRepository(VoltSightDbContext db) : Repository<TariffV
     public async Task<IReadOnlyList<TariffVersion>> ListPublishedAsync(CancellationToken ct = default) =>
         await Published.ToListAsync(ct);
 
+    public async Task<IReadOnlyList<TariffVersion>> ListNewestFirstAsync(CancellationToken ct = default) =>
+        await Set.AsNoTracking()
+            .OrderByDescending(v => v.EffectiveFrom).ThenByDescending(v => v.VersionId)
+            .ToListAsync(ct);
+
+    public Task LockForChangeAsync(CancellationToken ct = default) =>
+        Db.Database.ExecuteSqlAsync($"SELECT 1 FROM public.tariff_version FOR UPDATE", ct);
+
     public Task LockForBillsAsync(CancellationToken ct = default) =>
         Db.Database.ExecuteSqlAsync($"SELECT 1 FROM public.tariff_version FOR SHARE", ct);
 }

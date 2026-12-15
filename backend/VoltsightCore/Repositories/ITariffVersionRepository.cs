@@ -18,6 +18,15 @@ public interface ITariffVersionRepository : IRepository<TariffVersion>
     /// <summary>All published versions with their tiers, deductions and charges.</summary>
     Task<IReadOnlyList<TariffVersion>> ListPublishedAsync(CancellationToken ct = default);
 
+    /// <summary>All versions, newest first, without details.</summary>
+    Task<IReadOnlyList<TariffVersion>> ListNewestFirstAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// For a transaction that changes tariffs: other changes and bill calculations wait until it ends.
+    /// Call it before reading the tariff.
+    /// </summary>
+    Task LockForChangeAsync(CancellationToken ct = default);
+
     /// <summary>
     /// For a transaction that calculates bills: a tariff cannot be activated until it ends.
     /// Transactions that calculate bills do not wait for each other.

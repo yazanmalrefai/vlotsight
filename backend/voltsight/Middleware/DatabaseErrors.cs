@@ -21,6 +21,7 @@ public static class DatabaseErrors
             "one_subsidized_meter_per_user" => Conflict("You already have a subsidized meter.", ErrorCodes.SubsidizedMeterExists),
             _ => Conflict("This data already exists."),
         },
+        PostgresErrorCodes.ExclusionViolation => Conflict("The dates overlap another published tariff.", ErrorCodes.TariffOverlap),
         PostgresErrorCodes.ForeignKeyViolation => Conflict("The request refers to data that does not exist.", ErrorCodes.InvalidReference),
         PostgresErrorCodes.CheckViolation => Rule("A value is outside the allowed range."),
         // RAISE EXCEPTION in our own triggers (e.g. a decreasing reading): the text is written for users.
