@@ -12,6 +12,7 @@ obj/
 # Local secrets and environment files (secrets belong in user-secrets, never in git)
 *.env
 appsettings.*.local.json
+*firebase-adminsdk*.json
 
 # OS files
 Thumbs.db

@@ -53,4 +53,5 @@ public static class ErrorCodes
     public const string RuleNotFound = "RULE_NOT_FOUND";
     public const string RuleExists = "RULE_EXISTS";
     public const string InvalidThreshold = "INVALID_THRESHOLD";
+    public const string NotificationNotFound = "NOTIFICATION_NOT_FOUND";
 }

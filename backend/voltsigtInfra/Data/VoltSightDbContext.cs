@@ -29,6 +29,7 @@ public class VoltSightDbContext(DbContextOptions<VoltSightDbContext> options) : 
     public DbSet<AlertRule> AlertRules => Set<AlertRule>();
     public DbSet<Alert> Alerts => Set<Alert>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
     public DbSet<ApplianceReference> ApplianceReferences => Set<ApplianceReference>();
     public DbSet<Appliance> Appliances => Set<Appliance>();
 

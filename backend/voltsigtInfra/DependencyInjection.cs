@@ -1,3 +1,6 @@
+using FirebaseAdmin;
+using FirebaseAdmin.Messaging;
+using Google.Apis.Auth.OAuth2;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -6,6 +9,7 @@ using VoltSight.Core.Repositories.Base;
 using VoltSight.Core.Services;
 using VoltSight.Infrastructure.Data;
 using VoltSight.Infrastructure.Forecasting;
+using VoltSight.Infrastructure.Notifications;
 using VoltSight.Infrastructure.Persistence;
 using VoltSight.Infrastructure.Repositories;
 using VoltSight.Infrastructure.Services;
@@ -33,6 +37,7 @@ public static class DependencyInjection
         services.AddBillServices();
         services.AddAnalyticsServices();
         services.AddForecastServices();
+        services.AddAlertServices(configuration);
 
         return services;
     }
@@ -59,6 +64,7 @@ public static class DependencyInjection
         services.AddScoped<IAlertRuleRepository, AlertRuleRepository>();
         services.AddScoped<IAlertRepository, AlertRepository>();
         services.AddScoped<INotificationRepository, NotificationRepository>();
+        services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
         services.AddScoped<IApplianceReferenceRepository, ApplianceReferenceRepository>();
         services.AddScoped<IApplianceRepository, ApplianceRepository>();
     }
@@ -85,6 +91,7 @@ public static class DependencyInjection
         services.AddScoped<IAlertRuleService, AlertRuleService>();
         services.AddScoped<IAlertService, AlertService>();
         services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IDeviceTokenService, DeviceTokenService>();
         services.AddScoped<IApplianceReferenceService, ApplianceReferenceService>();
         services.AddScoped<IApplianceService, ApplianceService>();
     }
@@ -118,6 +125,26 @@ public static class DependencyInjection
         services.AddSingleton<IMonthForecaster, MonthForecaster>();
         services.AddScoped<IMeterForecaster, MeterForecaster>();
         services.AddScoped<IForecastService, ForecastService>();
+    }
+
+    /// <summary>Step 7: the alert check, and the push in the background.</summary>
+    private static void AddAlertServices(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton<IPushQueue, PushQueue>();
+        services.AddHostedService<PushWorker>();
+
+        // The key file of the Firebase project. It is a secret: keep it outside the repository.
+        var keyFile = configuration["Firebase:CredentialsFile"];
+        if (string.IsNullOrWhiteSpace(keyFile))
+        {
+            services.AddSingleton<IPushSender, LogPushSender>();
+            return;
+        }
+
+        // Read here, so the app refuses to start when the file is missing or wrong.
+        var credential = CredentialFactory.FromFile<ServiceAccountCredential>(keyFile).ToGoogleCredential();
+        services.AddSingleton(_ => FirebaseMessaging.GetMessaging(FirebaseApp.Create(new AppOptions { Credential = credential })));
+        services.AddSingleton<IPushSender, FcmPushSender>();
     }
 
     /// <summary>Step 1: authentication support services.</summary>
