@@ -9,13 +9,24 @@ namespace VoltSight.Infrastructure.Repositories;
 
 public class MeterRepository(VoltSightDbContext db) : Repository<Meter>(db), IMeterRepository
 {
+    private IQueryable<Meter> WithDetails => Set
+        .Include(m => m.Company)
+        .Include(m => m.Governorate)
+        .Include(m => m.HouseholdProfile);
+
     public async Task<IReadOnlyList<Meter>> ListByUserAsync(long userId, CancellationToken ct = default) =>
-        await Set.AsNoTracking()
-            .Include(m => m.HouseholdProfile)
+        await WithDetails.AsNoTracking()
             .Where(m => m.UserId == userId)
             .OrderBy(m => m.MeterId)
             .ToListAsync(ct);
 
+    public Task<Meter?> GetByUserAsync(long userId, long meterId, CancellationToken ct = default) =>
+        WithDetails.FirstOrDefaultAsync(m => m.MeterId == meterId && m.UserId == userId, ct);
+
     public Task<bool> UserHasSubsidizedMeterAsync(long userId, CancellationToken ct = default) =>
         Set.AnyAsync(m => m.UserId == userId && m.CategoryCode == SubscriberCategories.Subsidized, ct);
+
+    public Task<bool> NumberExistsAsync(long companyId, string meterNumber, long? exceptMeterId = null, CancellationToken ct = default) =>
+        Set.AnyAsync(m => m.CompanyId == companyId && m.MeterNumber == meterNumber
+                          && (exceptMeterId == null || m.MeterId != exceptMeterId), ct);
 }
