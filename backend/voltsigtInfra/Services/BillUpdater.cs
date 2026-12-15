@@ -32,8 +32,7 @@ public class BillUpdater(
         foreach (var month in usage)
         {
             // The tariff of the month decides, so a new tariff does not change older bills.
-            var tariff = published.FirstOrDefault(v =>
-                v.EffectiveFrom <= month.Month && (v.EffectiveTo is null || v.EffectiveTo > month.Month));
+            var tariff = published.InForceOn(month.Month);
             if (tariff is null)
                 continue;
 
