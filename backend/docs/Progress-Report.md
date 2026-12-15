@@ -1,12 +1,11 @@
 # VoltSight — Progress Report (all work to date)
 
-|                             |                                                                                                                                                                                                                                                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Project**                 | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                               |
-| **University**              | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                       |
-| **Report date**             | 15 December 2026                                                                                                                                                                                                                                                                                       |
-| **Covers**                  | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill) and Step 5 (analytics & charts) |
-| **Detailed step documents** | [`Step-00-Foundation.md`](Step-00-Foundation.md), [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md), [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md), [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.md), [`Step-04-Tariffs-Bills.md`](Step-04-Tariffs-Bills.md)   |
+|                 |                                                                                                                                                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                               |
+| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                       |
+| **Report date** | 15 December 2026                                                                                                                                                                                                                                                                                       |
+| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill) and Step 5 (analytics & charts) |
 
 ---
 
@@ -161,7 +160,7 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 | 3   | Each entity and the base functions get a separate class and interface                                                            | Base interfaces + 21 per-entity repository interfaces and classes; base service + 21 per-entity service interfaces and classes |
 | 4   | Folders organized **by type** (chosen over by-entity)                                                                            | `Entities/`, `Repositories/`, `Services/`                                                                                      |
 | 5   | Core `Repositories/` and `Services/` hold the **interfaces**; Infra `Repositories/` and `Services/` hold the **implementations** | Done, with the same folder names on both sides                                                                                 |
-| 6   | A detailed document after each step                                                                                              | `docs/Step-00-Foundation.md`, plus this progress report                                                                        |
+| 6   | A detailed document after each step                                                                                              | Written after every step; kept outside the repository                                                                          |
 | 7   | Split the work into small groups of related FRs                                                                                  | 9 steps (Section 5)                                                                                                            |
 
 ### 4.3 Technical decisions
@@ -197,7 +196,7 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 
 ## 6. Backend: Step 0 completed
 
-Full detail is in [`Step-00-Foundation.md`](Step-00-Foundation.md). Summary:
+Summary:
 
 ### 6.1 Folder structure
 
@@ -205,8 +204,7 @@ Full detail is in [`Step-00-Foundation.md`](Step-00-Foundation.md). Summary:
 voltsight/
 ├── voltsight.slnx
 ├── docs/
-│   ├── Progress-Report.md                    this file
-│   └── Step-00-Foundation.md
+│   └── Progress-Report.md                    this file
 ├── VoltsightCore/                            INTERFACES + DOMAIN
 │   ├── Entities/                  21         one class per table
 │   ├── Constants/                  6         DB allowed values
@@ -297,7 +295,7 @@ HTTP request
 
 ## 6A. Backend: Step 1 completed
 
-Full detail, including **a line-by-line explanation of all 41 new and changed files**, is in [`Step-01-Accounts-Auth.md`](Step-01-Accounts-Auth.md). Summary:
+Summary:
 
 ### 6A.1 Requirements met
 
@@ -360,8 +358,6 @@ All other endpoints now **require login by default**.
 
 ## 6B. Backend: Step 2 completed
 
-Full details: [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md).
-
 | Item                     | Result                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
 | FR-06                    | Add, view, edit and delete meters, with lookups for governorates, companies and categories                 |
@@ -376,8 +372,6 @@ Full details: [`Step-02-Meters-Household.md`](Step-02-Meters-Household.md).
 
 ## 6C. Backend: Step 3 completed
 
-Full details: [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.md).
-
 | Item                  | Result                                                                                         |
 | --------------------- | ---------------------------------------------------------------------------------------------- |
 | FR-09                 | Add a reading with date and time, also an older one; history with pages; delete a mistake      |
@@ -390,8 +384,6 @@ Full details: [`Step-03-Readings-Consumption.md`](Step-03-Readings-Consumption.m
 ---
 
 ## 6D. Backend: Step 4 completed
-
-Full details: [`Step-04-Tariffs-Bills.md`](Step-04-Tariffs-Bills.md).
 
 | Item         | Result                                                                                         |
 | ------------ | ---------------------------------------------------------------------------------------------- |
