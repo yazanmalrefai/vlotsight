@@ -2,7 +2,7 @@
 
 | Item                               | Value                                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Version**                        | 2.4.0: full project (FR-01 to FR-26); FR-01 to FR-18 and FR-24 are LIVE                  |
+| **Version**                        | 2.5.0: full project (FR-01 to FR-26); FR-01 to FR-19, FR-24 and FR-26 are LIVE           |
 | **Date**                           | 15 December 2026                                                                         |
 | **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API) |
 | **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                           |
@@ -28,11 +28,11 @@
 8. Readings and consumption: FR-09 to FR-12 🟢
 9. Bill estimate: FR-13 to FR-16 🟢
 10. Charts and comparison: FR-17, FR-18 🟢
-11. Forecast: FR-19 🟡
+11. Forecast: FR-19 🟢
 12. Home dashboard 🟡
 13. Alerts and notifications: FR-20 to FR-22 🟡
 14. Appliances: FR-23 🟡
-15. Administration: FR-24 🟢, FR-25 and FR-26 🟡
+15. Administration: FR-24 🟢, FR-25 🟡, FR-26 🟢
 16. Errors
 17. Dart models
 18. Example client (Dio)
@@ -124,14 +124,14 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-16  | kWh left before the next tier                  | S        | `nextTier` in the bill response                                          | 🟢     |
 | FR-17  | Daily, monthly, yearly charts                  | M        | `GET /api/meters/{id}/analytics/chart`                                   | 🟢     |
 | FR-18  | Compare two periods                            | M        | `GET /api/meters/{id}/analytics/compare`                                 | 🟢     |
-| FR-19  | Month-end forecast with range                  | M        | `GET /api/meters/{id}/forecast`                                          | 🟡     |
+| FR-19  | Month-end forecast with range                  | M        | `GET /api/meters/{id}/forecast`                                          | 🟢     |
 | FR-20  | User alert rules: kWh, JD budget, tier warning | M        | `/api/meters/{id}/alert-rules`, `/api/alert-rules/{id}`                  | 🟡     |
 | FR-21  | Alert when use is above the forecast's high    | M        | rule type `ABOVE_FORECAST`                                               | 🟡     |
 | FR-22  | Push notifications, kept in the app            | M        | `/api/notifications`, `/api/devices`                                     | 🟡     |
 | FR-23  | (Optional) appliances vs reference values      | C        | `/api/meters/{id}/appliances`, `/api/lookups/appliance-references`       | 🟡     |
 | FR-24  | New tariff version with effective date         | M        | `/api/admin/tariffs` (+ `/test`, `/activate`)                            | 🟢     |
 | FR-25  | Manage reference appliances, other charges     | S        | `/api/admin/appliance-references`, tariff `otherCharges`                 | 🟡     |
-| FR-26  | Register model version, set active             | S        | `/api/admin/models` (+ `/activate`)                                      | 🟡     |
+| FR-26  | Register model version, set active             | S        | `/api/admin/models` (+ `/activate`)                                      | 🟢     |
 | NFR-06 | “Estimate – not an official bill”              | —        | `disclaimer` field                                                       | 🟢     |
 
 ---
@@ -200,7 +200,7 @@ A user can only see and change **their own** meters and everything under them (r
 | --- | ------ | ----------------------------------------- | ----- | -------------- | ------ |
 | 32  | GET    | `/api/meters/{meterId}/analytics/chart`   | User  | 17             | 🟢     |
 | 33  | GET    | `/api/meters/{meterId}/analytics/compare` | User  | 18             | 🟢     |
-| 34  | GET    | `/api/meters/{meterId}/forecast`          | User  | 19             | 🟡     |
+| 34  | GET    | `/api/meters/{meterId}/forecast`          | User  | 19             | 🟢     |
 | 35  | GET    | `/api/meters/{meterId}/dashboard`         | User  | 13, 16, 19, 22 | 🟡     |
 
 #### Alerts & notifications
@@ -243,9 +243,9 @@ A user can only see and change **their own** meters and everything under them (r
 | 59  | POST   | `/api/admin/appliance-references`         | Admin | 25     | 🟡     |
 | 60  | PUT    | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟡     |
 | 61  | DELETE | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟡     |
-| 62  | GET    | `/api/admin/models`                       | Admin | 26     | 🟡     |
-| 63  | POST   | `/api/admin/models`                       | Admin | 26     | 🟡     |
-| 64  | POST   | `/api/admin/models/{modelId}/activate`    | Admin | 26     | 🟡     |
+| 62  | GET    | `/api/admin/models`                       | Admin | 26     | 🟢     |
+| 63  | POST   | `/api/admin/models`                       | Admin | 26     | 🟢     |
+| 64  | POST   | `/api/admin/models/{modelId}/activate`    | Admin | 26     | 🟢     |
 
 ---
 
@@ -829,11 +829,11 @@ Errors: **422** `NOT_ENOUGH_DATA` (no complete day this month yet, or a period w
 
 ---
 
-## 11. Forecast: FR-19 🟡 DRAFT
+## 11. Forecast: FR-19 🟢 LIVE
 
 ### `GET /api/meters/{meterId}/forecast` → 200
 
-Month-end prediction with a low–high range (UC-05).
+Month-end prediction with a low–high range (UC-05). Works on every day of the month.
 
 ```json
 {
@@ -846,22 +846,27 @@ Month-end prediction with a low–high range (UC-05).
   "high":      { "kwh": 352.100, "jd": 18.210, "tierNo": 2 },
   "method": "MODEL",
   "model": { "modelId": 3, "name": "lightgbm_monthly_v1" },
-  "confidenceNote": "About 9 in 10 months end inside this range.",
+  "confidenceNote": "In our tests, most months ended inside this range.",
   "billId": 58,
   "disclaimer": "Estimate – not an official bill"
 }
 ```
 
-| Field          | Meaning                                                                                                                    |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `method`       | `MODEL` (machine-learning model) or `DAILY_AVERAGE` (UC-05 fallback: not enough history; `average so far × days in month`) |
-| `model`        | `null` when `method` is `DAILY_AVERAGE`                                                                                    |
-| `low` / `high` | The range. With `DAILY_AVERAGE` the range is ±15 % of `predicted`                                                          |
-| `jd`           | Bill for that kWh (with deduction and ceiling for the meter's category)                                                    |
-| `tierNo`       | Tier the month would end in: show a warning if it is higher than now                                                       |
-| `billId`       | The saved projection (`isProjection: true` in bill history)                                                                |
+| Field            | Meaning                                                                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `asOf`           | The last **complete** day with readings. The forecast starts after it. If it is several days ago, suggest adding a reading                                                        |
+| `monthToDateKwh` | Used this month until the last reading, the same as in the current bill. The forecast is never lower                                                                              |
+| `method`         | `MODEL` (machine-learning model) or `DAILY_AVERAGE` (UC-05 fallback)                                                                                                              |
+| `model`          | `null` when `method` is `DAILY_AVERAGE`                                                                                                                                           |
+| `low` / `high`   | The range. It gets smaller towards the end of the month. With `DAILY_AVERAGE` it is ±40 % of the **remaining** days                                                               |
+| `jd`             | Bill for that kWh (with deduction and ceiling for the meter's category)                                                                                                           |
+| `tierNo`         | Tier the month would end in: show a warning if it is higher than now                                                                                                              |
+| `confidenceNote` | English text to show under the range. For Arabic, use your own translation                                                                                                        |
+| `billId`         | The saved forecast; `GET /api/bills/{billId}` shows its tiers (`isProjection: true`). There is one per month and it is updated with every call. It is **not** in the bill history |
 
-**422** `NOT_ENOUGH_DATA` when there are fewer than 3 days of readings this month. Show "Add a few more readings to see a forecast."
+`DAILY_AVERAGE` is used when the 30 days before are not completely covered by readings (e.g. a new meter), or when no model is active. The app needs no special handling.
+
+Errors: **422** `NOT_ENOUGH_DATA` when there are fewer than 3 complete days with readings this month (so always on the first days of a month). Show "Add a few more readings to see a forecast." · **409** `NO_ACTIVE_TARIFF`.
 
 ---
 
@@ -1054,7 +1059,7 @@ On tap: open the meter's home screen, then call `/read`. (FCM data values are st
 
 ---
 
-## 15. Administration: FR-24 🟢 LIVE, FR-25 and FR-26 🟡 DRAFT
+## 15. Administration: FR-24 🟢 LIVE, FR-25 🟡 DRAFT, FR-26 🟢 LIVE
 
 All endpoints need `role = "ADMIN"`; otherwise **403**.
 
@@ -1164,7 +1169,7 @@ UPDATE app_user SET role = 'ADMIN' WHERE email = 'you@example.com';
 
 **Other charges** (FR-25) are part of each tariff version: edit them in the tariff's `otherCharges`.
 
-### 15.3 Forecast model versions: FR-26
+### 15.3 Forecast model versions: FR-26 🟢 LIVE
 
 **`ModelVersion` object**
 
@@ -1173,18 +1178,28 @@ UPDATE app_user SET role = 'ADMIN' WHERE email = 'you@example.com';
   "modelId": 3,
   "name": "lightgbm_monthly_v1",
   "algorithm": "LightGBM (point + low/high quantiles)",
-  "trainingDataset": "household consumption dataset v1",
+  "trainingDataset": "ESHED-38 v2: 38 homes in Erbil, 2020-2023",
   "trainedAt": "2026-11-20T12:00:00+00:00",
-  "maeJd": 4.250,
+  "maeJd": 5.961,
   "isActive": true
 }
 ```
 
-| Method | Path                                   | Body                                 | Response                                        |
-| ------ | -------------------------------------- | ------------------------------------ | ----------------------------------------------- |
-| GET    | `/api/admin/models`                    | —                                    | **200** `ModelVersion[]`                        |
-| POST   | `/api/admin/models`                    | object without `modelId`, `isActive` | **201** (inactive)                              |
-| POST   | `/api/admin/models/{modelId}/activate` | —                                    | **200**: this model becomes the only active one |
+| Method | Path                                   | Body                                 | Response                                                                                                  |
+| ------ | -------------------------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/admin/models`                    | —                                    | **200** `ModelVersion[]`, newest first                                                                    |
+| POST   | `/api/admin/models`                    | object without `modelId`, `isActive` | **201** (inactive); **409** `MODEL_NAME_TAKEN`                                                            |
+| POST   | `/api/admin/models/{modelId}/activate` | —                                    | **200**: this model becomes the only active one; **404** `MODEL_NOT_FOUND`; **409** `MODEL_FILES_INVALID` |
+
+| Field             | Rule                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`            | Required, at most 150 characters: letters, digits, `.`, `_`, `-`. It is the name of the folder with the model files on the server. Upper and lower case count as the same |
+| `algorithm`       | Required, at most 100 characters                                                                                                                                          |
+| `trainingDataset` | Optional, at most 2000 characters                                                                                                                                         |
+| `trainedAt`       | Optional                                                                                                                                                                  |
+| `maeJd`           | Optional, 0 or more: the average error of the bill in the model's test                                                                                                    |
+
+The model files are not uploaded here; they are installed with the API. Registering only saves the information.
 
 ---
 
@@ -1235,39 +1250,42 @@ UPDATE app_user SET role = 'ADMIN' WHERE email = 'you@example.com';
 
 All codes are 🟢 LIVE except `RULE_EXISTS`, which is 🟡 DRAFT.
 
-| `code`                        | Status    | Endpoint                                 | Meaning                                             |
-| ----------------------------- | --------- | ---------------------------------------- | --------------------------------------------------- |
-| `CONSENT_REQUIRED`            | 400       | register                                 | Privacy notice not accepted                         |
-| `EMAIL_TAKEN`                 | 409       | register                                 | Email already registered                            |
-| `INVALID_CREDENTIALS`         | 401       | login                                    | Wrong email or password                             |
-| `ACCOUNT_DISABLED`            | 401       | login                                    | Account disabled                                    |
-| `INVALID_RESET_CODE`          | 400       | reset-password                           | Code invalid, expired or used                       |
-| `WRONG_PASSWORD`              | 400       | change-password, delete account          | Password incorrect                                  |
-| `NOT_FOUND`                   | 404       | all                                      | The account or item no longer exists                |
-| `METER_NOT_FOUND`             | 404       | everything under `/api/meters/{meterId}` | Meter does not exist or is someone else's           |
-| `HOUSEHOLD_PROFILE_NOT_FOUND` | 404       | household profile                        | Not filled in yet                                   |
-| `INVALID_REFERENCE`           | 400 / 409 | meters, bill calculator, admin tariffs   | Unknown company, governorate or category            |
-| `METER_NUMBER_TAKEN`          | 409       | meters                                   | Number already registered for that company          |
-| `SUBSIDIZED_METER_EXISTS`     | 409       | edit meter                               | Second subsidized meter                             |
-| `READING_DECREASED`           | 400       | readings                                 | Lower than previous; ask about replacement          |
-| `READING_IN_FUTURE`           | 400       | readings                                 | Date/time in the future                             |
-| `READING_DUPLICATE_TIME`      | 409       | readings                                 | Reading already exists at that time                 |
-| `METER_NOT_SIMULATED`         | 400       | simulate                                 | Meter is not a demo meter                           |
-| `READING_NOT_FOUND`           | 404       | delete reading                           | No such reading on this meter                       |
-| `READING_ABOVE_NEXT`          | 400       | readings                                 | An older reading is higher than the next one        |
-| `READING_TOO_OLD`             | 400       | readings                                 | More than 5 years old                               |
-| `READING_MARKS_REPLACEMENT`   | 400       | delete reading                           | Delete the readings after it first                  |
-| `READINGS_UP_TO_DATE`         | 409       | simulate                                 | Already a reading for today                         |
-| `INVALID_DATE_RANGE`          | 400       | readings, consumption                    | `from` is after `to`, or outside 2000–2100          |
-| `NO_ACTIVE_TARIFF`            | 409       | bills                                    | No tariff in force for that month                   |
-| `BILL_NOT_FOUND`              | 404       | one bill                                 | Bill does not exist or is someone else's            |
-| `TARIFF_NOT_FOUND`            | 404       | admin tariffs                            | No such version                                     |
-| `TARIFF_NOT_DRAFT`            | 409       | admin tariffs                            | Only drafts can be changed                          |
-| `TARIFF_NOT_TESTED`           | 409       | activate                                 | No test cases sent                                  |
-| `TARIFF_TEST_FAILED`          | 409       | activate                                 | A check failed; still a draft                       |
-| `TARIFF_OVERLAP`              | 409       | activate                                 | A published version starts on the same day or later |
-| `NOT_ENOUGH_DATA`             | 422       | comparison; later also forecast          | Not enough readings for an answer                   |
-| `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type               |
+| `code`                        | Status    | Endpoint                                 | Meaning                                              |
+| ----------------------------- | --------- | ---------------------------------------- | ---------------------------------------------------- |
+| `CONSENT_REQUIRED`            | 400       | register                                 | Privacy notice not accepted                          |
+| `EMAIL_TAKEN`                 | 409       | register                                 | Email already registered                             |
+| `INVALID_CREDENTIALS`         | 401       | login                                    | Wrong email or password                              |
+| `ACCOUNT_DISABLED`            | 401       | login                                    | Account disabled                                     |
+| `INVALID_RESET_CODE`          | 400       | reset-password                           | Code invalid, expired or used                        |
+| `WRONG_PASSWORD`              | 400       | change-password, delete account          | Password incorrect                                   |
+| `NOT_FOUND`                   | 404       | all                                      | The account or item no longer exists                 |
+| `METER_NOT_FOUND`             | 404       | everything under `/api/meters/{meterId}` | Meter does not exist or is someone else's            |
+| `HOUSEHOLD_PROFILE_NOT_FOUND` | 404       | household profile                        | Not filled in yet                                    |
+| `INVALID_REFERENCE`           | 400 / 409 | meters, bill calculator, admin tariffs   | Unknown company, governorate or category             |
+| `METER_NUMBER_TAKEN`          | 409       | meters                                   | Number already registered for that company           |
+| `SUBSIDIZED_METER_EXISTS`     | 409       | edit meter                               | Second subsidized meter                              |
+| `READING_DECREASED`           | 400       | readings                                 | Lower than previous; ask about replacement           |
+| `READING_IN_FUTURE`           | 400       | readings                                 | Date/time in the future                              |
+| `READING_DUPLICATE_TIME`      | 409       | readings                                 | Reading already exists at that time                  |
+| `METER_NOT_SIMULATED`         | 400       | simulate                                 | Meter is not a demo meter                            |
+| `READING_NOT_FOUND`           | 404       | delete reading                           | No such reading on this meter                        |
+| `READING_ABOVE_NEXT`          | 400       | readings                                 | An older reading is higher than the next one         |
+| `READING_TOO_OLD`             | 400       | readings                                 | More than 5 years old                                |
+| `READING_MARKS_REPLACEMENT`   | 400       | delete reading                           | Delete the readings after it first                   |
+| `READINGS_UP_TO_DATE`         | 409       | simulate                                 | Already a reading for today                          |
+| `INVALID_DATE_RANGE`          | 400       | readings, consumption                    | `from` is after `to`, or outside 2000–2100           |
+| `NO_ACTIVE_TARIFF`            | 409       | bills                                    | No tariff in force for that month                    |
+| `BILL_NOT_FOUND`              | 404       | one bill                                 | Bill does not exist or is someone else's             |
+| `TARIFF_NOT_FOUND`            | 404       | admin tariffs                            | No such version                                      |
+| `TARIFF_NOT_DRAFT`            | 409       | admin tariffs                            | Only drafts can be changed                           |
+| `TARIFF_NOT_TESTED`           | 409       | activate                                 | No test cases sent                                   |
+| `TARIFF_TEST_FAILED`          | 409       | activate                                 | A check failed; still a draft                        |
+| `TARIFF_OVERLAP`              | 409       | activate                                 | A published version starts on the same day or later  |
+| `NOT_ENOUGH_DATA`             | 422       | comparison, forecast                     | Not enough readings for an answer                    |
+| `MODEL_NOT_FOUND`             | 404       | admin models                             | Unknown model version                                |
+| `MODEL_NAME_TAKEN`            | 409       | admin models                             | A version with this name exists                      |
+| `MODEL_FILES_INVALID`         | 409       | admin models, activate                   | The model files are missing on the server or damaged |
+| `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type                |
 
 ---
 
@@ -1385,7 +1403,7 @@ class HouseholdProfile {       // same shape for GET and PUT
 }
 ```
 
-### 17.4 Bills 🟢 and forecast 🟡
+### 17.4 Bills and forecast 🟢
 
 ```dart
 class BillLine {
@@ -1673,7 +1691,7 @@ class VoltSightApi {
       _call(() => _dio.get('/api/meters/$meterId/analytics/compare', queryParameters: {'preset': preset}),
           (d) => Comparison.fromJson(d));
 
-  // ── Forecast (DRAFT) ──
+  // ── Forecast (LIVE) ──
   Future<Forecast> forecast(int meterId) =>
       _call(() => _dio.get('/api/meters/$meterId/forecast'), (d) => Forecast.fromJson(d));
 
@@ -1731,3 +1749,4 @@ String? validateHours(String v) {
 | 2.2.0   | 2026-12-15 | FR-09 to FR-12 are LIVE: 4 reading and 2 consumption endpoints (26 of 64 LIVE). `billSummary` and `alertsTriggered` come later (Steps 4 and 7). **Send `readingAt` with a time zone**: the sample code now uses `toUtc()`. New codes: `READING_NOT_FOUND`, `READING_ABOVE_NEXT`, `READING_TOO_OLD`, `READING_MARKS_REPLACEMENT`, `READINGS_UP_TO_DATE`, `INVALID_DATE_RANGE`                                         |
 | 2.3.0   | 2026-12-15 | FR-13 to FR-16 and FR-24 are LIVE: 4 bill and 7 tariff endpoints (37 of 64 LIVE). Adding a reading now returns `billSummary`. Changed from the draft: `calculatedAt` and `lastTest` were removed (not stored in the database), activating a tariff now needs the test cases in its body, and `effectiveFrom` must be the first day of a month. New codes: `BILL_NOT_FOUND`, `TARIFF_NOT_FOUND`, `TARIFF_TEST_FAILED` |
 | 2.4.0   | 2026-12-15 | FR-17 and FR-18 are LIVE: chart and comparison (39 of 64 LIVE). Changed from the draft: `points` now contains every period and `kwh` can be `null`; `averageKwh`, `differencePercent` and the cost of a comparison can be `null`; presets compare only complete days; comparison periods have `isComplete`; the comparison can answer **422** `NOT_ENOUGH_DATA`                                                      |
+| 2.5.0   | 2026-12-15 | FR-19 and FR-26 are LIVE: forecast and model versions (43 of 64 LIVE). Changed from the draft: the range of `DAILY_AVERAGE` is ±40 % of the remaining days instead of ±15 % of the total, because ±15 % was too narrow in tests; `confidenceNote` has another text; the saved forecast is not in the bill history; new codes `MODEL_NOT_FOUND`, `MODEL_NAME_TAKEN`, `MODEL_FILES_INVALID`                            |
