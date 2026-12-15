@@ -8,6 +8,7 @@ public class ApplianceReferenceConfiguration : IEntityTypeConfiguration<Applianc
 {
     public void Configure(EntityTypeBuilder<ApplianceReference> b)
     {
+        b.ToTable("appliance_reference");
         b.HasKey(x => x.RefId);
         b.Property(x => x.RefId).UseIdentityAlwaysColumn();
     }

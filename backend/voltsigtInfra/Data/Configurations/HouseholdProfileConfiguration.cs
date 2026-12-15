@@ -8,6 +8,7 @@ public class HouseholdProfileConfiguration : IEntityTypeConfiguration<HouseholdP
 {
     public void Configure(EntityTypeBuilder<HouseholdProfile> b)
     {
+        b.ToTable("household_profile");
         b.HasKey(x => x.MeterId);
         b.HasOne(x => x.Meter).WithOne(m => m.HouseholdProfile)
             .HasForeignKey<HouseholdProfile>(x => x.MeterId).OnDelete(DeleteBehavior.Cascade);
