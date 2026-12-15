@@ -44,6 +44,7 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
     {
         NotFoundException e => new(StatusCodes.Status404NotFound, "Not found", e.Message, e.Code),
         BusinessRuleException e => new(StatusCodes.Status400BadRequest, "Business rule violated", e.Message, e.Code),
+        NotEnoughDataException e => new(StatusCodes.Status422UnprocessableEntity, "Not enough data", e.Message, e.Code),
         ConflictException e => new(StatusCodes.Status409Conflict, "Conflict", e.Message, e.Code),
         ForbiddenException e => new(StatusCodes.Status403Forbidden, "Forbidden", e.Message, e.Code),
         UnauthorizedException e => new(StatusCodes.Status401Unauthorized, "Unauthorized", e.Message, e.Code),

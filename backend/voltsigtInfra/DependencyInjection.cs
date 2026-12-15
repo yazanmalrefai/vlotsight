@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddAuthServices();
         services.AddConsumptionServices();
         services.AddBillServices();
+        services.AddAnalyticsServices();
 
         return services;
     }
@@ -99,6 +100,13 @@ public static class DependencyInjection
         services.AddSingleton<IBillCalculator, BillCalculator>();
         services.AddSingleton<ITariffValidator, TariffValidator>();
         services.AddScoped<IBillUpdater, BillUpdater>();
+    }
+
+    /// <summary>Step 5: charts and comparisons.</summary>
+    private static void AddAnalyticsServices(this IServiceCollection services)
+    {
+        services.AddScoped<IUsagePricer, UsagePricer>();
+        services.AddScoped<IAnalyticsService, AnalyticsService>();
     }
 
     /// <summary>Step 1: authentication support services.</summary>
