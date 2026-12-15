@@ -2,7 +2,7 @@
 
 | Item                               | Value                                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Version**                        | 2.5.0: full project (FR-01 to FR-26); FR-01 to FR-19, FR-24 and FR-26 are LIVE           |
+| **Version**                        | 2.6.0: full project (FR-01 to FR-26); FR-01 to FR-22, FR-24 and FR-26 are LIVE           |
 | **Date**                           | 15 December 2026                                                                         |
 | **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API) |
 | **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                           |
@@ -30,7 +30,7 @@
 10. Charts and comparison: FR-17, FR-18 🟢
 11. Forecast: FR-19 🟢
 12. Home dashboard 🟡
-13. Alerts and notifications: FR-20 to FR-22 🟡
+13. Alerts and notifications: FR-20 to FR-22 🟢
 14. Appliances: FR-23 🟡
 15. Administration: FR-24 🟢, FR-25 🟡, FR-26 🟢
 16. Errors
@@ -125,9 +125,9 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-17  | Daily, monthly, yearly charts                  | M        | `GET /api/meters/{id}/analytics/chart`                                   | 🟢     |
 | FR-18  | Compare two periods                            | M        | `GET /api/meters/{id}/analytics/compare`                                 | 🟢     |
 | FR-19  | Month-end forecast with range                  | M        | `GET /api/meters/{id}/forecast`                                          | 🟢     |
-| FR-20  | User alert rules: kWh, JD budget, tier warning | M        | `/api/meters/{id}/alert-rules`, `/api/alert-rules/{id}`                  | 🟡     |
-| FR-21  | Alert when use is above the forecast's high    | M        | rule type `ABOVE_FORECAST`                                               | 🟡     |
-| FR-22  | Push notifications, kept in the app            | M        | `/api/notifications`, `/api/devices`                                     | 🟡     |
+| FR-20  | User alert rules: kWh, JD budget, tier warning | M        | `/api/meters/{id}/alert-rules`, `/api/alert-rules/{id}`                  | 🟢     |
+| FR-21  | Alert when use is above the forecast's high    | M        | rule type `ABOVE_FORECAST`                                               | 🟢     |
+| FR-22  | Push notifications, kept in the app            | M        | `/api/notifications`, `/api/devices`                                     | 🟢     |
 | FR-23  | (Optional) appliances vs reference values      | C        | `/api/meters/{id}/appliances`, `/api/lookups/appliance-references`       | 🟡     |
 | FR-24  | New tariff version with effective date         | M        | `/api/admin/tariffs` (+ `/test`, `/activate`)                            | 🟢     |
 | FR-25  | Manage reference appliances, other charges     | S        | `/api/admin/appliance-references`, tariff `otherCharges`                 | 🟡     |
@@ -207,17 +207,17 @@ A user can only see and change **their own** meters and everything under them (r
 
 | #   | Method | Path                                       | Token | FR     | Status |
 | --- | ------ | ------------------------------------------ | ----- | ------ | ------ |
-| 36  | GET    | `/api/meters/{meterId}/alert-rules`        | User  | 20     | 🟡     |
-| 37  | POST   | `/api/meters/{meterId}/alert-rules`        | User  | 20, 21 | 🟡     |
-| 38  | PUT    | `/api/alert-rules/{ruleId}`                | User  | 20     | 🟡     |
-| 39  | DELETE | `/api/alert-rules/{ruleId}`                | User  | 20     | 🟡     |
-| 40  | GET    | `/api/alerts` *(paged)*                    | User  | 21     | 🟡     |
-| 41  | GET    | `/api/notifications` *(paged)*             | User  | 22     | 🟡     |
-| 42  | GET    | `/api/notifications/unread-count`          | User  | 22     | 🟡     |
-| 43  | POST   | `/api/notifications/{notificationId}/read` | User  | 22     | 🟡     |
-| 44  | POST   | `/api/notifications/read-all`              | User  | 22     | 🟡     |
-| 45  | PUT    | `/api/devices`                             | User  | 22     | 🟡     |
-| 46  | DELETE | `/api/devices/{fcmToken}`                  | User  | 22     | 🟡     |
+| 36  | GET    | `/api/meters/{meterId}/alert-rules`        | User  | 20     | 🟢     |
+| 37  | POST   | `/api/meters/{meterId}/alert-rules`        | User  | 20, 21 | 🟢     |
+| 38  | PUT    | `/api/alert-rules/{ruleId}`                | User  | 20     | 🟢     |
+| 39  | DELETE | `/api/alert-rules/{ruleId}`                | User  | 20     | 🟢     |
+| 40  | GET    | `/api/alerts` *(paged)*                    | User  | 21     | 🟢     |
+| 41  | GET    | `/api/notifications` *(paged)*             | User  | 22     | 🟢     |
+| 42  | GET    | `/api/notifications/unread-count`          | User  | 22     | 🟢     |
+| 43  | POST   | `/api/notifications/{notificationId}/read` | User  | 22     | 🟢     |
+| 44  | POST   | `/api/notifications/read-all`              | User  | 22     | 🟢     |
+| 45  | PUT    | `/api/devices`                             | User  | 22     | 🟢     |
+| 46  | DELETE | `/api/devices/{fcmToken}`                  | User  | 22     | 🟢     |
 
 #### Appliances
 
@@ -551,26 +551,20 @@ A reading may be **older** than the last one (the user forgot to enter it). It t
                "source": "MANUAL", "isReplacement": false },
   "consumptionSinceLastKwh": 14.200,
   "monthToDateKwh": 212.600,
-  "billSummary": { "totalJd": 8.630, "currentTierNo": 1, "remainingKwhInTier": 87.400 }
-}
-```
-
-| Field                            | Meaning                                                              |
-| -------------------------------- | -------------------------------------------------------------------- |
-| `consumptionSinceLastKwh`        | `null` for the first reading and for a replacement                   |
-| `monthToDateKwh`                 | Total of the current month                                           |
-| `billSummary`                    | The current month's bill in short. `null` when no tariff is in force |
-| `billSummary.remainingKwhInTier` | kWh left before the next tier; `null` in the last tier               |
-
-🟡 **DRAFT:** Step 7 will add one more field. Until then it is missing, so treat a missing field as "nothing to show":
-
-```json
-{
+  "billSummary": { "totalJd": 8.630, "currentTierNo": 1, "remainingKwhInTier": 87.400 },
   "alertsTriggered": [
-    { "alertId": 91, "alertType": "TIER_WARNING", "message": "Only 87.4 kWh left before tier 2 (100 fils/kWh)." }
+    { "alertId": 91, "alertType": "TIER_WARNING", "message": "Only 87.4 kWh left before the next tier" }
   ]
 }
 ```
+
+| Field                            | Meaning                                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `consumptionSinceLastKwh`        | `null` for the first reading and for a replacement                                                                                   |
+| `monthToDateKwh`                 | Total of the current month                                                                                                           |
+| `billSummary`                    | The current month's bill in short. `null` when no tariff is in force                                                                 |
+| `billSummary.remainingKwhInTier` | kWh left before the next tier; `null` in the last tier                                                                               |
+| `alertsTriggered`                | Alerts caused by this reading (Section 13), in the user's language. `[]` when there are none. Show them right away, e.g. in a dialog |
 
 **FR-10:** a reading lower than the previous one without `isReplacement: true` → **400** with `code: "READING_DECREASED"`:
 
@@ -597,7 +591,7 @@ Newest first. `from`/`to` are optional days in Jordan, both included. **400** `I
 
 ### 8.3 Delete a reading: `DELETE /api/meters/{meterId}/readings/{readingId}` → **204**
 
-For typing mistakes. The consumption is recalculated.
+For typing mistakes. The consumption and the bill are recalculated, and alerts of this month that only came from the wrong number are removed.
 
 Errors: **404** `READING_NOT_FOUND` · **400** `READING_MARKS_REPLACEMENT`: this reading marks a new meter and has readings after it. Delete those first.
 
@@ -894,20 +888,28 @@ Everything the home screen needs in one call.
 
 ---
 
-## 13. Alerts and notifications: FR-20 to FR-22 🟡 DRAFT
+## 13. Alerts and notifications: FR-20 to FR-22 🟢 LIVE
+
+The user adds **rules** to a meter. After every new reading the server checks them. A rule that is met creates an **alert** and a **notification**, and sends a push to the user's phones.
 
 ### 13.1 Rule types
 
-| `ruleType`       | FR  | `thresholdValue` means              | Fires when                                                  |
-| ---------------- | --- | ----------------------------------- | ----------------------------------------------------------- |
-| `KWH_LIMIT`      | 20  | Monthly kWh limit, e.g. `300`       | Month-to-date kWh passes the limit                          |
-| `BUDGET_JD`      | 20  | Monthly budget in JD, e.g. `20`     | Current bill **or** forecast bill passes the budget         |
-| `TIER_WARNING`   | 20  | kWh before the next tier, e.g. `20` | Remaining kWh in the current tier drops to or below this    |
-| `ABOVE_FORECAST` | 21  | Not used: send `0`                  | Actual use so far is above the forecast's **high** estimate |
+| `ruleType`       | FR  | `thresholdValue` means              | Fires when                                                       |
+| ---------------- | --- | ----------------------------------- | ---------------------------------------------------------------- |
+| `KWH_LIMIT`      | 20  | Monthly kWh limit, e.g. `300`       | Use this month is above the limit                                |
+| `BUDGET_JD`      | 20  | Monthly budget in JD, e.g. `20`     | The forecast bill, or later the bill itself, is above the budget |
+| `TIER_WARNING`   | 20  | kWh before the next tier, e.g. `20` | That many kWh or fewer are left in the current tier              |
+| `ABOVE_FORECAST` | 21  | Not used: leave it out              | Use is above the high value of the forecast (see below)          |
 
-Each rule fires **at most once per month** (no repeated alerts).
+**No repeated alerts:** a rule gives the same alert once per month. It can fire again in the same month when its limit was changed, and `TIER_WARNING` warns once for each tier.
+
+**Only the current month counts.** Readings of earlier months never cause alerts. A new or changed rule is checked when the next reading is saved, not immediately.
+
+**`ABOVE_FORECAST`:** the server takes the first forecast of the month and calculates the most it expected until the last complete day. The comparison starts 7 days after that first forecast, because a few busy days are normal. So this alert comes on day 11 of a month at the earliest.
 
 ### 13.2 Rules of a meter: `GET /api/meters/{meterId}/alert-rules` → 200
+
+Oldest first.
 
 ```json
 [
@@ -922,7 +924,13 @@ Each rule fires **at most once per month** (no repeated alerts).
 { "ruleType": "BUDGET_JD", "thresholdValue": 20, "isActive": true }
 ```
 
-**201 → rule**. **409** `RULE_EXISTS` when the meter already has a rule of that type (edit it instead).
+| Field            | Rules                                                                                          |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `ruleType`       | required, one of the four types                                                                |
+| `thresholdValue` | required except for `ABOVE_FORECAST`; more than 0, at most 99999999.999, saved with 3 decimals |
+| `isActive`       | default `true`                                                                                 |
+
+**201 → rule**. Errors: **409** `RULE_EXISTS` when the meter already has a rule of that type (edit it instead) · **400** `INVALID_THRESHOLD` when the limit is missing or 0.
 
 ### 13.4 Edit: `PUT /api/alert-rules/{ruleId}`
 
@@ -930,60 +938,71 @@ Each rule fires **at most once per month** (no repeated alerts).
 { "thresholdValue": 25, "isActive": true }
 ```
 
-**200 → rule**. Use `isActive: false` to pause a rule.
+**200 → rule**. Send both fields. Use `isActive: false` to pause a rule. The type cannot change. Errors: **404** `RULE_NOT_FOUND` · **400** `INVALID_THRESHOLD`.
 
 ### 13.5 Delete: `DELETE /api/alert-rules/{ruleId}` → **204**
 
+This also deletes the alerts and notifications of the rule. To keep them, pause the rule instead.
+
 ### 13.6 Alert history: `GET /api/alerts?meterId=12&page=1&pageSize=50` *(paged)*
+
+Newest first. Without `meterId`: the alerts of all the user's meters.
 
 ```json
 {
   "items": [
     { "alertId": 91, "ruleId": 8, "meterId": 12, "alertType": "TIER_WARNING",
       "observedValue": 280.600, "expectedValue": 300.000,
-      "message": "Only 19.4 kWh left before tier 2 (100 fils/kWh).",
-      "triggeredAt": "2026-12-13T19:30:05+03:00" }
+      "message": "Only 19.4 kWh left before the next tier",
+      "triggeredAt": "2026-12-13T16:30:05+00:00" }
   ],
   "page": 1, "pageSize": 50, "totalCount": 1
 }
 ```
 
-| `alertType`      | `observedValue`    | `expectedValue`                |
-| ---------------- | ------------------ | ------------------------------ |
-| `KWH_LIMIT`      | month-to-date kWh  | the limit                      |
-| `BUDGET_JD`      | bill / forecast JD | the budget                     |
-| `TIER_WARNING`   | month-to-date kWh  | kWh where the next tier starts |
-| `ABOVE_FORECAST` | actual kWh so far  | forecast high for this date    |
+| `alertType`       | `observedValue`                      | `expectedValue`                               |
+| ----------------- | ------------------------------------ | --------------------------------------------- |
+| `KWH_LIMIT`       | kWh used this month                  | the limit                                     |
+| `BUDGET_FORECAST` | expected bill of the whole month, JD | the budget                                    |
+| `BUDGET_JD`       | bill until now, JD                   | the budget                                    |
+| `TIER_WARNING`    | kWh used this month                  | kWh where the next tier starts                |
+| `ABOVE_FORECAST`  | kWh used until the last complete day | the most the forecast expected until that day |
+
+A `BUDGET_JD` rule can give **two** alerts in a month: first `BUDGET_FORECAST` (you will probably pass the budget), later `BUDGET_JD` (you passed it).
+
+Treat an unknown `alertType` as a normal alert and show its text: demo data in the database can have other types, with `expectedValue: null`.
 
 ### 13.7 Notifications (FR-22)
 
 Every alert creates one notification. It is kept in the app list even if push is off.
 
-`GET /api/notifications?unreadOnly=false&page=1&pageSize=50` *(paged)*
+`GET /api/notifications?unreadOnly=false&page=1&pageSize=50` *(paged)*, newest first
 
 ```json
 {
   "items": [
     { "notificationId": 140, "alertId": 91, "meterId": 12, "meterNickname": "Home",
       "alertType": "TIER_WARNING",
-      "title": "Only 19.4 kWh left before tier 2",
-      "body": "Your Home meter is close to the 100 fils/kWh tier.",
-      "sentAt": "2026-12-13T19:30:06+03:00", "isRead": false,
-      "createdAt": "2026-12-13T19:30:05+03:00" }
+      "title": "Only 19.4 kWh left before the next tier",
+      "body": "Home (12/2026): 280.6 kWh used so far. After 300 kWh, each kWh costs more.",
+      "sentAt": "2026-12-13T16:30:06+00:00", "isRead": false,
+      "createdAt": "2026-12-13T16:30:05+00:00" }
   ],
   "page": 1, "pageSize": 50, "totalCount": 1
 }
 ```
 
-`sentAt` is `null` when no push was delivered (no device registered or push failed).
+`sentAt` is `null` when no push was delivered (no device registered or push failed). `meterNickname` can be `null`.
 
-| Endpoint                                        | Response                             |
-| ----------------------------------------------- | ------------------------------------ |
-| `GET /api/notifications/unread-count`           | `{ "count": 2 }`: for the bell badge |
-| `POST /api/notifications/{notificationId}/read` | **204**                              |
-| `POST /api/notifications/read-all`              | **204**                              |
+| Endpoint                                        | Response                                  |
+| ----------------------------------------------- | ----------------------------------------- |
+| `GET /api/notifications/unread-count`           | `{ "count": 2 }`: for the bell badge      |
+| `POST /api/notifications/{notificationId}/read` | **204**; **404** `NOTIFICATION_NOT_FOUND` |
+| `POST /api/notifications/read-all`              | **204**                                   |
 
-Notification titles and bodies are in the user's `language` (`ar`/`en`).
+Titles, bodies and messages are in the user's `language` (`ar`/`en`). After the user changes the language, the old notifications change too.
+
+A notification can disappear: when its rule is deleted, or when the reading that caused it was a typing mistake and is deleted.
 
 ### 13.8 Push devices (FR-22)
 
@@ -995,19 +1014,19 @@ Push uses **Firebase Cloud Messaging (FCM)**. After login and whenever FCM gives
 { "fcmToken": "dXk3...:APA91b...", "platform": "ANDROID" }
 ```
 
-`platform`: `ANDROID` or `IOS`.
+`platform`: `ANDROID` or `IOS`. A phone belongs to the user who registered it last. The server keeps the 10 newest phones of a user and removes tokens that no longer work.
 
-On logout, before calling `/api/auth/logout`: `DELETE /api/devices/{fcmToken}` → **204**.
+On logout, before calling `/api/auth/logout`: `DELETE /api/devices/{fcmToken}` → **204** (also when the token is unknown). Otherwise the phone still gets the alerts of the old user.
 
-**Push payload the app receives** (FCM `data`):
+**What the phone receives:** a normal notification with `title` and `body`, plus this FCM `data` (all values are strings):
 
 ```json
 { "type": "ALERT", "notificationId": "140", "alertId": "91", "meterId": "12", "alertType": "TIER_WARNING" }
 ```
 
-On tap: open the meter's home screen, then call `/read`. (FCM data values are strings.)
+On tap: open the meter's home screen, then call `/read`. While the app is open, FCM shows nothing by itself: handle `FirebaseMessaging.onMessage` and refresh the bell badge.
 
-> Backend note: device tokens need a new `device_token` table (not in the current schema).
+> Real pushes need the Firebase project's key file on the server. Until it is configured, the server only writes the push to its log and `sentAt` stays `null`; everything else works.
 
 ---
 
@@ -1248,7 +1267,7 @@ The model files are not uploaded here; they are installed with the API. Register
 
 ### 16.3 Error codes
 
-All codes are 🟢 LIVE except `RULE_EXISTS`, which is 🟡 DRAFT.
+All codes are 🟢 LIVE.
 
 | `code`                        | Status    | Endpoint                                 | Meaning                                              |
 | ----------------------------- | --------- | ---------------------------------------- | ---------------------------------------------------- |
@@ -1285,7 +1304,10 @@ All codes are 🟢 LIVE except `RULE_EXISTS`, which is 🟡 DRAFT.
 | `MODEL_NOT_FOUND`             | 404       | admin models                             | Unknown model version                                |
 | `MODEL_NAME_TAKEN`            | 409       | admin models                             | A version with this name exists                      |
 | `MODEL_FILES_INVALID`         | 409       | admin models, activate                   | The model files are missing on the server or damaged |
+| `RULE_NOT_FOUND`              | 404       | alert rules                              | Rule does not exist or is someone else's             |
 | `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type                |
+| `INVALID_THRESHOLD`           | 400       | alert rules                              | The limit is missing or 0                            |
+| `NOTIFICATION_NOT_FOUND`      | 404       | notifications                            | Notification does not exist or is someone else's     |
 
 ---
 
@@ -1507,11 +1529,13 @@ class Reading {
 
 class ReadingResult {
   final Reading reading; final double? consumptionSinceLastKwh; final double monthToDateKwh;
-  final BillSummary? billSummary;
-  ReadingResult(this.reading, this.consumptionSinceLastKwh, this.monthToDateKwh, this.billSummary);
+  final BillSummary? billSummary; final List<TriggeredAlert> alertsTriggered;
+  ReadingResult(this.reading, this.consumptionSinceLastKwh, this.monthToDateKwh, this.billSummary,
+      this.alertsTriggered);
   factory ReadingResult.fromJson(Map<String, dynamic> j) => ReadingResult(Reading.fromJson(j['reading']),
       _dn(j['consumptionSinceLastKwh']), _d(j['monthToDateKwh']),
-      j['billSummary'] == null ? null : BillSummary.fromJson(j['billSummary']));
+      j['billSummary'] == null ? null : BillSummary.fromJson(j['billSummary']),
+      _list(j['alertsTriggered'], TriggeredAlert.fromJson));
 }
 ```
 
@@ -1551,7 +1575,7 @@ class Comparison {
 }
 ```
 
-### 17.7 Alerts and notifications 🟡
+### 17.7 Alerts and notifications 🟢
 
 ```dart
 class AlertRule {
@@ -1562,13 +1586,32 @@ class AlertRule {
   Map<String, dynamic> toJson() => {'ruleType': ruleType, 'thresholdValue': thresholdValue, 'isActive': isActive};
 }
 
+/// Part of ReadingResult: what this reading caused.
+class TriggeredAlert {
+  final int alertId; final String alertType, message;
+  TriggeredAlert(this.alertId, this.alertType, this.message);
+  factory TriggeredAlert.fromJson(Map<String, dynamic> j) =>
+      TriggeredAlert(_i(j['alertId']), j['alertType'], j['message']);
+}
+
+class AlertItem {
+  final int alertId, ruleId, meterId; final String alertType, message;
+  final double observedValue; final double? expectedValue; final DateTime triggeredAt;
+  AlertItem(this.alertId, this.ruleId, this.meterId, this.alertType, this.message,
+      this.observedValue, this.expectedValue, this.triggeredAt);
+  factory AlertItem.fromJson(Map<String, dynamic> j) => AlertItem(_i(j['alertId']), _i(j['ruleId']),
+      _i(j['meterId']), j['alertType'], j['message'], _d(j['observedValue']), _dn(j['expectedValue']),
+      _t(j['triggeredAt']).toLocal());
+}
+
 class AppNotification {
   final int notificationId, alertId, meterId; final String alertType, title, body;
-  final bool isRead; final DateTime createdAt;
+  final String? meterNickname; final bool isRead; final DateTime createdAt;
   AppNotification(this.notificationId, this.alertId, this.meterId, this.alertType, this.title,
-      this.body, this.isRead, this.createdAt);
+      this.body, this.meterNickname, this.isRead, this.createdAt);
   factory AppNotification.fromJson(Map<String, dynamic> j) => AppNotification(_i(j['notificationId']),
-      _i(j['alertId']), _i(j['meterId']), j['alertType'], j['title'], j['body'], j['isRead'], _t(j['createdAt']));
+      _i(j['alertId']), _i(j['meterId']), j['alertType'], j['title'], j['body'], j['meterNickname'], j['isRead'],
+      _t(j['createdAt']).toLocal());
 }
 ```
 
@@ -1695,9 +1738,30 @@ class VoltSightApi {
   Future<Forecast> forecast(int meterId) =>
       _call(() => _dio.get('/api/meters/$meterId/forecast'), (d) => Forecast.fromJson(d));
 
-  // ── Notifications (DRAFT) ──
+  // ── Alerts and notifications (LIVE) ──
+  Future<List<AlertRule>> alertRules(int meterId) =>
+      _call(() => _dio.get('/api/meters/$meterId/alert-rules'), (d) => _list(d, AlertRule.fromJson));
+  Future<AlertRule> addAlertRule(int meterId, String ruleType, {double? limit}) => _call(
+      () => _dio.post('/api/meters/$meterId/alert-rules', data: {'ruleType': ruleType, 'thresholdValue': limit}),
+      (d) => AlertRule.fromJson(d));
+  Future<AlertRule> editAlertRule(int ruleId, {double? limit, bool isActive = true}) => _call(
+      () => _dio.put('/api/alert-rules/$ruleId', data: {'thresholdValue': limit, 'isActive': isActive}),
+      (d) => AlertRule.fromJson(d));
+  Future<void> deleteAlertRule(int ruleId) => _call(() => _dio.delete('/api/alert-rules/$ruleId'));
+  Future<Paged<AlertItem>> alerts({int? meterId, int page = 1}) => _call(
+      () => _dio.get('/api/alerts', queryParameters: {'page': page, if (meterId != null) 'meterId': meterId}),
+      (d) => Paged.fromJson(d, AlertItem.fromJson));
+  Future<Paged<AppNotification>> notifications({bool unreadOnly = false, int page = 1}) => _call(
+      () => _dio.get('/api/notifications', queryParameters: {'unreadOnly': unreadOnly, 'page': page}),
+      (d) => Paged.fromJson(d, AppNotification.fromJson));
   Future<int> unreadCount() =>
       _call(() => _dio.get('/api/notifications/unread-count'), (d) => _i(d['count']));
+  Future<void> markRead(int notificationId) =>
+      _call(() => _dio.post('/api/notifications/$notificationId/read'));
+  Future<void> markAllRead() => _call(() => _dio.post('/api/notifications/read-all'));
+  Future<void> registerDevice(String fcmToken, String platform) =>
+      _call(() => _dio.put('/api/devices', data: {'fcmToken': fcmToken, 'platform': platform}));
+  Future<void> unregisterDevice(String fcmToken) => _call(() => _dio.delete('/api/devices/$fcmToken'));
 }
 ```
 
@@ -1741,12 +1805,13 @@ String? validateHours(String v) {
 
 ## 20. Changelog
 
-| Version | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0.0   | 2026-12-14 | Accounts & authentication (10 endpoints, LIVE)                                                                                                                                                                                                                                                                                                                                                                       |
-| 2.0.0   | 2026-12-14 | Full project contract: 54 DRAFT endpoints for FR-06 to FR-26, error `code` values, dashboard, push devices, Dart models for all features                                                                                                                                                                                                                                                                             |
-| 2.1.0   | 2026-12-15 | FR-06 to FR-08 are LIVE: 3 lookups, 5 meter and 2 household profile endpoints (20 of 64 LIVE). All LIVE endpoints now send `code`. New codes: `NOT_FOUND`, `METER_NOT_FOUND`, `HOUSEHOLD_PROFILE_NOT_FOUND`, `INVALID_REFERENCE`. Removed `description` from categories (not in the database)                                                                                                                        |
-| 2.2.0   | 2026-12-15 | FR-09 to FR-12 are LIVE: 4 reading and 2 consumption endpoints (26 of 64 LIVE). `billSummary` and `alertsTriggered` come later (Steps 4 and 7). **Send `readingAt` with a time zone**: the sample code now uses `toUtc()`. New codes: `READING_NOT_FOUND`, `READING_ABOVE_NEXT`, `READING_TOO_OLD`, `READING_MARKS_REPLACEMENT`, `READINGS_UP_TO_DATE`, `INVALID_DATE_RANGE`                                         |
-| 2.3.0   | 2026-12-15 | FR-13 to FR-16 and FR-24 are LIVE: 4 bill and 7 tariff endpoints (37 of 64 LIVE). Adding a reading now returns `billSummary`. Changed from the draft: `calculatedAt` and `lastTest` were removed (not stored in the database), activating a tariff now needs the test cases in its body, and `effectiveFrom` must be the first day of a month. New codes: `BILL_NOT_FOUND`, `TARIFF_NOT_FOUND`, `TARIFF_TEST_FAILED` |
-| 2.4.0   | 2026-12-15 | FR-17 and FR-18 are LIVE: chart and comparison (39 of 64 LIVE). Changed from the draft: `points` now contains every period and `kwh` can be `null`; `averageKwh`, `differencePercent` and the cost of a comparison can be `null`; presets compare only complete days; comparison periods have `isComplete`; the comparison can answer **422** `NOT_ENOUGH_DATA`                                                      |
-| 2.5.0   | 2026-12-15 | FR-19 and FR-26 are LIVE: forecast and model versions (43 of 64 LIVE). Changed from the draft: the range of `DAILY_AVERAGE` is ±40 % of the remaining days instead of ±15 % of the total, because ±15 % was too narrow in tests; `confidenceNote` has another text; the saved forecast is not in the bill history; new codes `MODEL_NOT_FOUND`, `MODEL_NAME_TAKEN`, `MODEL_FILES_INVALID`                            |
+| Version | Date       | Change                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.0.0   | 2026-12-14 | Accounts & authentication (10 endpoints, LIVE)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| 2.0.0   | 2026-12-14 | Full project contract: 54 DRAFT endpoints for FR-06 to FR-26, error `code` values, dashboard, push devices, Dart models for all features                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 2.1.0   | 2026-12-15 | FR-06 to FR-08 are LIVE: 3 lookups, 5 meter and 2 household profile endpoints (20 of 64 LIVE). All LIVE endpoints now send `code`. New codes: `NOT_FOUND`, `METER_NOT_FOUND`, `HOUSEHOLD_PROFILE_NOT_FOUND`, `INVALID_REFERENCE`. Removed `description` from categories (not in the database)                                                                                                                                                                                                                                                                                      |
+| 2.2.0   | 2026-12-15 | FR-09 to FR-12 are LIVE: 4 reading and 2 consumption endpoints (26 of 64 LIVE). `billSummary` and `alertsTriggered` come later (Steps 4 and 7). **Send `readingAt` with a time zone**: the sample code now uses `toUtc()`. New codes: `READING_NOT_FOUND`, `READING_ABOVE_NEXT`, `READING_TOO_OLD`, `READING_MARKS_REPLACEMENT`, `READINGS_UP_TO_DATE`, `INVALID_DATE_RANGE`                                                                                                                                                                                                       |
+| 2.3.0   | 2026-12-15 | FR-13 to FR-16 and FR-24 are LIVE: 4 bill and 7 tariff endpoints (37 of 64 LIVE). Adding a reading now returns `billSummary`. Changed from the draft: `calculatedAt` and `lastTest` were removed (not stored in the database), activating a tariff now needs the test cases in its body, and `effectiveFrom` must be the first day of a month. New codes: `BILL_NOT_FOUND`, `TARIFF_NOT_FOUND`, `TARIFF_TEST_FAILED`                                                                                                                                                               |
+| 2.4.0   | 2026-12-15 | FR-17 and FR-18 are LIVE: chart and comparison (39 of 64 LIVE). Changed from the draft: `points` now contains every period and `kwh` can be `null`; `averageKwh`, `differencePercent` and the cost of a comparison can be `null`; presets compare only complete days; comparison periods have `isComplete`; the comparison can answer **422** `NOT_ENOUGH_DATA`                                                                                                                                                                                                                    |
+| 2.5.0   | 2026-12-15 | FR-19 and FR-26 are LIVE: forecast and model versions (43 of 64 LIVE). Changed from the draft: the range of `DAILY_AVERAGE` is ±40 % of the remaining days instead of ±15 % of the total, because ±15 % was too narrow in tests; `confidenceNote` has another text; the saved forecast is not in the bill history; new codes `MODEL_NOT_FOUND`, `MODEL_NAME_TAKEN`, `MODEL_FILES_INVALID`                                                                                                                                                                                          |
+| 2.6.0   | 2026-12-15 | FR-20 to FR-22 are LIVE: alert rules, alerts, notifications and push devices (54 of 64 LIVE). Adding a reading now returns `alertsTriggered`. Changed from the draft: a budget rule can also give the alert type `BUDGET_FORECAST`; `ABOVE_FORECAST` is compared with the first forecast of the month, from 7 days after it; a changed limit or the next tier may give a new alert in the same month; messages no longer contain the tier number and rate; deleting a wrong reading removes its alerts. New codes: `RULE_NOT_FOUND`, `INVALID_THRESHOLD`, `NOTIFICATION_NOT_FOUND` |
