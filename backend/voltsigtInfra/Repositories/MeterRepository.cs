@@ -23,6 +23,9 @@ public class MeterRepository(VoltSightDbContext db) : Repository<Meter>(db), IMe
     public Task<Meter?> GetByUserAsync(long userId, long meterId, CancellationToken ct = default) =>
         WithDetails.FirstOrDefaultAsync(m => m.MeterId == meterId && m.UserId == userId, ct);
 
+    public Task LockAsync(long meterId, CancellationToken ct = default) =>
+        Db.Database.ExecuteSqlAsync($"SELECT 1 FROM public.meter WHERE meter_id = {meterId} FOR UPDATE", ct);
+
     public Task<bool> UserHasSubsidizedMeterAsync(long userId, CancellationToken ct = default) =>
         Set.AnyAsync(m => m.UserId == userId && m.CategoryCode == SubscriberCategories.Subsidized, ct);
 
