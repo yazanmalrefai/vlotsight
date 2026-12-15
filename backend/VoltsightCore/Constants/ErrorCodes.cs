@@ -40,4 +40,7 @@ public static class ErrorCodes
     public const string TariffNotTested = "TARIFF_NOT_TESTED";
     public const string TariffTestFailed = "TARIFF_TEST_FAILED";
     public const string TariffOverlap = "TARIFF_OVERLAP";
+
+    // Step 5: analytics
+    public const string NotEnoughData = "NOT_ENOUGH_DATA";
 }

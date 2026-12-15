@@ -2,7 +2,7 @@
 
 | Item                               | Value                                                                                    |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- |
-| **Version**                        | 2.3.0: full project (FR-01 to FR-26); FR-01 to FR-16 and FR-24 are LIVE                  |
+| **Version**                        | 2.4.0: full project (FR-01 to FR-26); FR-01 to FR-18 and FR-24 are LIVE                  |
 | **Date**                           | 15 December 2026                                                                         |
 | **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API) |
 | **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                           |
@@ -27,7 +27,7 @@
 7. Meters and household profile: FR-06 to FR-08 🟢
 8. Readings and consumption: FR-09 to FR-12 🟢
 9. Bill estimate: FR-13 to FR-16 🟢
-10. Charts and comparison: FR-17, FR-18 🟡
+10. Charts and comparison: FR-17, FR-18 🟢
 11. Forecast: FR-19 🟡
 12. Home dashboard 🟡
 13. Alerts and notifications: FR-20 to FR-22 🟡
@@ -122,8 +122,8 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-14  | Fixed deduction and ceiling (subsidized)       | M        | in every bill response                                                   | 🟢     |
 | FR-15  | Bill breakdown per tier                        | M        | `lines` in every bill response                                           | 🟢     |
 | FR-16  | kWh left before the next tier                  | S        | `nextTier` in the bill response                                          | 🟢     |
-| FR-17  | Daily, monthly, yearly charts                  | M        | `GET /api/meters/{id}/analytics/chart`                                   | 🟡     |
-| FR-18  | Compare two periods                            | M        | `GET /api/meters/{id}/analytics/compare`                                 | 🟡     |
+| FR-17  | Daily, monthly, yearly charts                  | M        | `GET /api/meters/{id}/analytics/chart`                                   | 🟢     |
+| FR-18  | Compare two periods                            | M        | `GET /api/meters/{id}/analytics/compare`                                 | 🟢     |
 | FR-19  | Month-end forecast with range                  | M        | `GET /api/meters/{id}/forecast`                                          | 🟡     |
 | FR-20  | User alert rules: kWh, JD budget, tier warning | M        | `/api/meters/{id}/alert-rules`, `/api/alert-rules/{id}`                  | 🟡     |
 | FR-21  | Alert when use is above the forecast's high    | M        | rule type `ABOVE_FORECAST`                                               | 🟡     |
@@ -198,8 +198,8 @@ A user can only see and change **their own** meters and everything under them (r
 
 | #   | Method | Path                                      | Token | FR             | Status |
 | --- | ------ | ----------------------------------------- | ----- | -------------- | ------ |
-| 32  | GET    | `/api/meters/{meterId}/analytics/chart`   | User  | 17             | 🟡     |
-| 33  | GET    | `/api/meters/{meterId}/analytics/compare` | User  | 18             | 🟡     |
+| 32  | GET    | `/api/meters/{meterId}/analytics/chart`   | User  | 17             | 🟢     |
+| 33  | GET    | `/api/meters/{meterId}/analytics/compare` | User  | 18             | 🟢     |
 | 34  | GET    | `/api/meters/{meterId}/forecast`          | User  | 19             | 🟡     |
 | 35  | GET    | `/api/meters/{meterId}/dashboard`         | User  | 13, 16, 19, 22 | 🟡     |
 
@@ -751,35 +751,49 @@ Calculates without saving: for a "what if I use X kWh?" screen.
 
 ---
 
-## 10. Charts and comparison: FR-17, FR-18 🟡 DRAFT
+## 10. Charts and comparison: FR-17, FR-18 🟢 LIVE
 
-### 10.1 Chart data: `GET /api/meters/{meterId}/analytics/chart?granularity=daily&from=2026-12-01&to=2026-12-31` (FR-17)
+### 10.1 Chart data: `GET /api/meters/{meterId}/analytics/chart?granularity=daily&from=2026-12-12&to=2026-12-15` (FR-17)
 
-| Parameter     | Values                       | Default range                                               |
-| ------------- | ---------------------------- | ----------------------------------------------------------- |
-| `granularity` | `daily`, `monthly`, `yearly` | daily: last 30 days · monthly: last 12 months · yearly: all |
-| `from`, `to`  | dates (optional)             |                                                             |
+| `granularity`     | One point is | Without dates                           | At most    |
+| ----------------- | ------------ | --------------------------------------- | ---------- |
+| `daily` (default) | a day        | last 30 days                            | 366 days   |
+| `monthly`         | a month      | last 12 months                          | 120 months |
+| `yearly`          | a year       | from the first year with data until now |            |
+
+`from` and `to` are optional days, both included. For `monthly` and `yearly` they are widened to whole months or years, and the answer shows the dates that were used.
 
 ```json
 {
   "granularity": "daily",
-  "from": "2026-12-01",
-  "to": "2026-12-14",
+  "from": "2026-12-12",
+  "to": "2026-12-15",
   "unit": "kWh",
   "points": [
-    { "label": "2026-12-01", "periodStart": "2026-12-01", "kwh": 8.900, "costJd": null, "isPartial": false },
-    { "label": "2026-12-14", "periodStart": "2026-12-14", "kwh": 4.100, "costJd": null, "isPartial": true }
+    { "label": "2026-12-12", "periodStart": "2026-12-12", "kwh": 8.900, "costJd": null, "isPartial": false },
+    { "label": "2026-12-13", "periodStart": "2026-12-13", "kwh": 9.400, "costJd": null, "isPartial": false },
+    { "label": "2026-12-14", "periodStart": "2026-12-14", "kwh": 4.100, "costJd": null, "isPartial": true },
+    { "label": "2026-12-15", "periodStart": "2026-12-15", "kwh": null,  "costJd": null, "isPartial": false }
   ],
-  "totalKwh": 131.300,
-  "averageKwh": 9.379
+  "totalKwh": 22.400,
+  "averageKwh": 7.467
 }
 ```
 
-`costJd` is filled for `monthly` and `yearly` (the bill of that month/year) and `null` for `daily` (tiers apply to the whole month). `isPartial` marks the current, unfinished period.
+| Field        | Meaning                                                                                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `points`     | One for **every** day, month or year of the period, in order, so the chart axis has no gaps                                                                                    |
+| `label`      | `2026-12-15`, `2026-12` or `2026`                                                                                                                                              |
+| `kwh`        | `null` = unknown (no readings). Leave a gap in the chart, **do not draw 0**                                                                                                    |
+| `costJd`     | `monthly`: the bill of the month. `yearly`: the sum of its bills. Always `null` for `daily`, because the tiers apply to a whole month. Also `null` when no tariff was in force |
+| `isPartial`  | `true` = the readings cover only a part of this period, e.g. today or the current month. Draw it lighter                                                                       |
+| `averageKwh` | Average of the points that have a value; `null` without data                                                                                                                   |
+
+Errors: **400** `INVALID_DATE_RANGE` (`from` after `to`, too long, or outside 2000–2100).
 
 ### 10.2 Compare periods: `GET /api/meters/{meterId}/analytics/compare` (FR-18)
 
-Either a preset or custom ranges:
+Either a preset or the dates of both periods. Without parameters, the first preset is used.
 
 ```
 ?preset=THIS_MONTH_VS_LAST_MONTH
@@ -787,21 +801,31 @@ Either a preset or custom ranges:
 ?aFrom=2026-12-01&aTo=2026-12-14&bFrom=2026-11-01&bTo=2026-11-14
 ```
 
-For `THIS_MONTH_VS_LAST_MONTH` the same number of days is compared (1–14 Dec vs 1–14 Nov), so the comparison is fair.
+**Presets are fair:** they compare only complete days, and the same number of days in both months. If the last reading was on 15 December, 1–14 December is compared with 1–14 November.
 
 ```json
 {
   "periodA": { "label": "Dec 2026 (1–14)", "from": "2026-12-01", "to": "2026-12-14",
-               "kwh": 131.300, "costJd": 4.065, "averageDailyKwh": 9.379 },
+               "kwh": 131.300, "costJd": 4.065, "averageDailyKwh": 9.379, "isComplete": true },
   "periodB": { "label": "Nov 2026 (1–14)", "from": "2026-11-01", "to": "2026-11-14",
-               "kwh": 118.900, "costJd": 3.445, "averageDailyKwh": 8.493 },
+               "kwh": 118.900, "costJd": 3.445, "averageDailyKwh": 8.493, "isComplete": true },
   "differenceKwh": 12.400,
   "differencePercent": 10.43,
   "trend": "UP"
 }
 ```
 
-`trend`: `UP`, `DOWN`, `SAME` (within ±2 %). `costJd` here is the bill those kWh would make on their own.
+| Field               | Meaning                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `label`             | English text. For Arabic, build your own from `from` and `to`                                                           |
+| `costJd`            | The bill for these kWh alone. A period over several months is priced month by month. `null` when no tariff was in force |
+| `averageDailyKwh`   | Average of the days with data. Use it when the periods have different lengths                                           |
+| `isComplete`        | `false` = readings are missing for a part of the period. Show a note                                                    |
+| `differenceKwh`     | A − B                                                                                                                   |
+| `differencePercent` | Relative to B; `null` when B is 0 kWh                                                                                   |
+| `trend`             | `UP`, `DOWN` or `SAME` (within ±2 %)                                                                                    |
+
+Errors: **422** `NOT_ENOUGH_DATA` (no complete day this month yet, or a period without any data; `detail` names it) · **400** `INVALID_DATE_RANGE` · **400** with `errors` (unknown preset, not all four dates, or a preset together with dates).
 
 ---
 
@@ -1201,7 +1225,7 @@ UPDATE app_user SET role = 'ADMIN' WHERE email = 'you@example.com';
 | 403    | Admin-only endpoint                                           | Hide admin screens for non-admins                          |
 | 404    | Not found (or not yours)                                      | Show `detail`, go back                                     |
 | 409    | Conflict                                                      | Show `detail`                                              |
-| 422    | Valid request but not enough data (forecast)                  | Friendly message                                           |
+| 422    | Valid request but not enough data (comparison, forecast)      | Friendly message                                           |
 | 429    | Too many attempts (auth)                                      | "Try again in a minute" (**no body**)                      |
 | 500    | Server error                                                  | "Something went wrong"                                     |
 
@@ -1209,7 +1233,7 @@ UPDATE app_user SET role = 'ADMIN' WHERE email = 'you@example.com';
 
 ### 16.3 Error codes
 
-The codes for accounts, meters, readings, bills and tariffs are 🟢 LIVE; the other codes are 🟡 DRAFT.
+All codes are 🟢 LIVE except `RULE_EXISTS`, which is 🟡 DRAFT.
 
 | `code`                        | Status    | Endpoint                                 | Meaning                                             |
 | ----------------------------- | --------- | ---------------------------------------- | --------------------------------------------------- |
@@ -1242,7 +1266,7 @@ The codes for accounts, meters, readings, bills and tariffs are 🟢 LIVE; the o
 | `TARIFF_NOT_TESTED`           | 409       | activate                                 | No test cases sent                                  |
 | `TARIFF_TEST_FAILED`          | 409       | activate                                 | A check failed; still a draft                       |
 | `TARIFF_OVERLAP`              | 409       | activate                                 | A published version starts on the same day or later |
-| `NOT_ENOUGH_DATA`             | 422       | forecast                                 | Fewer than 3 days of data this month                |
+| `NOT_ENOUGH_DATA`             | 422       | comparison; later also forecast          | Not enough readings for an answer                   |
 | `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type               |
 
 ---
@@ -1473,7 +1497,43 @@ class ReadingResult {
 }
 ```
 
-### 17.6 Alerts and notifications 🟡
+### 17.6 Charts and comparison 🟢
+
+```dart
+class ChartPoint {
+  final String label; final DateTime periodStart; final double? kwh, costJd; final bool isPartial;
+  ChartPoint(this.label, this.periodStart, this.kwh, this.costJd, this.isPartial);
+  factory ChartPoint.fromJson(Map<String, dynamic> j) => ChartPoint(j['label'], _t(j['periodStart']),
+      _dn(j['kwh']), _dn(j['costJd']), j['isPartial']);
+}
+
+class Chart {
+  final String granularity; final DateTime from, to; final List<ChartPoint> points;
+  final double totalKwh; final double? averageKwh;
+  Chart(this.granularity, this.from, this.to, this.points, this.totalKwh, this.averageKwh);
+  factory Chart.fromJson(Map<String, dynamic> j) => Chart(j['granularity'], _t(j['from']), _t(j['to']),
+      _list(j['points'], ChartPoint.fromJson), _d(j['totalKwh']), _dn(j['averageKwh']));
+}
+
+class ComparisonPeriod {
+  final String label; final DateTime from, to; final double kwh, averageDailyKwh;
+  final double? costJd; final bool isComplete;
+  ComparisonPeriod(this.label, this.from, this.to, this.kwh, this.costJd, this.averageDailyKwh, this.isComplete);
+  factory ComparisonPeriod.fromJson(Map<String, dynamic> j) => ComparisonPeriod(j['label'], _t(j['from']),
+      _t(j['to']), _d(j['kwh']), _dn(j['costJd']), _d(j['averageDailyKwh']), j['isComplete']);
+}
+
+class Comparison {
+  final ComparisonPeriod periodA, periodB; final double differenceKwh; final double? differencePercent;
+  final String trend;
+  Comparison(this.periodA, this.periodB, this.differenceKwh, this.differencePercent, this.trend);
+  factory Comparison.fromJson(Map<String, dynamic> j) => Comparison(
+      ComparisonPeriod.fromJson(j['periodA']), ComparisonPeriod.fromJson(j['periodB']),
+      _d(j['differenceKwh']), _dn(j['differencePercent']), j['trend']);
+}
+```
+
+### 17.7 Alerts and notifications 🟡
 
 ```dart
 class AlertRule {
@@ -1494,7 +1554,7 @@ class AppNotification {
 }
 ```
 
-### 17.7 Errors
+### 17.8 Errors
 
 ```dart
 class ApiError implements Exception {
@@ -1605,6 +1665,14 @@ class VoltSightApi {
       () => _dio.post('/api/bills/calculate', data: {'categoryCode': categoryCode, 'kwh': kwh}),
       (d) => BillEstimate.fromJson(d));
 
+  // ── Charts and comparison (LIVE) ──
+  Future<Chart> chart(int meterId, String granularity) =>
+      _call(() => _dio.get('/api/meters/$meterId/analytics/chart', queryParameters: {'granularity': granularity}),
+          (d) => Chart.fromJson(d));
+  Future<Comparison> compare(int meterId, {String preset = 'THIS_MONTH_VS_LAST_MONTH'}) =>
+      _call(() => _dio.get('/api/meters/$meterId/analytics/compare', queryParameters: {'preset': preset}),
+          (d) => Comparison.fromJson(d));
+
   // ── Forecast (DRAFT) ──
   Future<Forecast> forecast(int meterId) =>
       _call(() => _dio.get('/api/meters/$meterId/forecast'), (d) => Forecast.fromJson(d));
@@ -1662,3 +1730,4 @@ String? validateHours(String v) {
 | 2.1.0   | 2026-12-15 | FR-06 to FR-08 are LIVE: 3 lookups, 5 meter and 2 household profile endpoints (20 of 64 LIVE). All LIVE endpoints now send `code`. New codes: `NOT_FOUND`, `METER_NOT_FOUND`, `HOUSEHOLD_PROFILE_NOT_FOUND`, `INVALID_REFERENCE`. Removed `description` from categories (not in the database)                                                                                                                        |
 | 2.2.0   | 2026-12-15 | FR-09 to FR-12 are LIVE: 4 reading and 2 consumption endpoints (26 of 64 LIVE). `billSummary` and `alertsTriggered` come later (Steps 4 and 7). **Send `readingAt` with a time zone**: the sample code now uses `toUtc()`. New codes: `READING_NOT_FOUND`, `READING_ABOVE_NEXT`, `READING_TOO_OLD`, `READING_MARKS_REPLACEMENT`, `READINGS_UP_TO_DATE`, `INVALID_DATE_RANGE`                                         |
 | 2.3.0   | 2026-12-15 | FR-13 to FR-16 and FR-24 are LIVE: 4 bill and 7 tariff endpoints (37 of 64 LIVE). Adding a reading now returns `billSummary`. Changed from the draft: `calculatedAt` and `lastTest` were removed (not stored in the database), activating a tariff now needs the test cases in its body, and `effectiveFrom` must be the first day of a month. New codes: `BILL_NOT_FOUND`, `TARIFF_NOT_FOUND`, `TARIFF_TEST_FAILED` |
+| 2.4.0   | 2026-12-15 | FR-17 and FR-18 are LIVE: chart and comparison (39 of 64 LIVE). Changed from the draft: `points` now contains every period and `kwh` can be `null`; `averageKwh`, `differencePercent` and the cost of a comparison can be `null`; presets compare only complete days; comparison periods have `isComplete`; the comparison can answer **422** `NOT_ENOUGH_DATA`                                                      |
