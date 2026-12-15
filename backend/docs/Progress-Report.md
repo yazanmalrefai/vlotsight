@@ -1,11 +1,11 @@
 # VoltSight — Progress Report (all work to date)
 
-|                 |                                                                                                                                                                                                                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                               |
-| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                       |
-| **Report date** | 15 December 2026                                                                                                                                                                                                                                                                                       |
-| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill) and Step 5 (analytics & charts) |
+|                 |                                                                                                                                                                                                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                                                     |
+| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                                             |
+| **Report date** | 15 December 2026                                                                                                                                                                                                                                                                                                             |
+| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill), Step 5 (analytics & charts) and Step 6 (forecasting) |
 
 ---
 
@@ -37,7 +37,8 @@
 | Backend Step 3 (readings & consumption)     | **Done.** Readings, meter replacement, demo readings, daily and monthly consumption. 43/43 API checks pass against the real database, and 12/12 calculation checks.                                                            |
 | Backend Step 4 (tariffs & the bill)         | **Done.** Bill with tiers, deduction and ceiling, bill history, calculator, tariff versions with test and activation. All 18 amounts of Section 2.5 match; 55/55 API checks and 38/38 calculation checks pass.                 |
 | Backend Step 5 (analytics & charts)         | **Done.** Daily, monthly and yearly charts, and a fair comparison of two periods. 34/34 checks pass against the real database.                                                                                                 |
-| Backend Steps 6–8                           | Not started. Step 6 (forecasting) is next.                                                                                                                                                                                     |
+| Backend Step 6 (forecasting)                | **Done.** Month-end forecast with a range from the trained model, without Python at run time; model versions for administrators. 39/39 checks pass against the real database.                                                  |
+| Backend Steps 7–8                           | Not started. Step 7 (alerts & notifications) is next.                                                                                                                                                                          |
 
 ---
 
@@ -131,7 +132,7 @@ The "about 937 kWh" ceiling crossover is also correct: 45 + 0.2(x − 600) = 0.1
 | 1   | **Subsidized tariff not implemented anywhere.** All scripts accept only `NON_SUBSIDIZED` meters; no fixed deduction or ceiling code.                                                                                                   | FR-13, FR-14, NFR-01 unmet; main audience not served |
 | 2   | **Demo data not reproducible.** Tariff `SEED-JO-RESIDENTIAL-2026-V1`, meter `SEED-JO-2026-12`, daily consumption, governorates and companies are not created by any file. Alert scripts hardcode `bill_id = 56/57` and a 60 JD budget. | Nothing runs on a fresh database                     |
 | 3   | **Model barely beats baselines**, and it is trained on Erbil (Iraq) data, not Jordan (`jordan_validated: false`).                                                                                                                      | Must be presented honestly in the report             |
-| 4   | **Forecast only works on days 7, 14, 21, 28** with 30 consecutive days of data. The daily-average fallback from UC-05 is not written.                                                                                                  | FR-19 limited                                        |
+| 4   | **Forecast only works on days 7, 14, 21, 28** with 30 consecutive days of data. The daily-average fallback from UC-05 is not written. **Solved in Step 6:** works every day, with the fallback.                                        | FR-19 limited                                        |
 | 5   | Missing: reading → daily consumption conversion, "above forecast high" alert (FR-21), tier warning (FR-16, FR-20), tariff activation with test cases (UC-10).                                                                          | Several FRs unmet                                    |
 | 6   | Housekeeping: `.sql.sql` file names, duplicated tier-billing code in 3 scripts, outdated scripts, usage notes pointing to `C:\Users\pc\VoltSight_ML`.                                                                                  | Tidiness                                             |
 
@@ -188,8 +189,8 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 | **3** | Readings & daily consumption                           | FR-09–12                                | ✅ Done |
 | **4** | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
 | **5** | Analytics & charts                                     | FR-17–18                                | ✅ Done |
-| 6     | Forecasting (uses the Python model)                    | FR-19, FR-26                            | ⏭ Next  |
-| 7     | Alerts & notifications                                 | FR-20–22                                | Planned |
+| **6** | Forecasting (uses the Python model)                    | FR-19, FR-26                            | ✅ Done |
+| 7     | Alerts & notifications                                 | FR-20–22                                | ⏭ Next  |
 | 8     | Appliances & admin reference data                      | FR-23, FR-25                            | Planned |
 
 ---
@@ -407,6 +408,20 @@ All other endpoints now **require login by default**.
 
 ---
 
+## 6F. Backend: Step 6 completed
+
+| Item                                   | Result                                                                                                                 |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| FR-19                                  | Expected kWh and bill at the end of the month, with a low and a high value; saved once per month                       |
+| FR-26                                  | Administrators register model versions and set the active one                                                          |
+| Model                                  | The trained LightGBM files are read directly in C#. Same result as Python on all 2,546 saved predictions               |
+| Fallback (UC-05)                       | Daily average when there are fewer than 30 days of history or no usable model                                          |
+| Accuracy (2025 test data, Erbil homes) | Average error 58 kWh on day 14 and 27 kWh on day 21, of about 699 kWh per month; the daily average gives 60 and 29 kWh |
+| Tests                                  | Calculation: 30/30. API with PostgreSQL: 39/39. Steps 5 to 1 repeated: 34/34, 55/55, 43/43, 32/32, 23/23               |
+| Setup                                  | `backend/database/register_forecast_model.sql` registers and activates the model                                       |
+
+---
+
 ## 7. Questions answered during the work
 
 **How do I give Claude external files?**
@@ -434,7 +449,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 **Steps**
 
-1. Make sure `create_voltsight_schema.sql`, then `backend/database/seed_reference_data.sql` and `backend/database/activate_tariff_2022.sql`, have been run on the `voltsight` database.
+1. Make sure `create_voltsight_schema.sql`, then `seed_reference_data.sql`, `activate_tariff_2022.sql` and `register_forecast_model.sql` from `backend/database`, have been run on the `voltsight` database.
 2. Store the connection string once (in the solution folder):
 
    ```
@@ -452,7 +467,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 - [x] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
 - [x] Test Step 1 against the real database.
-- [ ] Every teammate: run `backend/database/seed_reference_data.sql` and `backend/database/activate_tariff_2022.sql` once.
+- [ ] Every teammate: run `seed_reference_data.sql`, `activate_tariff_2022.sql` and `register_forecast_model.sql` from `backend/database` once.
 - [ ] Check whether EMRC has published a newer tariff than April 2022.
 - [ ] Add an automated test project (the tests so far are scripts outside the repository).
 - [ ] Optional: rename the `voltsigtInfra` folder to `voltsightInfra` (missing "h").
@@ -480,9 +495,8 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 ## 10. Next step
 
-**Step 6: Forecasting**
+**Step 7: Alerts and notifications**
 
-| FR    | Feature                                                                                    |
-| ----- | ------------------------------------------------------------------------------------------ |
-| FR-19 | Forecast the consumption and the bill at the end of the month, with a low and a high value |
-| FR-26 | Administrators register a model version and set the active one                             |
+| FR             | Feature                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| FR-20 to FR-22 | Budget and alert rules, alerts such as use above the high value of the forecast, and notifications in the app |
