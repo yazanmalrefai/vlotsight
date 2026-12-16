@@ -17,4 +17,8 @@ public static class ValidationPatterns
     /// <summary>Also a folder name, so no slashes and no dot at the start or end.</summary>
     public const string ModelName = "^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$";
     public const string ModelNameMessage = "Name may contain letters, digits, '.', '_' and '-', and must start and end with a letter or digit.";
+
+    /// <summary>The characters Firebase uses in device tokens. The token is also part of an address.</summary>
+    public const string FcmToken = "^[A-Za-z0-9_:.-]+$";
+    public const string FcmTokenMessage = "The device token is not valid.";
 }
