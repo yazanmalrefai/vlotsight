@@ -2,7 +2,7 @@
 -- Compatible with the tables already created in this conversation.
 -- Existing tables/data are retained; IF NOT EXISTS is not a general migration tool.
 -- All changes are transactional. On error run ROLLBACK before retrying.
--- 21 tables; public.app_user implements the report's USER entity.
+-- 22 tables; public.app_user implements the report's USER entity.
 BEGIN;
 
 DO $$ BEGIN
@@ -197,7 +197,7 @@ CREATE TABLE IF NOT EXISTS public.bill_line (
     PRIMARY KEY(bill_id, line_no)
 );
 
--- 17. Alert rules (rule type vocabulary is defined by the application).
+-- 17. Alert rules. The backend defines the types: KWH_LIMIT, BUDGET_JD, TIER_WARNING, ABOVE_FORECAST.
 CREATE TABLE IF NOT EXISTS public.alert_rule (
     rule_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     meter_id BIGINT NOT NULL REFERENCES public.meter(meter_id) ON DELETE CASCADE,
@@ -243,6 +243,16 @@ CREATE TABLE IF NOT EXISTS public.appliance (
     appliance_type VARCHAR(100) NOT NULL,
     rated_power_w NUMERIC(12,3) NOT NULL CHECK (rated_power_w > 0),
     hours_per_day NUMERIC(5,2) NOT NULL CHECK (hours_per_day BETWEEN 0 AND 24)
+);
+
+-- 22. Phones that receive push notifications (Firebase Cloud Messaging tokens).
+-- The same table as in backend/database/add_device_token.sql, for databases created before it was added here.
+CREATE TABLE IF NOT EXISTS public.device_token (
+    device_id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES public.app_user(user_id) ON DELETE CASCADE,
+    fcm_token VARCHAR(1000) NOT NULL UNIQUE,
+    platform VARCHAR(10) NOT NULL CHECK (platform IN ('ANDROID', 'IOS')),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Readings: serialize changes per meter, then validate the entire sequence.
@@ -331,6 +341,7 @@ CREATE INDEX IF NOT EXISTS alert_rule_time_idx ON public.alert(rule_id, triggere
 CREATE INDEX IF NOT EXISTS notification_user_idx ON public.notification(user_id);
 CREATE INDEX IF NOT EXISTS appliance_meter_idx ON public.appliance(meter_id);
 CREATE INDEX IF NOT EXISTS appliance_ref_idx ON public.appliance(ref_id);
+CREATE INDEX IF NOT EXISTS device_token_user_idx ON public.device_token(user_id);
 
 -- Reference categories from the supplied project report.
 INSERT INTO public.subscriber_category
@@ -375,7 +386,7 @@ END $$;
 
 COMMIT;
 
--- Verification: the output should contain exactly these 21 expected tables.
+-- Verification: the output should contain exactly these 22 expected tables.
 SELECT table_name
 FROM information_schema.tables
 WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
@@ -384,9 +395,9 @@ WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
     'meter','household_profile','reading','daily_consumption','weather_daily',
     'tariff_version','tariff_tier','subsidy_deduction','other_charge','model_version',
     'bill_estimate','bill_line','alert_rule','alert','notification',
-    'appliance_reference','appliance')
+    'appliance_reference','appliance','device_token')
 ORDER BY table_name;
 
--- This file defines storage and constraints. The app/backend must still calculate
--- daily consumption, tier charges, subsidy/ceiling, forecasts and alerts.
--- A tariff activation workflow must validate complete tier coverage and test bills.
+-- This file defines storage and constraints. The backend calculates daily consumption,
+-- tier charges, subsidy/ceiling, forecasts and alerts, and checks a tariff before activation.
+-- Next: run the scripts listed in database/README.md. Without them no meter can be added.
