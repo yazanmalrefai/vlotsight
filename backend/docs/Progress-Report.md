@@ -512,7 +512,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 - [ ] Write a seed script that builds all demo data from scratch.
 - [ ] Remove hardcoded `bill_id` values from the alert scripts.
-- [ ] Rename `.sql.sql` files.
+- [x] Rename `.sql.sql` files and make the demo scripts fit the backend (see `database/README.md`).
 - [ ] Remove or archive the older scripts (`predict_from_db.py`, `save_forecast.py`).
 
 ---
