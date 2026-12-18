@@ -2,7 +2,7 @@
 -- Compatible with the tables already created in this conversation.
 -- Existing tables/data are retained; IF NOT EXISTS is not a general migration tool.
 -- All changes are transactional. On error run ROLLBACK before retrying.
--- 22 tables; public.app_user implements the report's USER entity.
+-- 23 tables; public.app_user implements the report's USER entity.
 BEGIN;
 
 DO $$ BEGIN
@@ -255,6 +255,16 @@ CREATE TABLE IF NOT EXISTS public.device_token (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 23. Meter simulator connection: one secret device key per meter (only its SHA-256 hash is kept).
+-- The same table as in backend/database/add_meter_device.sql, for databases created before it was added here.
+CREATE TABLE IF NOT EXISTS public.meter_device (
+    meter_id BIGINT PRIMARY KEY REFERENCES public.meter(meter_id) ON DELETE CASCADE,
+    key_hash CHAR(64) NOT NULL UNIQUE,
+    key_hint VARCHAR(4) NOT NULL,
+    key_created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_reading_at TIMESTAMPTZ
+);
+
 -- Readings: serialize changes per meter, then validate the entire sequence.
 -- Also checks out-of-order inserts and edits, not just the latest reading.
 CREATE OR REPLACE FUNCTION public.lock_reading_meter()
@@ -386,7 +396,7 @@ END $$;
 
 COMMIT;
 
--- Verification: the output should contain exactly these 22 expected tables.
+-- Verification: the output should contain exactly these 23 expected tables.
 SELECT table_name
 FROM information_schema.tables
 WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
@@ -395,7 +405,7 @@ WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
     'meter','household_profile','reading','daily_consumption','weather_daily',
     'tariff_version','tariff_tier','subsidy_deduction','other_charge','model_version',
     'bill_estimate','bill_line','alert_rule','alert','notification',
-    'appliance_reference','appliance','device_token')
+    'appliance_reference','appliance','device_token','meter_device')
 ORDER BY table_name;
 
 -- This file defines storage and constraints. The backend calculates daily consumption,

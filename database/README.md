@@ -16,11 +16,12 @@ Create an empty database named `voltsight`, then run these files in this order i
 
 ## Database that already exists
 
-| File                                      | When                                                     |
-| ----------------------------------------- | -------------------------------------------------------- |
-| `database/create_voltsight_schema.sql`    | Run again once: adds the new table `device_token`        |
-| `database/remove_demo_budget_trigger.sql` | If the old script `automate_demo_budget_alerts` was used |
-| Files 2 to 5 above                        | If they were not run yet                                 |
+| File                                      | When                                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------- |
+| `database/create_voltsight_schema.sql`    | Run again once: adds the new tables `device_token` and `meter_device`           |
+| `database/remove_demo_budget_trigger.sql` | If the old script `automate_demo_budget_alerts` was used                        |
+| `backend/database/add_meter_device.sql`   | Instead of running the schema again: adds only `meter_device` (meter simulator) |
+| Files 2 to 5 above                        | If they were not run yet                                                        |
 
 All of these are safe to run again.
 
