@@ -1,19 +1,19 @@
 # VoltSight API Contract (for the Flutter app)
 
-| Item                               | Value                                                                                                       |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **Version**                        | 3.1.0: full project (FR-01 to FR-26); all LIVE except the meter simulator parts (7.8, 13A), which are DRAFT |
-| **Date**                           | 18 December 2026                                                                                            |
-| **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API)                    |
-| **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                                              |
+| Item                               | Value                                                                                                 |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Version**                        | 3.2.0: full project (FR-01 to FR-26); all 68 endpoints LIVE, including the meter simulator (7.8, 13A) |
+| **Date**                           | 19 December 2026                                                                                      |
+| **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API)              |
+| **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                                        |
 
 ### Status labels
 
-| Label                  | Meaning                                                                                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 🟢 **LIVE**            | Built, tested, callable now. Will not change without a new contract version.                                                                                                                                 |
-| 🟡 **DRAFT**           | Designed from the report and the database schema; **not built yet**. Build screens against it (with fake data); small changes may happen when the backend step is built and will be listed in the changelog. |
-| ⛔ **NOT FOR THE APP** | Still works on the server, for tests only. The app must not call it. It will be removed when the simulator endpoints are built.                                                                              |
+| Label        | Meaning                                                                                                                                                                                                      |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🟢 **LIVE**  | Built, tested, callable now. Will not change without a new contract version.                                                                                                                                 |
+| 🟡 **DRAFT** | Designed from the report and the database schema; **not built yet**. Build screens against it (with fake data); small changes may happen when the backend step is built and will be listed in the changelog. |
+| 🔒 **ADMIN** | Only for administrators (role `ADMIN`); the app for normal users does not call it.                                                                                                                           |
 
 ### Where the readings come from (since 3.0.0)
 
@@ -39,13 +39,13 @@ Removed from the app: the add-reading screen, the "Was the meter replaced?" dial
 5. Accounts and profile: FR-01 to FR-05 🟢
 6. Lookups (dropdown data) 🟢
 7. Meters and household profile: FR-06 to FR-08 🟢
-8. Readings and consumption: FR-09 to FR-12 🟢 (adding and deleting ⛔)
+8. Readings and consumption: FR-09 to FR-12 🟢
 9. Bill estimate: FR-13 to FR-16 🟢
 10. Charts and comparison: FR-17, FR-18 🟢
 11. Forecast: FR-19 🟢
 12. Home dashboard 🟢
 13. Alerts and notifications: FR-20 to FR-22 🟢
-13A. Device API (for the meter simulator): FR-09, FR-10 🟡
+13A. Device API (for the meter simulator): FR-09, FR-10 🟢
 14. Appliances: FR-23 🟢
 15. Administration: FR-24 🟢, FR-25 🟢, FR-26 🟢
 16. Errors
@@ -130,8 +130,8 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-06  | Add, edit, delete meters                                  | M        | `/api/meters` (GET, POST, PUT, DELETE) + `/api/lookups/*`                | 🟢     |
 | FR-07  | Only one subsidized meter per user                        | M        | `POST`/`PUT /api/meters` (rule)                                          | 🟢     |
 | FR-08  | Household profile per meter                               | S        | `GET`/`PUT /api/meters/{id}/household-profile`                           | 🟢     |
-| FR-09  | Readings with date and time (sent by the meter simulator) | M        | `POST /api/device/readings`, pairing: `/api/meters/{id}/device`          | 🟡     |
-| FR-10  | Reject lower reading unless meter replaced                | M        | `POST /api/device/readings` (`isReplacement`)                            | 🟡     |
+| FR-09  | Readings with date and time (sent by the meter simulator) | M        | `POST /api/device/readings`, pairing: `/api/meters/{id}/device`          | 🟢     |
+| FR-10  | Reject lower reading unless meter replaced                | M        | `POST /api/device/readings` (`isReplacement`)                            | 🟢     |
 | FR-11  | Simulated readings for a demo meter                       | M        | `POST /api/meters/{id}/readings/simulate`                                | 🟢     |
 | FR-12  | Daily and monthly consumption                             | M        | `GET .../consumption/daily`, `.../consumption/monthly`                   | 🟢     |
 | FR-13  | Monthly bill with EMRC tariff                             | M        | `GET /api/meters/{id}/bill/current`, `POST /api/bills/calculate`         | 🟢     |
@@ -189,20 +189,18 @@ A user can only see and change **their own** meters and everything under them (r
 | 19  | DELETE | `/api/meters/{meterId}`                   | User  | 06     | 🟢     |
 | 20  | GET    | `/api/meters/{meterId}/household-profile` | User  | 08     | 🟢     |
 | 21  | PUT    | `/api/meters/{meterId}/household-profile` | User  | 08     | 🟢     |
-| 65  | GET    | `/api/meters/{meterId}/device`            | User  | 09     | 🟡     |
-| 66  | POST   | `/api/meters/{meterId}/device/key`        | User  | 09     | 🟡     |
-| 67  | DELETE | `/api/meters/{meterId}/device`            | User  | 09     | 🟡     |
+| 65  | GET    | `/api/meters/{meterId}/device`            | User  | 09     | 🟢     |
+| 66  | POST   | `/api/meters/{meterId}/device/key`        | User  | 09     | 🟢     |
+| 67  | DELETE | `/api/meters/{meterId}/device`            | User  | 09     | 🟢     |
 
 #### Readings & consumption
 
-| #   | Method | Path                                         | Token | FR     | Status |
-| --- | ------ | -------------------------------------------- | ----- | ------ | ------ |
-| 22  | POST   | `/api/meters/{meterId}/readings`             | User  | 09, 10 | ⛔     |
-| 23  | GET    | `/api/meters/{meterId}/readings` *(paged)*   | User  | 09     | 🟢     |
-| 24  | DELETE | `/api/meters/{meterId}/readings/{readingId}` | User  | 09     | ⛔     |
-| 25  | POST   | `/api/meters/{meterId}/readings/simulate`    | User  | 11     | 🟢     |
-| 26  | GET    | `/api/meters/{meterId}/consumption/daily`    | User  | 12     | 🟢     |
-| 27  | GET    | `/api/meters/{meterId}/consumption/monthly`  | User  | 12     | 🟢     |
+| #   | Method | Path                                        | Token | FR  | Status |
+| --- | ------ | ------------------------------------------- | ----- | --- | ------ |
+| 23  | GET    | `/api/meters/{meterId}/readings` *(paged)*  | User  | 09  | 🟢     |
+| 25  | POST   | `/api/meters/{meterId}/readings/simulate`   | User  | 11  | 🟢     |
+| 26  | GET    | `/api/meters/{meterId}/consumption/daily`   | User  | 12  | 🟢     |
+| 27  | GET    | `/api/meters/{meterId}/consumption/monthly` | User  | 12  | 🟢     |
 
 #### Bills
 
@@ -242,7 +240,7 @@ A user can only see and change **their own** meters and everything under them (r
 
 | #   | Method | Path                   | Token                 | FR     | Status |
 | --- | ------ | ---------------------- | --------------------- | ------ | ------ |
-| 68  | POST   | `/api/device/readings` | `X-Device-Key` header | 09, 10 | 🟡     |
+| 68  | POST   | `/api/device/readings` | `X-Device-Key` header | 09, 10 | 🟢     |
 
 #### Appliances
 
@@ -255,22 +253,24 @@ A user can only see and change **their own** meters and everything under them (r
 
 #### Administration
 
-| #   | Method | Path                                      | Token | FR     | Status |
-| --- | ------ | ----------------------------------------- | ----- | ------ | ------ |
-| 51  | GET    | `/api/admin/tariffs`                      | Admin | 24     | 🟢     |
-| 52  | GET    | `/api/admin/tariffs/{versionId}`          | Admin | 24     | 🟢     |
-| 53  | POST   | `/api/admin/tariffs`                      | Admin | 24, 25 | 🟢     |
-| 54  | PUT    | `/api/admin/tariffs/{versionId}`          | Admin | 24, 25 | 🟢     |
-| 55  | DELETE | `/api/admin/tariffs/{versionId}`          | Admin | 24     | 🟢     |
-| 56  | POST   | `/api/admin/tariffs/{versionId}/test`     | Admin | 24     | 🟢     |
-| 57  | POST   | `/api/admin/tariffs/{versionId}/activate` | Admin | 24     | 🟢     |
-| 58  | GET    | `/api/admin/appliance-references`         | Admin | 25     | 🟢     |
-| 59  | POST   | `/api/admin/appliance-references`         | Admin | 25     | 🟢     |
-| 60  | PUT    | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟢     |
-| 61  | DELETE | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟢     |
-| 62  | GET    | `/api/admin/models`                       | Admin | 26     | 🟢     |
-| 63  | POST   | `/api/admin/models`                       | Admin | 26     | 🟢     |
-| 64  | POST   | `/api/admin/models/{modelId}/activate`    | Admin | 26     | 🟢     |
+| #   | Method | Path                                               | Token | FR     | Status |
+| --- | ------ | -------------------------------------------------- | ----- | ------ | ------ |
+| 51  | GET    | `/api/admin/tariffs`                               | Admin | 24     | 🟢     |
+| 52  | GET    | `/api/admin/tariffs/{versionId}`                   | Admin | 24     | 🟢     |
+| 53  | POST   | `/api/admin/tariffs`                               | Admin | 24, 25 | 🟢     |
+| 54  | PUT    | `/api/admin/tariffs/{versionId}`                   | Admin | 24, 25 | 🟢     |
+| 55  | DELETE | `/api/admin/tariffs/{versionId}`                   | Admin | 24     | 🟢     |
+| 56  | POST   | `/api/admin/tariffs/{versionId}/test`              | Admin | 24     | 🟢     |
+| 57  | POST   | `/api/admin/tariffs/{versionId}/activate`          | Admin | 24     | 🟢     |
+| 58  | GET    | `/api/admin/appliance-references`                  | Admin | 25     | 🟢     |
+| 59  | POST   | `/api/admin/appliance-references`                  | Admin | 25     | 🟢     |
+| 60  | PUT    | `/api/admin/appliance-references/{refId}`          | Admin | 25     | 🟢     |
+| 61  | DELETE | `/api/admin/appliance-references/{refId}`          | Admin | 25     | 🟢     |
+| 62  | GET    | `/api/admin/models`                                | Admin | 26     | 🟢     |
+| 63  | POST   | `/api/admin/models`                                | Admin | 26     | 🟢     |
+| 64  | POST   | `/api/admin/models/{modelId}/activate`             | Admin | 26     | 🟢     |
+| 22  | POST   | `/api/admin/meters/{meterId}/readings`             | Admin | 09, 10 | 🟢     |
+| 24  | DELETE | `/api/admin/meters/{meterId}/readings/{readingId}` | Admin | 09     | 🟢     |
 
 ---
 
@@ -459,7 +459,7 @@ Typical appliance models to compare with (Section 14). `type` is optional; an un
 
 Times are returned in UTC (`+00:00`); call `.toLocal()` in Dart to show them in Jordan time.
 `lastReading` is `null` until the first reading.
-`deviceStatus` 🟡 (new in 3.0.0, not sent yet): whether the simulator sends readings for this meter. Values in Section 7.8.
+`deviceStatus`: whether the simulator sends readings for this meter. Values in Section 7.8.
 
 ### 7.2 List: `GET /api/meters` → 200 `Meter[]`
 
@@ -544,7 +544,7 @@ Deletes the meter and all its readings, bills, alert rules, alerts and appliance
 | `waterHeaterType` | optional: `ELECTRIC`, `SOLAR`, `GAS`, `NONE`   |
 | `heatingType`     | optional: `ELECTRIC`, `GAS`, `DIESEL`, `NONE`  |
 
-### 7.8 Connect the meter simulator: FR-09 🟡 DRAFT
+### 7.8 Connect the meter simulator: FR-09 🟢 LIVE
 
 Every meter gets its readings from the meter simulator (Section 13A). To connect them, the app creates a **device key** for the meter and the user copies it into the simulator. The key works only for this one meter.
 
@@ -554,7 +554,7 @@ Every meter gets its readings from the meter simulator (Section 13A). To connect
 {
   "status": "ONLINE",
   "keyCreatedAt": "2026-12-18T09:00:00+00:00",
-  "keyHint": "…7Qx2",
+  "keyHint": "7Qx2",
   "lastReadingAt": "2026-12-18T12:00:00+00:00"
 }
 ```
@@ -566,7 +566,7 @@ Every meter gets its readings from the meter simulator (Section 13A). To connect
 | `ONLINE`        | The last reading from the simulator is at most 3 hours old      | Green dot                           |
 | `OFFLINE`       | Key created, but no reading from the simulator for over 3 hours | "The meter is not sending readings" |
 
-`keyCreatedAt`, `keyHint` (last 4 characters of the key) and `lastReadingAt` are `null` when the status is `NOT_CONNECTED`. `lastReadingAt` counts only readings sent by the simulator.
+`keyCreatedAt`, `keyHint` (last 4 characters of the key; show it as "…7Qx2") and `lastReadingAt` are `null` when the status is `NOT_CONNECTED`. `lastReadingAt` is the time of the newest reading the simulator sent (not the time it was received); readings from the demo history or an administrator do not count. A new key starts again as `WAITING`.
 
 **Create or replace the key:** `POST /api/meters/{meterId}/device/key` (no body) → **201**
 
@@ -592,9 +592,11 @@ A **reading** is the number shown on the meter (cumulative kWh), not the usage. 
 
 Readings come from the **meter simulator** (Section 13A), not from the user. The app only shows them. After each new reading the server updates the consumption, the bill and the forecast, and checks the alert rules; the user learns about alerts through push notifications and the notification list (Section 13.7).
 
-### 8.1 Add a reading: `POST /api/meters/{meterId}/readings` ⛔ NOT FOR THE APP
+### 8.1 Correct a reading (administrators): `POST /api/admin/meters/{meterId}/readings` 🔒
 
-The user no longer types readings: **remove the add-reading screen and the "Was the meter replaced?" dialog** from the app. The endpoint still works for tests until the simulator endpoint is built (Section 13A), then it is removed. Its rules (time zone, older readings, `READING_DECREASED`, meter replacement) now apply to the simulator's readings and are described in Section 13A.
+The user does not type readings: the app has **no add-reading screen and no "Was the meter replaced?" dialog**. Until 3.1.0 this was `POST /api/meters/{meterId}/readings`; that address is gone (**405**).
+
+An administrator can add a reading to **any** meter, for example when the simulator sent a wrong number. Body `{ "readingKwh": 18452.3, "readingAt": "2026-12-18T10:00:00Z", "isReplacement": false }` → **201** with the reading (`source: "MANUAL"`), `consumptionSinceLastKwh`, `monthToDateKwh`, `billSummary` and `alertsTriggered`. The rules are the same as for the simulator (Section 13A). It does not change the meter's `deviceStatus`. Errors: **403** (not an administrator) · **404** `METER_NOT_FOUND` · the reading codes of Section 16.3.
 
 ### 8.2 Reading history: `GET /api/meters/{meterId}/readings?from=2026-12-01&to=2026-12-31&page=1&pageSize=50` *(paged)*
 
@@ -613,9 +615,9 @@ Newest first. `from`/`to` are optional days in Jordan, both included. **400** `I
 
 The list is read-only in the app: no edit or delete buttons. `isReplacement: true` marks the first reading of a new meter: show a small "Meter replaced" label.
 
-### 8.3 Delete a reading: `DELETE /api/meters/{meterId}/readings/{readingId}` ⛔ NOT FOR THE APP
+### 8.3 Delete a reading (administrators): `DELETE /api/admin/meters/{meterId}/readings/{readingId}` 🔒
 
-Readings from the simulator are not typing mistakes, so the app has no delete button. The endpoint still works for tests until the simulator endpoint is built, then it is removed.
+The app has no delete button. An administrator can delete a wrong reading of any meter → **204**; the consumption, bills and alerts are calculated again. Until 3.1.0 this was `DELETE /api/meters/{meterId}/readings/{readingId}`; that address is gone. Errors: **403** · **404** `METER_NOT_FOUND`, `READING_NOT_FOUND` · **400** `READING_MARKS_REPLACEMENT`.
 
 ### 8.4 Demo history: `POST /api/meters/{meterId}/readings/simulate` (FR-11)
 
@@ -908,6 +910,7 @@ Everything the home screen needs in one call. Every number is the same as on the
   "lastMonth": { "month": "2026-11", "kwh": 298.400, "jd": 12.920, "isComplete": true },
   "lastReadingAt": "2026-12-13T16:30:00+00:00",
   "unreadNotifications": 2,
+  "deviceStatus": "ONLINE",
   "disclaimer": "Estimate – not an official bill"
 }
 ```
@@ -921,10 +924,11 @@ Everything the home screen needs in one call. Every number is the same as on the
 | `lastMonth`           | `null` without data. `jd` is `null` when that month has no bill. `isComplete: false` = readings are missing for a part                        |
 | `lastReadingAt`       | `null` before the first reading                                                                                                               |
 | `unreadNotifications` | The number on the bell                                                                                                                        |
+| `deviceStatus`        | The meter simulator's status (Section 7.8). Show "The meter is not sending readings" when it is `OFFLINE`                                     |
 
 A new meter without readings gives **200** with `kwh: 0`, `days: 0` and the other parts `null`. Errors: **404** `METER_NOT_FOUND`.
 
-`deviceStatus` (the meter simulator's status, Section 7.8) is added to this answer with Step 9; until then it is not sent. There is no "Add reading" button on the home screen.
+There is no "Add reading" button on the home screen.
 
 ---
 
@@ -1072,7 +1076,7 @@ On tap: open the meter's home screen, then call `/read`. While the app is open, 
 
 ---
 
-## 13A. Device API (for the meter simulator): FR-09, FR-10 🟡 DRAFT
+## 13A. Device API (for the meter simulator): FR-09, FR-10 🟢 LIVE
 
 **For the meter simulator project, not for the Flutter app.** The simulator acts like a smart meter: for each connected meter it keeps a cumulative kWh number that grows with the household's use, and sends it to the server.
 
@@ -1095,12 +1099,12 @@ Header `X-Device-Key: vsdk_12_9fK2mQ8sLw0aZt4nV1yR7Qx2`, no `Authorization` head
 }
 ```
 
-| Field           | Rules                                                                                                       |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `readings`      | required, 1 to 500 readings, oldest first                                                                   |
-| `readingKwh`    | required, 0 to 99999999.999, saved with 3 decimals                                                          |
-| `readingAt`     | required, **with a time zone** (`Z` or `+03:00`), not in the future, at most 5 years old, unique per meter  |
-| `isReplacement` | default `false`. `true` only on the first reading of a new meter (the number starts again from a low value) |
+| Field           | Rules                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `readings`      | required, 1 to 500 readings, oldest first, each with a later time than the one before                                                                         |
+| `readingKwh`    | required, 0 to 99999999.999, saved with 3 decimals                                                                                                            |
+| `readingAt`     | required, **with a time zone** (`Z` or `+03:00`; without one it is read as the server's local time), not in the future, at most 5 years old, unique per meter |
+| `isReplacement` | default `false`. `true` only on the first reading of a new meter (the number starts again from a low value)                                                   |
 
 **How often:** one reading **every hour** (allowed: every 15 to 60 minutes). The server needs at least one reading a day; more readings make the day and month boundaries exact. If the simulator was offline, it sends the missed readings in one request when it is back.
 
@@ -1143,9 +1147,11 @@ The saved readings have `source: "SIMULATED"`. After each request the server doe
 | 400    | `READING_TOO_OLD`        | More than 5 years old                                                                |
 | 401    | `INVALID_DEVICE_KEY`     | Key missing, wrong, replaced or disconnected, or the meter was deleted. Stop sending |
 | 409    | `READING_DUPLICATE_TIME` | A reading with the same time but **another** kWh is already saved                    |
-| 429    | —                        | More than 60 requests a minute with one key                                          |
+| 429    | —                        | More than 60 requests a minute with one key (no body). Wait a minute                 |
 
 With `isReplacement: true`, what the old meter used after its last reading is unknown, so nothing is counted between the two readings.
+
+The body is checked before the key: a wrong body gives **400** even with a wrong key. A reading may be older than saved readings (a missed one sent late), as long as it fits between them.
 
 ### 13A.3 Notes for the simulator project
 
@@ -1422,7 +1428,7 @@ The model files are not uploaded here; they are installed with the API. Register
 
 ### 16.3 Error codes
 
-All codes are 🟢 LIVE, except `INVALID_DEVICE_KEY` 🟡. Codes for "device readings" come from the simulator's endpoint (Section 13A); the app does not see them.
+All codes are 🟢 LIVE. Codes for "device readings" come from the simulator's endpoint (Section 13A) and the administrators' reading endpoints (8.1, 8.3); the app does not see them.
 
 | `code`                          | Status    | Endpoint                                           | Meaning                                                       |
 | ------------------------------- | --------- | -------------------------------------------------- | ------------------------------------------------------------- |
@@ -1442,10 +1448,10 @@ All codes are 🟢 LIVE, except `INVALID_DEVICE_KEY` 🟡. Codes for "device rea
 | `READING_IN_FUTURE`             | 400       | device readings                                    | Date/time in the future                                       |
 | `READING_DUPLICATE_TIME`        | 409       | device readings                                    | Another kWh already saved at that time                        |
 | `METER_NOT_SIMULATED`           | 400       | demo history                                       | Meter is not a demo meter                                     |
-| `READING_NOT_FOUND`             | 404       | delete reading ⛔                                  | No such reading on this meter                                 |
+| `READING_NOT_FOUND`             | 404       | admin delete reading                               | No such reading on this meter                                 |
 | `READING_ABOVE_NEXT`            | 400       | device readings                                    | An older reading is higher than the next one                  |
 | `READING_TOO_OLD`               | 400       | device readings                                    | More than 5 years old                                         |
-| `READING_MARKS_REPLACEMENT`     | 400       | delete reading ⛔                                  | Delete the readings after it first                            |
+| `READING_MARKS_REPLACEMENT`     | 400       | admin delete reading                               | Delete the readings after it first                            |
 | `READINGS_UP_TO_DATE`           | 409       | demo history                                       | Already a reading for today                                   |
 | `INVALID_DEVICE_KEY`            | 401       | device readings                                    | Device key missing, wrong or replaced                         |
 | `INVALID_DATE_RANGE`            | 400       | readings, consumption                              | `from` is after `to`, or outside 2000–2100                    |
@@ -1541,13 +1547,13 @@ class Meter {
   final bool isSimulated, hasHouseholdProfile;
   final double? lastReadingKwh;
   final DateTime? lastReadingAt;
-  final String? deviceStatus;   // 🟡 NOT_CONNECTED, WAITING, ONLINE, OFFLINE (null until built)
+  final String deviceStatus;    // NOT_CONNECTED, WAITING, ONLINE, OFFLINE
 
   Meter({required this.meterId, required this.meterNumber, required this.categoryCode, this.nickname,
       required this.companyId, required this.companyCode, required this.companyName,
       required this.govCode, required this.govNameEn, required this.govNameAr,
       required this.isSimulated, required this.hasHouseholdProfile, this.lastReadingKwh, this.lastReadingAt,
-      this.deviceStatus});
+      required this.deviceStatus});
 
   factory Meter.fromJson(Map<String, dynamic> j) {
     final c = j['company'], g = j['governorate'], r = j['lastReading'];
@@ -1684,7 +1690,7 @@ class Reading {
 
 ```
 
-### 17.5A Meter simulator connection 🟡
+### 17.5A Meter simulator connection 🟢
 
 ```dart
 class DeviceStatus {
@@ -1805,17 +1811,19 @@ class Dashboard {
   final double? todayKwh; final double monthKwh; final double? monthJd; final int monthDays;
   final NextTier? nextTier; final double? predictedKwh, predictedJd, lowJd, highJd; final String? method;
   final String? lastMonth; final double? lastMonthKwh, lastMonthJd; final bool lastMonthComplete;
-  final DateTime? lastReadingAt; final int unreadNotifications; final String disclaimer;
+  final DateTime? lastReadingAt; final int unreadNotifications; final String deviceStatus, disclaimer;
   Dashboard(this.meterId, this.nickname, this.categoryCode, this.todayKwh, this.monthKwh, this.monthJd, this.monthDays,
       this.nextTier, this.predictedKwh, this.predictedJd, this.lowJd, this.highJd, this.method, this.lastMonth,
-      this.lastMonthKwh, this.lastMonthJd, this.lastMonthComplete, this.lastReadingAt, this.unreadNotifications, this.disclaimer);
+      this.lastMonthKwh, this.lastMonthJd, this.lastMonthComplete, this.lastReadingAt, this.unreadNotifications, this.deviceStatus,
+      this.disclaimer);
   factory Dashboard.fromJson(Map<String, dynamic> j) {
     final m = j['meter'], t = j['monthToDate'], f = j['forecast'], l = j['lastMonth'];
     return Dashboard(_i(m['meterId']), m['nickname'], m['categoryCode'], _dn(j['today']['kwh']), _d(t['kwh']), _dn(t['jd']),
         _i(t['days']), j['nextTier'] == null ? null : NextTier.fromJson(j['nextTier']),
         _dn(f?['predictedKwh']), _dn(f?['predictedJd']), _dn(f?['lowJd']), _dn(f?['highJd']), f?['method'],
         l?['month'], _dn(l?['kwh']), _dn(l?['jd']), l?['isComplete'] ?? false,
-        j['lastReadingAt'] == null ? null : _t(j['lastReadingAt']).toLocal(), _i(j['unreadNotifications']), j['disclaimer']);
+        j['lastReadingAt'] == null ? null : _t(j['lastReadingAt']).toLocal(), _i(j['unreadNotifications']), j['deviceStatus'],
+        j['disclaimer']);
   }
 }
 ```
@@ -1901,7 +1909,7 @@ class VoltSightApi {
       _call(() => _dio.put('/api/meters/$meterId/household-profile', data: p.toJson()),
           (d) => HouseholdProfile.fromJson(d));
 
-  // ── Meter simulator connection (DRAFT) ──
+  // ── Meter simulator connection (LIVE) ──
   Future<DeviceStatus> deviceStatus(int meterId) =>
       _call(() => _dio.get('/api/meters/$meterId/device'), (d) => DeviceStatus.fromJson(d));
   Future<DeviceKey> createDeviceKey(int meterId) =>
@@ -2034,3 +2042,4 @@ String? validateHours(String v) {
 | 2.6.0   | 2026-12-15 | FR-20 to FR-22 are LIVE: alert rules, alerts, notifications and push devices (54 of 64 LIVE). Adding a reading now returns `alertsTriggered`. Changed from the draft: a budget rule can also give the alert type `BUDGET_FORECAST`; `ABOVE_FORECAST` is compared with the first forecast of the month, from 7 days after it; a changed limit or the next tier may give a new alert in the same month; messages no longer contain the tier number and rate; deleting a wrong reading removes its alerts. New codes: `RULE_NOT_FOUND`, `INVALID_THRESHOLD`, `NOTIFICATION_NOT_FOUND`                                                                       |
 | 3.0.0   | 2026-12-18 | **Readings come from the meter simulator, not from the user.** Removed from the app: adding a reading, the "Was the meter replaced?" dialog and deleting a reading (both endpoints ⛔ NOT FOR THE APP, removed later). New DRAFT: device status, device key and disconnect for a meter (7.8, endpoints 65–67), `POST /api/device/readings` for the simulator (13A, endpoint 68), `deviceStatus` in `Meter` and the dashboard, code `INVALID_DEVICE_KEY`. Demo history (8.4) stays for past readings. Dart: removed `ReadingResult`, `BillSummary`, `TriggeredAlert`, `addReading`, `deleteReading`, `validateReading`; added `DeviceStatus`, `DeviceKey` |
 | 3.1.0   | 2026-12-18 | Step 8: FR-23, FR-25 and the home dashboard are LIVE (64 of 68 endpoints LIVE; the 4 DRAFT ones are for the meter simulator). Changed from the draft: the dashboard's `lastMonth` has `isComplete`; `today.kwh`, `monthToDate.jd`, `nextTier` and `forecast` can be `null` instead of an error; `deviceStatus` comes with Step 9; `shareOfMonthPercent` is `null` when last month is not complete; a reference must be of the same type as the appliance. New codes: `APPLIANCE_NOT_FOUND`, `APPLIANCE_REFERENCE_NOT_FOUND`, `APPLIANCE_REFERENCE_EXISTS`. Dart: `ApplianceReference`, `Appliance`, `Dashboard`                                          |
+| 3.2.0   | 2026-12-19 | Step 9: the meter simulator is LIVE: device status, key and disconnect (65–67), `POST /api/device/readings` (68), `deviceStatus` in the meter and the dashboard. All 68 endpoints LIVE. **Moved:** adding and deleting a reading (22, 24) are now only for administrators, at `/api/admin/meters/{meterId}/readings`; the old user addresses are gone. Changed from the draft: `keyHint` is only the 4 characters (no "…"); a new key starts again as `WAITING`; readings in one request must have increasing times. Dart: `deviceStatus` is no longer nullable and is added to `Dashboard`                                                              |
