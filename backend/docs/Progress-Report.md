@@ -39,7 +39,7 @@
 | Backend Step 5 (analytics & charts)         | **Done.** Daily, monthly and yearly charts, and a fair comparison of two periods. 34/34 checks pass against the real database.                                                                                                               |
 | Backend Step 6 (forecasting)                | **Done.** Month-end forecast with a range from the trained model, without Python at run time; model versions for administrators. 39/39 checks pass against the real database.                                                                |
 | Backend Step 7 (alerts & notifications)     | **Done.** Alert rules (kWh, budget, tier, above the forecast), alert history, notifications in Arabic and English, and push with Firebase. 65/65 API checks and 14/14 push checks pass. Real pushes need the key file of a Firebase project. |
-| Backend Step 8                              | Not started. Step 8 (appliances & reference data) is next.                                                                                                                                                                                   |
+| Backend Step 8                              | Not started. Step 8 (appliances & reference data) is next. Then Step 9: readings from the meter simulator (contract 3.0.0).                                                                                                                  |
 
 ---
 
@@ -182,17 +182,21 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 
 ## 5. Backend: build plan (FR groups)
 
-| Step  | Group                                                  | Requirements                            | Status  |
-| ----- | ------------------------------------------------------ | --------------------------------------- | ------- |
-| **0** | Foundation                                             | —                                       | ✅ Done |
-| **1** | Accounts & authentication                              | FR-01–05, NFR-03, NFR-04                | ✅ Done |
-| **2** | Meters, household profile, lookup data                 | FR-06–08                                | ✅ Done |
-| **3** | Readings & daily consumption                           | FR-09–12                                | ✅ Done |
-| **4** | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
-| **5** | Analytics & charts                                     | FR-17–18                                | ✅ Done |
-| **6** | Forecasting (uses the Python model)                    | FR-19, FR-26                            | ✅ Done |
-| **7** | Alerts & notifications                                 | FR-20–22                                | ✅ Done |
-| 8     | Appliances & admin reference data                      | FR-23, FR-25                            | ⏭ Next  |
+| Step  | Group                                                                 | Requirements                            | Status  |
+| ----- | --------------------------------------------------------------------- | --------------------------------------- | ------- |
+| **0** | Foundation                                                            | —                                       | ✅ Done |
+| **1** | Accounts & authentication                                             | FR-01–05, NFR-03, NFR-04                | ✅ Done |
+| **2** | Meters, household profile, lookup data                                | FR-06–08                                | ✅ Done |
+| **3** | Readings & daily consumption                                          | FR-09–12                                | ✅ Done |
+| **4** | Tariffs & bill calculator (tested against Section 2.5)                | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
+| **5** | Analytics & charts                                                    | FR-17–18                                | ✅ Done |
+| **6** | Forecasting (uses the Python model)                                   | FR-19, FR-26                            | ✅ Done |
+| **7** | Alerts & notifications                                                | FR-20–22                                | ✅ Done |
+| 8     | Appliances & admin reference data                                     | FR-23, FR-25                            | ⏭ Next  |
+| 9     | Readings from the meter simulator (device key, device API, dashboard) | FR-09, FR-10                            | Planned |
+| —     | Meter simulator (separate project, after the backend)                 | FR-09                                   | Planned |
+
+**Change of 18 December 2026:** the user no longer types readings. A separate **meter simulator** acts like a smart meter and sends a reading every hour to `POST /api/device/readings`, with a secret key per meter that the user creates in the app. The forecast, bill and alerts use these readings. The demo history (one year of past readings at once) stays. The API contract was updated to version 3.0.0 (Sections 7.8, 8 and 13A). Step 9 needs a database change: a device key (stored as a hash) and the time of the last device reading per meter.
 
 ---
 
@@ -527,3 +531,5 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 | FR-25 | Administrators manage the reference appliances and the other charges |
 
 The home dashboard endpoint of the API contract (Section 12) is also still open. All the data it needs exists now.
+
+After Step 8 comes **Step 9: readings from the meter simulator**: device key per meter (create, status, disconnect), `POST /api/device/readings` for the simulator, `deviceStatus` in the meter and the dashboard, and removing the add-reading and delete-reading endpoints. The simulator itself is a separate project after the backend.
