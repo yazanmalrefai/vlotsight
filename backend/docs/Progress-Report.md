@@ -477,6 +477,20 @@ Without this setting everything works, but pushes are only written to the log.
 
 ---
 
+## 6J. Meter simulator completed
+
+| Item     | Result                                                                                                                                                                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project  | `backend/VoltsightReadingMeterSimulator`, a console program in the same solution. It talks to the API only over HTTP and uses none of the backend projects                                                                                                            |
+| Use      | Hour by hour in Jordan time: low at night, a morning peak, most in the evening; more in summer and winter and at the weekend; ±15 % noise. Day totals as in the demo history (LOW 5, TYPICAL 12, HIGH 23 kWh)                                                         |
+| Sending  | A reading at every full hour (`IntervalMinutes` 1 to 60 for a demo). Missed readings after being off are sent at once, at most 500 a request                                                                                                                          |
+| Memory   | Each meter remembers its number and unsent readings in a file, so a reading is sent again with the same number and time; nothing is counted twice                                                                                                                     |
+| Commands | `dotnet run` (until Ctrl+C), `dotnet run -- now` (one reading now), `dotnet run -- replace <name> <kWh>` (FR-10)                                                                                                                                                      |
+| Errors   | A wrong key or a refused reading stops that meter with advice; no connection, server errors and 429 are tried again after a minute                                                                                                                                    |
+| Tests    | 34/34 against the running API: settings, first reading, catch-up, resend after an outage, repeats, replacement, wrong key, a start number below the demo history, a week of use per profile, long gaps, 600 readings in 2 requests, and the normal loop with 1 minute |
+
+---
+
 ## 7. Questions answered during the work
 
 **How do I give Claude external files?**
@@ -546,20 +560,6 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 - [ ] Remove hardcoded `bill_id` values from the alert scripts.
 - [x] Rename `.sql.sql` files and make the demo scripts fit the backend (see `database/README.md`).
 - [ ] Remove or archive the older scripts (`predict_from_db.py`, `save_forecast.py`).
-
----
-
-## 6J. Meter simulator completed
-
-| Item     | Result                                                                                                                                                                                                                                                                |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Project  | `backend/VoltsightReadingMeterSimulator`, a console program in the same solution. It talks to the API only over HTTP and uses none of the backend projects                                                                                                            |
-| Use      | Hour by hour in Jordan time: low at night, a morning peak, most in the evening; more in summer and winter and at the weekend; ±15 % noise. Day totals as in the demo history (LOW 5, TYPICAL 12, HIGH 23 kWh)                                                         |
-| Sending  | A reading at every full hour (`IntervalMinutes` 1 to 60 for a demo). Missed readings after being off are sent at once, at most 500 a request                                                                                                                          |
-| Memory   | Each meter remembers its number and unsent readings in a file, so a reading is sent again with the same number and time; nothing is counted twice                                                                                                                     |
-| Commands | `dotnet run` (until Ctrl+C), `dotnet run -- now` (one reading now), `dotnet run -- replace <name> <kWh>` (FR-10)                                                                                                                                                      |
-| Errors   | A wrong key or a refused reading stops that meter with advice; no connection, server errors and 429 are tried again after a minute                                                                                                                                    |
-| Tests    | 34/34 against the running API: settings, first reading, catch-up, resend after an outage, repeats, replacement, wrong key, a start number below the demo history, a week of use per profile, long gaps, 600 readings in 2 requests, and the normal loop with 1 minute |
 
 ---
 
