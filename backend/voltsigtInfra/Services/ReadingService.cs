@@ -14,10 +14,14 @@ using VoltSight.Infrastructure.Services.Base;
 
 namespace VoltSight.Infrastructure.Services;
 
-/// <summary>FR-09, FR-10 and UC-04: the readings of the user's meters. FR-11 is in ReadingService.Simulation.cs.</summary>
+/// <summary>
+/// FR-09, FR-10 and UC-04: the readings of the user's meters. FR-11 is in ReadingService.Simulation.cs,
+/// the readings of the meter simulator in ReadingService.Device.cs.
+/// </summary>
 public partial class ReadingService(
     IReadingRepository repository,
     IMeterRepository meterRepository,
+    IMeterDeviceRepository devices,
     IMeterService meters,
     IDailyConsumptionService consumption,
     IBillUpdater billUpdater,
@@ -46,7 +50,18 @@ public partial class ReadingService(
         return new PagedResponse<ReadingResponse>(items.Select(r => r.ToResponse()).ToList(), query.Page, query.PageSize, total);
     }
 
-    public async Task<ReadingResult> AddAsync(long userId, long meterId, AddReadingRequest request, CancellationToken ct = default)
+    public async Task<ReadingResult> AddAsAdminAsync(long meterId, AddReadingRequest request, CancellationToken ct = default) =>
+        await AddAsync(await OwnerOfAsync(meterId, ct), meterId, request, ct);
+
+    public async Task RemoveAsAdminAsync(long meterId, long readingId, CancellationToken ct = default) =>
+        await RemoveAsync(await OwnerOfAsync(meterId, ct), meterId, readingId, ct);
+
+    /// <summary>The user who owns the meter, so an administrator's change is checked and billed as the owner's.</summary>
+    private async Task<long> OwnerOfAsync(long meterId, CancellationToken ct) =>
+        (await meterRepository.GetByIdAsync([meterId], ct))?.UserId
+        ?? throw new NotFoundException("The meter was not found.", ErrorCodes.MeterNotFound);
+
+    private async Task<ReadingResult> AddAsync(long userId, long meterId, AddReadingRequest request, CancellationToken ct)
     {
         var reading = new Reading
         {
@@ -72,7 +87,7 @@ public partial class ReadingService(
         return new ReadingResult(reading.ToResponse(), sinceLast, monthToDate, bill, alerts);
     }
 
-    public Task RemoveAsync(long userId, long meterId, long readingId, CancellationToken ct = default) =>
+    private Task RemoveAsync(long userId, long meterId, long readingId, CancellationToken ct) =>
         ChangeReadingsAsync(userId, meterId, all =>
         {
             var i = all.FindIndex(r => r.ReadingId == readingId);

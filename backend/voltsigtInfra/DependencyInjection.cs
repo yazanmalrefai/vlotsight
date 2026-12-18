@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddAnalyticsServices();
         services.AddForecastServices();
         services.AddAlertServices(configuration);
+        services.AddDashboardServices();
 
         return services;
     }
@@ -67,6 +68,7 @@ public static class DependencyInjection
         services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
         services.AddScoped<IApplianceReferenceRepository, ApplianceReferenceRepository>();
         services.AddScoped<IApplianceRepository, ApplianceRepository>();
+        services.AddScoped<IMeterDeviceRepository, MeterDeviceRepository>();
     }
 
     /// <summary>One line per entity: Core/Services interface → Infrastructure/Services implementation.</summary>
@@ -94,6 +96,7 @@ public static class DependencyInjection
         services.AddScoped<IDeviceTokenService, DeviceTokenService>();
         services.AddScoped<IApplianceReferenceService, ApplianceReferenceService>();
         services.AddScoped<IApplianceService, ApplianceService>();
+        services.AddScoped<IMeterDeviceService, MeterDeviceService>();
     }
 
     /// <summary>Step 3: stateless helpers that turn readings into consumption.</summary>
@@ -148,6 +151,12 @@ public static class DependencyInjection
         var credential = CredentialFactory.FromFile<ServiceAccountCredential>(keyFile).ToGoogleCredential();
         services.AddSingleton(_ => FirebaseMessaging.GetMessaging(FirebaseApp.Create(new AppOptions { Credential = credential })));
         services.AddSingleton<IPushSender, FcmPushSender>();
+    }
+
+    /// <summary>Step 8: the home screen, made from the other services.</summary>
+    private static void AddDashboardServices(this IServiceCollection services)
+    {
+        services.AddScoped<IDashboardService, DashboardService>();
     }
 
     /// <summary>Step 1: authentication support services.</summary>

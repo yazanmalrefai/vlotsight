@@ -1,11 +1,11 @@
 # VoltSight — Progress Report (all work to date)
 
-|                 |                                                                                                                                                                                                                                                                                                                                                               |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                                                                                      |
-| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                                                                              |
-| **Report date** | 15 December 2026                                                                                                                                                                                                                                                                                                                                              |
-| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill), Step 5 (analytics & charts), Step 6 (forecasting) and Step 7 (alerts & notifications) |
+|                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Report date** | 19 December 2026                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill), Step 5 (analytics & charts), Step 6 (forecasting), Step 7 (alerts & notifications), the move to readings from a meter simulator (contract 3.0.0), Step 8 (appliances & dashboard) and Step 9 (readings from the meter simulator) |
 
 ---
 
@@ -26,20 +26,21 @@
 
 ## 1. Summary
 
-| Area                                        | Status                                                                                                                                                                                                                                       |
-| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Analysis & Design Report                    | Reviewed. Tariff math verified correct; 5 small issues found.                                                                                                                                                                                |
-| Database (PostgreSQL) + ML (LightGBM)       | Reviewed. Solid code; key gaps: subsidized tariff not implemented, demo data not reproducible, model barely beats baselines.                                                                                                                 |
-| Backend architecture                        | Agreed: ASP.NET Core (.NET 10), Onion architecture, 3 projects, interfaces + DI, EF Core database-first.                                                                                                                                     |
-| Backend Step 0 (foundation)                 | **Done.** 21 entities, 21 repository + 21 service interfaces in Core with implementations in Infra, DbContext, unit of work, error handling, health check. Builds with 0 warnings.                                                           |
-| Backend Step 1 (accounts & auth)            | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass; 23/23 checks pass against the real database.               |
-| Backend Step 2 (meters & household profile) | **Done.** Lookups, meters with the one subsidized meter rule, household profile, error codes. 33/33 checks pass against the real database.                                                                                                   |
-| Backend Step 3 (readings & consumption)     | **Done.** Readings, meter replacement, demo readings, daily and monthly consumption. 43/43 API checks pass against the real database, and 12/12 calculation checks.                                                                          |
-| Backend Step 4 (tariffs & the bill)         | **Done.** Bill with tiers, deduction and ceiling, bill history, calculator, tariff versions with test and activation. All 18 amounts of Section 2.5 match; 55/55 API checks and 38/38 calculation checks pass.                               |
-| Backend Step 5 (analytics & charts)         | **Done.** Daily, monthly and yearly charts, and a fair comparison of two periods. 34/34 checks pass against the real database.                                                                                                               |
-| Backend Step 6 (forecasting)                | **Done.** Month-end forecast with a range from the trained model, without Python at run time; model versions for administrators. 39/39 checks pass against the real database.                                                                |
-| Backend Step 7 (alerts & notifications)     | **Done.** Alert rules (kWh, budget, tier, above the forecast), alert history, notifications in Arabic and English, and push with Firebase. 65/65 API checks and 14/14 push checks pass. Real pushes need the key file of a Firebase project. |
-| Backend Step 8                              | Not started. Step 8 (appliances & reference data) is next.                                                                                                                                                                                   |
+| Area                                        | Status                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Analysis & Design Report                    | Reviewed. Tariff math verified correct; 5 small issues found.                                                                                                                                                                                                                                                                                              |
+| Database (PostgreSQL) + ML (LightGBM)       | Reviewed. Solid code; key gaps: subsidized tariff not implemented, demo data not reproducible, model barely beats baselines.                                                                                                                                                                                                                               |
+| Backend architecture                        | Agreed: ASP.NET Core (.NET 10), Onion architecture, 3 projects, interfaces + DI, EF Core database-first.                                                                                                                                                                                                                                                   |
+| Backend Step 0 (foundation)                 | **Done.** 21 entities, 21 repository + 21 service interfaces in Core with implementations in Infra, DbContext, unit of work, error handling, health check. Builds with 0 warnings.                                                                                                                                                                         |
+| Backend Step 1 (accounts & auth)            | **Done.** Register with consent, login (JWT), logout, password reset, profile and language, change password, delete account. 32/32 service checks and 11/11 live API checks pass; 23/23 checks pass against the real database.                                                                                                                             |
+| Backend Step 2 (meters & household profile) | **Done.** Lookups, meters with the one subsidized meter rule, household profile, error codes. 33/33 checks pass against the real database.                                                                                                                                                                                                                 |
+| Backend Step 3 (readings & consumption)     | **Done.** Readings, meter replacement, demo readings, daily and monthly consumption. 43/43 API checks pass against the real database, and 12/12 calculation checks.                                                                                                                                                                                        |
+| Backend Step 4 (tariffs & the bill)         | **Done.** Bill with tiers, deduction and ceiling, bill history, calculator, tariff versions with test and activation. All 18 amounts of Section 2.5 match; 55/55 API checks and 38/38 calculation checks pass.                                                                                                                                             |
+| Backend Step 5 (analytics & charts)         | **Done.** Daily, monthly and yearly charts, and a fair comparison of two periods. 34/34 checks pass against the real database.                                                                                                                                                                                                                             |
+| Backend Step 6 (forecasting)                | **Done.** Month-end forecast with a range from the trained model, without Python at run time; model versions for administrators. 39/39 checks pass against the real database.                                                                                                                                                                              |
+| Backend Step 7 (alerts & notifications)     | **Done.** Alert rules (kWh, budget, tier, above the forecast), alert history, notifications in Arabic and English, and push with Firebase. 65/65 API checks and 14/14 push checks pass. Real pushes need the key file of a Firebase project.                                                                                                               |
+| Backend Step 8 (appliances & dashboard)     | **Done.** The user's appliances with estimated use and a comparison with a typical model, reference appliances for administrators, and the home screen in one call. 42/42 API checks pass; Steps 1 to 7 repeated, all pass.                                                                                                                                |
+| Backend Step 9 (meter simulator)            | **Done.** A device key per meter, its status (not connected, waiting, online, offline) and the endpoint the simulator sends readings to. Adding and deleting readings is now only for administrators. 69/69 API checks pass; Steps 1 to 8 repeated (2 checks of Step 3 changed on purpose, see 6I). **The whole backend is built: all 68 endpoints LIVE.** |
 
 ---
 
@@ -182,17 +183,21 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 
 ## 5. Backend: build plan (FR groups)
 
-| Step  | Group                                                  | Requirements                            | Status  |
-| ----- | ------------------------------------------------------ | --------------------------------------- | ------- |
-| **0** | Foundation                                             | —                                       | ✅ Done |
-| **1** | Accounts & authentication                              | FR-01–05, NFR-03, NFR-04                | ✅ Done |
-| **2** | Meters, household profile, lookup data                 | FR-06–08                                | ✅ Done |
-| **3** | Readings & daily consumption                           | FR-09–12                                | ✅ Done |
-| **4** | Tariffs & bill calculator (tested against Section 2.5) | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
-| **5** | Analytics & charts                                     | FR-17–18                                | ✅ Done |
-| **6** | Forecasting (uses the Python model)                    | FR-19, FR-26                            | ✅ Done |
-| **7** | Alerts & notifications                                 | FR-20–22                                | ✅ Done |
-| 8     | Appliances & admin reference data                      | FR-23, FR-25                            | ⏭ Next  |
+| Step  | Group                                                                 | Requirements                            | Status  |
+| ----- | --------------------------------------------------------------------- | --------------------------------------- | ------- |
+| **0** | Foundation                                                            | —                                       | ✅ Done |
+| **1** | Accounts & authentication                                             | FR-01–05, NFR-03, NFR-04                | ✅ Done |
+| **2** | Meters, household profile, lookup data                                | FR-06–08                                | ✅ Done |
+| **3** | Readings & daily consumption                                          | FR-09–12                                | ✅ Done |
+| **4** | Tariffs & bill calculator (tested against Section 2.5)                | FR-13–16, FR-24, NFR-01, NFR-05, NFR-06 | ✅ Done |
+| **5** | Analytics & charts                                                    | FR-17–18                                | ✅ Done |
+| **6** | Forecasting (uses the Python model)                                   | FR-19, FR-26                            | ✅ Done |
+| **7** | Alerts & notifications                                                | FR-20–22                                | ✅ Done |
+| **8** | Appliances, admin reference data, home dashboard                      | FR-23, FR-25                            | ✅ Done |
+| **9** | Readings from the meter simulator (device key, device API, dashboard) | FR-09, FR-10                            | ✅ Done |
+| —     | Meter simulator (separate project, after the backend)                 | FR-09                                   | ⏭ Next  |
+
+**Change of 18 December 2026:** the user no longer types readings. A separate **meter simulator** acts like a smart meter and sends a reading every hour to `POST /api/device/readings`, with a secret key per meter that the user creates in the app. The forecast, bill and alerts use these readings. The demo history (one year of past readings at once) stays. The API contract was updated to version 3.0.0 (Sections 7.8, 8 and 13A). Step 9 needs a database change: a device key (stored as a hash) and the time of the last device reading per meter.
 
 ---
 
@@ -445,6 +450,32 @@ Without this setting everything works, but pushes are only written to the log.
 
 ---
 
+## 6H. Backend: Step 8 completed
+
+| Item           | Result                                                                                                                                                                                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| FR-23          | The user lists the appliances of a meter. For each: estimated kWh a day and a month, its share of last month's real use, and its power compared with a typical model (below, near ±10 %, above)                                                                                                 |
+| FR-25          | Administrators add, change and delete the reference appliances. Deleting one keeps the user's appliances and their power. The other charges were already part of the tariff (Step 4)                                                                                                            |
+| Home dashboard | `GET /api/meters/{id}/dashboard`: today, this month with the bill, the next tier, the forecast, last month and unread notifications, in one call. It uses the other services, so the numbers are the same as on the other screens. Parts that cannot be calculated yet are `null`, not an error |
+| Data           | `backend/database/seed_appliance_references.sql` (optional): 19 typical sizes, without brands. No change to the tables                                                                                                                                                                          |
+| Tests          | API with PostgreSQL: 42/42. Steps 7 to 1 repeated: 65/65, 39/39, 34/34, 55/55, 43/43, 32/32, 23/23. No unhandled errors                                                                                                                                                                         |
+| Contract       | Version 3.1.0: 64 of 68 endpoints LIVE; the 4 DRAFT ones are for the meter simulator (Step 9)                                                                                                                                                                                                   |
+
+---
+
+## 6I. Backend: Step 9 completed
+
+| Item               | Result                                                                                                                                                                                                                                                                                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Database           | New table `meter_device` (one row per connected meter): the SHA-256 hash of the key, its last 4 characters, when it was made and the time of the newest reading from the simulator. In `create_voltsight_schema.sql` (now 23 tables) and, for an existing database, `backend/database/add_meter_device.sql`       |
+| Connecting a meter | `GET /api/meters/{id}/device` (status), `POST …/device/key` (new key, shown once; the old key stops working at once), `DELETE …/device` (disconnect; readings stay). The status is also in the meter and the dashboard (`deviceStatus`). Online = a reading in the last 3 hours                                   |
+| Device API         | `POST /api/device/readings` with the header `X-Device-Key`, no user token: 1 to 500 readings, oldest first, all or nothing; an exact repeat is skipped; an error says which reading (`readingIndex`). The same rules as before (FR-10, meter replacement). At most 60 requests a minute per key                   |
+| Old endpoints      | Adding and deleting a reading moved to `/api/admin/meters/{id}/readings`, only for administrators, to correct a wrong reading. The user addresses are gone                                                                                                                                                        |
+| Tests              | API with PostgreSQL: 69/69, including 500 hourly readings in one request (0.2 s) and the daily totals that follow from them. Steps 1 to 8 repeated: all pass; in Step 3, 2 checks now fail on purpose (they expected that no one can change another user's readings; administrators now can). No unhandled errors |
+| Contract           | Version 3.2.0: all 68 endpoints LIVE                                                                                                                                                                                                                                                                              |
+
+---
+
 ## 7. Questions answered during the work
 
 **How do I give Claude external files?**
@@ -490,7 +521,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 - [x] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
 - [x] Test Step 1 against the real database.
-- [ ] Every teammate: run `seed_reference_data.sql`, `activate_tariff_2022.sql`, `register_forecast_model.sql` and `add_device_token.sql` from `backend/database` once.
+- [ ] Every teammate: run `seed_reference_data.sql`, `activate_tariff_2022.sql`, `register_forecast_model.sql`, `add_device_token.sql` and `add_meter_device.sql` from `backend/database` once (and, optionally, `seed_appliance_references.sql`).
 - [ ] Create the Firebase project, set `Firebase:CredentialsFile` and test a push on a real phone.
 - [ ] Check whether EMRC has published a newer tariff than April 2022.
 - [ ] Add an automated test project (the tests so far are scripts outside the repository).
@@ -519,11 +550,11 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 ## 10. Next step
 
-**Step 8: Appliances and reference data**
+**The meter simulator** (a separate project; contract 3.2.0, Section 13A)
 
-| FR    | Feature                                                              |
-| ----- | -------------------------------------------------------------------- |
-| FR-23 | Optional: the user's appliances, compared with reference values      |
-| FR-25 | Administrators manage the reference appliances and the other charges |
-
-The home dashboard endpoint of the API contract (Section 12) is also still open. All the data it needs exists now.
+| Part    | Work                                                                                                                       |
+| ------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Meters  | Keep one device key and one cumulative kWh number per meter                                                                |
+| Use     | Realistic use: more in the evening, more in summer and winter, a little random noise; the household profile sets the level |
+| Sending | One reading an hour to `POST /api/device/readings`; send missed readings in one request after being offline; stop on 401   |
+| App     | The Flutter app shows the device status and the key (Section 7.8); there is no add-reading screen                          |

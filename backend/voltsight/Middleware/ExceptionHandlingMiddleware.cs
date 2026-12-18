@@ -33,6 +33,9 @@ public class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Exception
             };
             if (error.Code is not null)
                 problem.Extensions["code"] = error.Code;
+            if (ex is AppException app)
+                foreach (var (name, value) in app.Extensions)
+                    problem.Extensions[name] = value;
 
             context.Response.StatusCode = error.Status;
             await context.Response.WriteAsJsonAsync(problem);

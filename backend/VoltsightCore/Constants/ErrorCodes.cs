@@ -54,4 +54,12 @@ public static class ErrorCodes
     public const string RuleExists = "RULE_EXISTS";
     public const string InvalidThreshold = "INVALID_THRESHOLD";
     public const string NotificationNotFound = "NOTIFICATION_NOT_FOUND";
+
+    // Step 8: appliances
+    public const string ApplianceNotFound = "APPLIANCE_NOT_FOUND";
+    public const string ApplianceReferenceNotFound = "APPLIANCE_REFERENCE_NOT_FOUND";
+    public const string ApplianceReferenceExists = "APPLIANCE_REFERENCE_EXISTS";
+
+    // Step 9: meter simulator
+    public const string InvalidDeviceKey = "INVALID_DEVICE_KEY";
 }

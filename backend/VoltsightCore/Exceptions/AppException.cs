@@ -7,4 +7,7 @@ namespace VoltSight.Core.Exceptions;
 public abstract class AppException(string message, string? code) : Exception(message)
 {
     public string? Code { get; } = code;
+
+    /// <summary>Extra fields for the error answer, e.g. "readingIndex" for the meter simulator.</summary>
+    public IDictionary<string, object?> Extensions { get; } = new Dictionary<string, object?>();
 }
