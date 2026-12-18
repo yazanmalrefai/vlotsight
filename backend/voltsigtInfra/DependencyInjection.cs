@@ -68,6 +68,7 @@ public static class DependencyInjection
         services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
         services.AddScoped<IApplianceReferenceRepository, ApplianceReferenceRepository>();
         services.AddScoped<IApplianceRepository, ApplianceRepository>();
+        services.AddScoped<IMeterDeviceRepository, MeterDeviceRepository>();
     }
 
     /// <summary>One line per entity: Core/Services interface → Infrastructure/Services implementation.</summary>
@@ -95,6 +96,7 @@ public static class DependencyInjection
         services.AddScoped<IDeviceTokenService, DeviceTokenService>();
         services.AddScoped<IApplianceReferenceService, ApplianceReferenceService>();
         services.AddScoped<IApplianceService, ApplianceService>();
+        services.AddScoped<IMeterDeviceService, MeterDeviceService>();
     }
 
     /// <summary>Step 3: stateless helpers that turn readings into consumption.</summary>

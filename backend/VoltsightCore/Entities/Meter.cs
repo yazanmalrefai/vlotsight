@@ -16,4 +16,5 @@ public class Meter
     public SubscriberCategory Category { get; set; } = null!;
     public Governorate Governorate { get; set; } = null!;
     public HouseholdProfile? HouseholdProfile { get; set; }
+    public MeterDevice? Device { get; set; }
 }

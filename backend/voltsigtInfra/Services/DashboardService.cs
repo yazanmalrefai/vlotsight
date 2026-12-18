@@ -37,6 +37,7 @@ public class DashboardService(
             await GetForecastAsync(userId, meterId, ct),
             await GetLastMonthAsync(userId, meterId, today, ct),
             meter.LastReading?.ReadingAt,
+            meter.DeviceStatus,
             (await notifications.CountUnreadAsync(userId, ct)).Count,
             BillTexts.Disclaimer);
     }

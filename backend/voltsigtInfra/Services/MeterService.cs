@@ -18,6 +18,7 @@ public class MeterService(
     IGovernorateRepository governorates,
     ISubscriberCategoryRepository categories,
     IBillUpdater billUpdater,
+    IJordanCalendar calendar,
     IUnitOfWork unitOfWork)
     : BaseService<Meter>(repository, unitOfWork), IMeterService
 {
@@ -27,7 +28,7 @@ public class MeterService(
     {
         var meters = await Repository.ListByUserAsync(userId, ct);
         var latest = await readings.GetLatestByMetersAsync(meters.Select(m => m.MeterId).ToList(), ct);
-        return meters.Select(m => m.ToResponse(latest.GetValueOrDefault(m.MeterId))).ToList();
+        return meters.Select(m => m.ToResponse(latest.GetValueOrDefault(m.MeterId), calendar.Now)).ToList();
     }
 
     public async Task<MeterResponse> GetAsync(long userId, long meterId, CancellationToken ct = default) =>
@@ -48,7 +49,7 @@ public class MeterService(
         await UnitOfWork.SaveChangesAsync(ct);
 
         return new MeterCreatedResponse(
-            meter.ToResponse(lastReading: null),
+            meter.ToResponse(lastReading: null, calendar.Now),
             adjusted,
             adjusted ? "You already have a subsidized meter. This meter was saved as non-subsidized." : null);
     }
@@ -116,5 +117,5 @@ public class MeterService(
         new($"The selected {field} does not exist.", ErrorCodes.InvalidReference);
 
     private async Task<MeterResponse> ToResponseAsync(Meter meter, CancellationToken ct) =>
-        meter.ToResponse((await readings.GetLatestByMetersAsync([meter.MeterId], ct)).GetValueOrDefault(meter.MeterId));
+        meter.ToResponse((await readings.GetLatestByMetersAsync([meter.MeterId], ct)).GetValueOrDefault(meter.MeterId), calendar.Now);
 }

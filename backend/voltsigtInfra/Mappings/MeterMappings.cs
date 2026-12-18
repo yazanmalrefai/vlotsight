@@ -3,10 +3,11 @@ using VoltSight.Core.Entities;
 
 namespace VoltSight.Infrastructure.Mappings;
 
-/// <summary>Converts meters to response DTOs. Company and Governorate must be loaded.</summary>
+/// <summary>Converts meters to response DTOs. Company, Governorate, HouseholdProfile and Device must be loaded.</summary>
 public static class MeterMappings
 {
-    public static MeterResponse ToResponse(this Meter m, Reading? lastReading) => new(
+    /// <summary><paramref name="now"/> decides whether the meter simulator is still ONLINE.</summary>
+    public static MeterResponse ToResponse(this Meter m, Reading? lastReading, DateTimeOffset now) => new(
         m.MeterId,
         m.MeterNumber,
         m.Nickname,
@@ -15,5 +16,6 @@ public static class MeterMappings
         m.Governorate.ToResponse(),
         m.IsSimulated,
         m.HouseholdProfile is not null,
-        lastReading is null ? null : new LastReadingResponse(lastReading.ReadingId, lastReading.ReadingKwh, lastReading.ReadingAt));
+        lastReading is null ? null : new LastReadingResponse(lastReading.ReadingId, lastReading.ReadingKwh, lastReading.ReadingAt),
+        m.Device.StatusAt(now));
 }

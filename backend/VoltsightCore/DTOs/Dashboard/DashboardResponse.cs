@@ -5,6 +5,7 @@ namespace VoltSight.Core.DTOs.Dashboard;
 /// <summary>
 /// Everything the home screen needs in one call. NextTier is null in the last tier or without a tariff;
 /// Forecast is null when there is not enough data or no tariff; LastMonth is null without data.
+/// DeviceStatus tells whether the meter simulator sends readings (MeterDeviceStatuses).
 /// </summary>
 public record DashboardResponse(
     DashboardMeter Meter,
@@ -14,5 +15,6 @@ public record DashboardResponse(
     DashboardForecast? Forecast,
     DashboardLastMonth? LastMonth,
     DateTimeOffset? LastReadingAt,
+    string DeviceStatus,
     int UnreadNotifications,
     string Disclaimer);
