@@ -1,4 +1,5 @@
 using VoltSight.Core.DTOs.Common;
+using VoltSight.Core.DTOs.DeviceReadings;
 using VoltSight.Core.DTOs.Readings;
 using VoltSight.Core.Entities;
 using VoltSight.Core.Services.Base;
@@ -11,11 +12,17 @@ public interface IReadingService : IBaseService<Reading>
     /// <summary>The reading history, newest first.</summary>
     Task<PagedResponse<ReadingResponse>> ListAsync(long userId, long meterId, ReadingListQuery query, CancellationToken ct = default);
 
-    /// <summary>FR-09 / FR-10: saves a reading and updates the consumption. It may be older than the last reading.</summary>
-    Task<ReadingResult> AddAsync(long userId, long meterId, AddReadingRequest request, CancellationToken ct = default);
+    /// <summary>
+    /// FR-09 / FR-10: the meter simulator sends readings with its device key. All are saved, or none.
+    /// An exact repeat is skipped. Errors carry "readingIndex", the position of the first bad reading.
+    /// </summary>
+    Task<DeviceReadingsResult> AddFromDeviceAsync(string? deviceKey, DeviceReadingsRequest request, CancellationToken ct = default);
 
-    /// <summary>Deletes a reading entered by mistake and updates the consumption.</summary>
-    Task RemoveAsync(long userId, long meterId, long readingId, CancellationToken ct = default);
+    /// <summary>Administrators: adds a reading to any meter, e.g. to correct the simulator. It may be older than the last reading.</summary>
+    Task<ReadingResult> AddAsAdminAsync(long meterId, AddReadingRequest request, CancellationToken ct = default);
+
+    /// <summary>Administrators: deletes a wrong reading of any meter and updates the consumption.</summary>
+    Task RemoveAsAdminAsync(long meterId, long readingId, CancellationToken ct = default);
 
     /// <summary>FR-11: adds one reading per day until today, continuing after the last reading.</summary>
     Task<SimulationResult> SimulateAsync(long userId, long meterId, SimulateReadingsRequest request, CancellationToken ct = default);

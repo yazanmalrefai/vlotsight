@@ -59,4 +59,7 @@ public static class ErrorCodes
     public const string ApplianceNotFound = "APPLIANCE_NOT_FOUND";
     public const string ApplianceReferenceNotFound = "APPLIANCE_REFERENCE_NOT_FOUND";
     public const string ApplianceReferenceExists = "APPLIANCE_REFERENCE_EXISTS";
+
+    // Step 9: meter simulator
+    public const string InvalidDeviceKey = "INVALID_DEVICE_KEY";
 }

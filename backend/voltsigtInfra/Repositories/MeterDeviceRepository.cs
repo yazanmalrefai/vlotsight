@@ -9,5 +9,5 @@ namespace VoltSight.Infrastructure.Repositories;
 public class MeterDeviceRepository(VoltSightDbContext db) : Repository<MeterDevice>(db), IMeterDeviceRepository
 {
     public Task<MeterDevice?> GetByKeyHashAsync(string keyHash, CancellationToken ct = default) =>
-        Set.FirstOrDefaultAsync(d => d.KeyHash == keyHash, ct);
+        Set.Include(d => d.Meter).FirstOrDefaultAsync(d => d.KeyHash == keyHash, ct);
 }

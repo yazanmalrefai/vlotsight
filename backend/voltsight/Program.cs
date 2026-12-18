@@ -9,7 +9,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApiWithBearer();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
-builder.Services.AddAuthRateLimiting();
+builder.Services.AddApiRateLimiting();
 
 var app = builder.Build();
 
