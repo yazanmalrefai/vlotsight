@@ -2,7 +2,7 @@
 
 | Item                               | Value                                                                                                 |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **Version**                        | 3.2.0: full project (FR-01 to FR-26); all 68 endpoints LIVE, including the meter simulator (7.8, 13A) |
+| **Version**                        | 3.2.1: full project (FR-01 to FR-26); all 68 endpoints LIVE, including the meter simulator (7.8, 13A) |
 | **Date**                           | 19 December 2026                                                                                      |
 | **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API)              |
 | **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                                        |
@@ -1155,6 +1155,8 @@ The body is checked before the key: a wrong body gives **400** even with a wrong
 
 ### 13A.3 Notes for the simulator project
 
+The simulator is built: `backend/VoltsightReadingMeterSimulator` (how to run it: its `README.md`). It follows the notes below.
+
 - Make the use realistic: more in the evening than at night, more in summer (air conditioning) and winter (heating), and a little random noise. The household profile (Section 7.7) can set the level.
 - The number only grows (except after a replacement). Keep it with 3 decimals.
 - Keep each meter's key secret: it is the only thing that allows sending readings for that meter.
@@ -2043,3 +2045,4 @@ String? validateHours(String v) {
 | 3.0.0   | 2026-12-18 | **Readings come from the meter simulator, not from the user.** Removed from the app: adding a reading, the "Was the meter replaced?" dialog and deleting a reading (both endpoints ⛔ NOT FOR THE APP, removed later). New DRAFT: device status, device key and disconnect for a meter (7.8, endpoints 65–67), `POST /api/device/readings` for the simulator (13A, endpoint 68), `deviceStatus` in `Meter` and the dashboard, code `INVALID_DEVICE_KEY`. Demo history (8.4) stays for past readings. Dart: removed `ReadingResult`, `BillSummary`, `TriggeredAlert`, `addReading`, `deleteReading`, `validateReading`; added `DeviceStatus`, `DeviceKey` |
 | 3.1.0   | 2026-12-18 | Step 8: FR-23, FR-25 and the home dashboard are LIVE (64 of 68 endpoints LIVE; the 4 DRAFT ones are for the meter simulator). Changed from the draft: the dashboard's `lastMonth` has `isComplete`; `today.kwh`, `monthToDate.jd`, `nextTier` and `forecast` can be `null` instead of an error; `deviceStatus` comes with Step 9; `shareOfMonthPercent` is `null` when last month is not complete; a reference must be of the same type as the appliance. New codes: `APPLIANCE_NOT_FOUND`, `APPLIANCE_REFERENCE_NOT_FOUND`, `APPLIANCE_REFERENCE_EXISTS`. Dart: `ApplianceReference`, `Appliance`, `Dashboard`                                          |
 | 3.2.0   | 2026-12-19 | Step 9: the meter simulator is LIVE: device status, key and disconnect (65–67), `POST /api/device/readings` (68), `deviceStatus` in the meter and the dashboard. All 68 endpoints LIVE. **Moved:** adding and deleting a reading (22, 24) are now only for administrators, at `/api/admin/meters/{meterId}/readings`; the old user addresses are gone. Changed from the draft: `keyHint` is only the 4 characters (no "…"); a new key starts again as `WAITING`; readings in one request must have increasing times. Dart: `deviceStatus` is no longer nullable and is added to `Dashboard`                                                              |
+| 3.2.1   | 2026-12-19 | The meter simulator is built (`backend/VoltsightReadingMeterSimulator`); Section 13A.3 points to it. No change to the API                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |

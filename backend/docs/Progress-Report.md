@@ -1,11 +1,11 @@
 # VoltSight — Progress Report (all work to date)
 
-|                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Report date** | 19 December 2026                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill), Step 5 (analytics & charts), Step 6 (forecasting), Step 7 (alerts & notifications), the move to readings from a meter simulator (contract 3.0.0), Step 8 (appliances & dashboard) and Step 9 (readings from the meter simulator) |
+|                 |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Project**     | VoltSight: Smart Electricity Consumption Monitoring and Analytics System                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| **University**  | Yarmouk University, Graduation Project 2026/2027                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Report date** | 19 December 2026                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| **Covers**      | Everything done so far: review of the analysis & design report, review of the database and ML work, backend Step 0 (foundation), Step 1 (accounts & authentication), Step 2 (meters & household profile), Step 3 (readings & consumption), Step 4 (tariffs & the bill), Step 5 (analytics & charts), Step 6 (forecasting), Step 7 (alerts & notifications), the move to readings from a meter simulator (contract 3.0.0), Step 8 (appliances & dashboard), Step 9 (readings from the meter simulator) and the meter simulator itself |
 
 ---
 
@@ -41,6 +41,7 @@
 | Backend Step 7 (alerts & notifications)     | **Done.** Alert rules (kWh, budget, tier, above the forecast), alert history, notifications in Arabic and English, and push with Firebase. 65/65 API checks and 14/14 push checks pass. Real pushes need the key file of a Firebase project.                                                                                                               |
 | Backend Step 8 (appliances & dashboard)     | **Done.** The user's appliances with estimated use and a comparison with a typical model, reference appliances for administrators, and the home screen in one call. 42/42 API checks pass; Steps 1 to 7 repeated, all pass.                                                                                                                                |
 | Backend Step 9 (meter simulator)            | **Done.** A device key per meter, its status (not connected, waiting, online, offline) and the endpoint the simulator sends readings to. Adding and deleting readings is now only for administrators. 69/69 API checks pass; Steps 1 to 8 repeated (2 checks of Step 3 changed on purpose, see 6I). **The whole backend is built: all 68 endpoints LIVE.** |
+| Meter simulator                             | **Done.** Console program `backend/VoltsightReadingMeterSimulator`: plays smart meters with realistic hourly use and sends a reading every hour (or faster for a demo), remembers unsent readings, catches up after being off. 34/34 checks pass against the running API.                                                                                  |
 
 ---
 
@@ -195,7 +196,7 @@ References: Core → nothing; Infra → Core; API → Core + Infra.
 | **7** | Alerts & notifications                                                | FR-20–22                                | ✅ Done |
 | **8** | Appliances, admin reference data, home dashboard                      | FR-23, FR-25                            | ✅ Done |
 | **9** | Readings from the meter simulator (device key, device API, dashboard) | FR-09, FR-10                            | ✅ Done |
-| —     | Meter simulator (separate project, after the backend)                 | FR-09                                   | ⏭ Next  |
+| —     | Meter simulator (separate project, after the backend)                 | FR-09                                   | ✅ Done |
 
 **Change of 18 December 2026:** the user no longer types readings. A separate **meter simulator** acts like a smart meter and sends a reading every hour to `POST /api/device/readings`, with a secret key per meter that the user creates in the app. The forecast, bill and alerts use these readings. The demo history (one year of past readings at once) stays. The API contract was updated to version 3.0.0 (Sections 7.8, 8 and 13A). Step 9 needs a database change: a device key (stored as a hash) and the time of the last device reading per meter.
 
@@ -548,13 +549,26 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 ---
 
+## 6J. Meter simulator completed
+
+| Item     | Result                                                                                                                                                                                                                                                                |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project  | `backend/VoltsightReadingMeterSimulator`, a console program in the same solution. It talks to the API only over HTTP and uses none of the backend projects                                                                                                            |
+| Use      | Hour by hour in Jordan time: low at night, a morning peak, most in the evening; more in summer and winter and at the weekend; ±15 % noise. Day totals as in the demo history (LOW 5, TYPICAL 12, HIGH 23 kWh)                                                         |
+| Sending  | A reading at every full hour (`IntervalMinutes` 1 to 60 for a demo). Missed readings after being off are sent at once, at most 500 a request                                                                                                                          |
+| Memory   | Each meter remembers its number and unsent readings in a file, so a reading is sent again with the same number and time; nothing is counted twice                                                                                                                     |
+| Commands | `dotnet run` (until Ctrl+C), `dotnet run -- now` (one reading now), `dotnet run -- replace <name> <kWh>` (FR-10)                                                                                                                                                      |
+| Errors   | A wrong key or a refused reading stops that meter with advice; no connection, server errors and 429 are tried again after a minute                                                                                                                                    |
+| Tests    | 34/34 against the running API: settings, first reading, catch-up, resend after an outage, repeats, replacement, wrong key, a start number below the demo history, a week of use per profile, long gaps, 600 readings in 2 requests, and the normal loop with 1 minute |
+
+---
+
 ## 10. Next step
 
-**The meter simulator** (a separate project; contract 3.2.0, Section 13A)
+The backend and the meter simulator are complete. What is left:
 
-| Part    | Work                                                                                                                       |
-| ------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Meters  | Keep one device key and one cumulative kWh number per meter                                                                |
-| Use     | Realistic use: more in the evening, more in summer and winter, a little random noise; the household profile sets the level |
-| Sending | One reading an hour to `POST /api/device/readings`; send missed readings in one request after being offline; stop on 401   |
-| App     | The Flutter app shows the device status and the key (Section 7.8); there is no add-reading screen                          |
+| Part           | Work                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| Flutter app    | Build the screens against contract 3.2.1; the device screen of Section 7.8 replaces typing a reading |
+| Screen designs | Update `Voltsight screens/` (they still show typing a reading)                                       |
+| To-do list     | Section 9: Firebase project, automated test project, exact package versions                          |
