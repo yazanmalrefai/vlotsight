@@ -1,0 +1,12 @@
+{
+  "Simulator": {
+    "Meters": [
+      {
+        "Name": "Home",
+        "DeviceKey": "vsdk_12_paste-the-key-from-the-app-here00",
+        "StartKwh": 18452.3,
+        "Profile": "TYPICAL"
+      }
+    ]
+  }
+}

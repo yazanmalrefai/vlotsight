@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="voltsight/voltsight.csproj" />
   <Project Path="VoltsightCore/VoltsightCore.csproj" />
+  <Project Path="VoltsightReadingMeterSimulator/VoltsightReadingMeterSimulator.csproj" />
   <Project Path="voltsigtInfra/voltsightInfra.csproj" />
 </Solution>
