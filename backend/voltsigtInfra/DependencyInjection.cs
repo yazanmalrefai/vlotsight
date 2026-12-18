@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddAnalyticsServices();
         services.AddForecastServices();
         services.AddAlertServices(configuration);
+        services.AddDashboardServices();
 
         return services;
     }
@@ -148,6 +149,12 @@ public static class DependencyInjection
         var credential = CredentialFactory.FromFile<ServiceAccountCredential>(keyFile).ToGoogleCredential();
         services.AddSingleton(_ => FirebaseMessaging.GetMessaging(FirebaseApp.Create(new AppOptions { Credential = credential })));
         services.AddSingleton<IPushSender, FcmPushSender>();
+    }
+
+    /// <summary>Step 8: the home screen, made from the other services.</summary>
+    private static void AddDashboardServices(this IServiceCollection services)
+    {
+        services.AddScoped<IDashboardService, DashboardService>();
     }
 
     /// <summary>Step 1: authentication support services.</summary>
