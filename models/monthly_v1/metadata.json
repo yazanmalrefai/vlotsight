@@ -1,0 +1,29 @@
+{
+  "task": "Month-end forecast at end of days 7, 14, 21, 28",
+  "target": "target_remaining_daily_mean",
+  "features": [
+    "day",
+    "days_left",
+    "month",
+    "days_in_month",
+    "month_to_date",
+    "average_so_far",
+    "recent_mean_7",
+    "recent_mean_30"
+  ],
+  "dataset": "ESHED-38 version 2, Erbil",
+  "selected_using_validation": "lightgbm",
+  "best_iteration": 204,
+  "test_scores": {
+    "Baseline": {
+      "monthly_kwh_mae": 48.12937086328459,
+      "energy_jd_mae": 6.241548476454293
+    },
+    "LightGBM": {
+      "monthly_kwh_mae": 46.45661254393952,
+      "energy_jd_mae": 5.961350415512466
+    }
+  },
+  "bill_scope": "Non-subsidized energy only; excludes other charges",
+  "limitations": "Point forecasts only; Jordan transfer not validated"
+}

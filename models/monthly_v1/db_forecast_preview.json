@@ -1,0 +1,10 @@
+{
+  "meter_id": 12,
+  "meter_number": "SEED-JO-2026-12",
+  "category": "NON_SUBSIDIZED",
+  "as_of": "2026-10-14",
+  "month_to_date_kwh": 211.69400000000002,
+  "predicted_month_kwh": 582.1103750143557,
+  "baseline_month_kwh": 468.75100000000003,
+  "data_scope": "Synthetic seed data; integration test only"
+}

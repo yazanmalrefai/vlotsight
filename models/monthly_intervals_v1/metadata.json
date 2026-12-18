@@ -1,0 +1,96 @@
+{
+  "task": "Month-end consumption interval at end of days 7,14,21,28",
+  "features": [
+    "day",
+    "days_left",
+    "month",
+    "days_in_month",
+    "month_to_date",
+    "average_so_far",
+    "recent_mean_7",
+    "recent_mean_30"
+  ],
+  "dataset": "ESHED-38 v2, Erbil",
+  "lower_alpha": 0.05,
+  "upper_alpha": 0.95,
+  "nominal_coverage": 0.9,
+  "postprocessing": "Clip negative remaining use; sort bounds; include fixed point forecast",
+  "coverage_guarantee": false,
+  "jordan_validated": false,
+  "point_model_sha256": "8350b07728115224e6b7fc996329d713cdf305155dff2d9b00bdfbadf177275e",
+  "quantile_model_sha256": {
+    "lower": "a67ac2377a7dddccd68ffe6255a3830cc14e211d0658f1e4faf18085681b2cb0",
+    "upper": "e2a57122b06991d63cd08811a893d5a69a51b81b9952a86f479329e3338a704a"
+  },
+  "best_iterations": {
+    "lower": 82,
+    "upper": 180
+  },
+  "evaluation": {
+    "validation": {
+      "rows": 1824,
+      "coverage_percent": 85.96491228070175,
+      "mean_width_kwh": 167.04019508912936,
+      "raw_quantile_crossing_percent": 0.0,
+      "by_day": [
+        {
+          "day": 7,
+          "rows": 456,
+          "coverage_percent": 90.13157894736842,
+          "mean_width_kwh": 296.75003728611875
+        },
+        {
+          "day": 14,
+          "rows": 456,
+          "coverage_percent": 84.86842105263158,
+          "mean_width_kwh": 212.4364726920462
+        },
+        {
+          "day": 21,
+          "rows": 456,
+          "coverage_percent": 87.5,
+          "mean_width_kwh": 123.72219383615979
+        },
+        {
+          "day": 28,
+          "rows": 456,
+          "coverage_percent": 81.35964912280701,
+          "mean_width_kwh": 35.25207654219274
+        }
+      ]
+    },
+    "test": {
+      "rows": 722,
+      "coverage_percent": 89.61218836565097,
+      "mean_width_kwh": 201.9056689260602,
+      "raw_quantile_crossing_percent": 0.0,
+      "by_day": [
+        {
+          "day": 7,
+          "rows": 190,
+          "coverage_percent": 90.0,
+          "mean_width_kwh": 348.0872746845802
+        },
+        {
+          "day": 14,
+          "rows": 190,
+          "coverage_percent": 89.47368421052632,
+          "mean_width_kwh": 245.5571815281489
+        },
+        {
+          "day": 21,
+          "rows": 190,
+          "coverage_percent": 90.0,
+          "mean_width_kwh": 140.77327120530114
+        },
+        {
+          "day": 28,
+          "rows": 152,
+          "coverage_percent": 88.81578947368422,
+          "mean_width_kwh": 41.029768126248115
+        }
+      ]
+    }
+  },
+  "limitations": "2024 used for early stopping. Repeated house/month snapshots are correlated. Metrics are empirical row-level coverage, not independent-sample guarantees. These intervals are not yet integrated with database saving or anomaly alerts."
+}
