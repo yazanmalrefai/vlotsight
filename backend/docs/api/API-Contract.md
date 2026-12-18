@@ -1,11 +1,11 @@
 # VoltSight API Contract (for the Flutter app)
 
-| Item                               | Value                                                                                               |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------- |
-| **Version**                        | 3.0.0: full project (FR-01 to FR-26); readings now come from the meter simulator, not from the user |
-| **Date**                           | 18 December 2026                                                                                    |
-| **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API)            |
-| **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                                      |
+| Item                               | Value                                                                                                       |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Version**                        | 3.1.0: full project (FR-01 to FR-26); all LIVE except the meter simulator parts (7.8, 13A), which are DRAFT |
+| **Date**                           | 18 December 2026                                                                                            |
+| **Machine-readable spec**          | [`openapi.json`](openapi.json): **LIVE endpoints only** (generated from the running API)                    |
+| **Live docs (while the API runs)** | `http://localhost:5254/scalar`                                                                              |
 
 ### Status labels
 
@@ -43,11 +43,11 @@ Removed from the app: the add-reading screen, the "Was the meter replaced?" dial
 9. Bill estimate: FR-13 to FR-16 🟢
 10. Charts and comparison: FR-17, FR-18 🟢
 11. Forecast: FR-19 🟢
-12. Home dashboard 🟡
+12. Home dashboard 🟢
 13. Alerts and notifications: FR-20 to FR-22 🟢
 13A. Device API (for the meter simulator): FR-09, FR-10 🟡
-14. Appliances: FR-23 🟡
-15. Administration: FR-24 🟢, FR-25 🟡, FR-26 🟢
+14. Appliances: FR-23 🟢
+15. Administration: FR-24 🟢, FR-25 🟢, FR-26 🟢
 16. Errors
 17. Dart models
 18. Example client (Dio)
@@ -144,9 +144,9 @@ A user can only see and change **their own** meters and everything under them (r
 | FR-20  | User alert rules: kWh, JD budget, tier warning            | M        | `/api/meters/{id}/alert-rules`, `/api/alert-rules/{id}`                  | 🟢     |
 | FR-21  | Alert when use is above the forecast's high               | M        | rule type `ABOVE_FORECAST`                                               | 🟢     |
 | FR-22  | Push notifications, kept in the app                       | M        | `/api/notifications`, `/api/devices`                                     | 🟢     |
-| FR-23  | (Optional) appliances vs reference values                 | C        | `/api/meters/{id}/appliances`, `/api/lookups/appliance-references`       | 🟡     |
+| FR-23  | (Optional) appliances vs reference values                 | C        | `/api/meters/{id}/appliances`, `/api/lookups/appliance-references`       | 🟢     |
 | FR-24  | New tariff version with effective date                    | M        | `/api/admin/tariffs` (+ `/test`, `/activate`)                            | 🟢     |
-| FR-25  | Manage reference appliances, other charges                | S        | `/api/admin/appliance-references`, tariff `otherCharges`                 | 🟡     |
+| FR-25  | Manage reference appliances, other charges                | S        | `/api/admin/appliance-references`, tariff `otherCharges`                 | 🟢     |
 | FR-26  | Register model version, set active                        | S        | `/api/admin/models` (+ `/activate`)                                      | 🟢     |
 | NFR-06 | “Estimate – not an official bill”                         | —        | `disclaimer` field                                                       | 🟢     |
 
@@ -176,7 +176,7 @@ A user can only see and change **their own** meters and everything under them (r
 | 11  | GET    | `/api/lookups/governorates`         | User  | 06  | 🟢     |
 | 12  | GET    | `/api/lookups/companies`            | User  | 06  | 🟢     |
 | 13  | GET    | `/api/lookups/categories`           | User  | 06  | 🟢     |
-| 14  | GET    | `/api/lookups/appliance-references` | User  | 23  | 🟡     |
+| 14  | GET    | `/api/lookups/appliance-references` | User  | 23  | 🟢     |
 
 #### Meters
 
@@ -220,7 +220,7 @@ A user can only see and change **their own** meters and everything under them (r
 | 32  | GET    | `/api/meters/{meterId}/analytics/chart`   | User  | 17             | 🟢     |
 | 33  | GET    | `/api/meters/{meterId}/analytics/compare` | User  | 18             | 🟢     |
 | 34  | GET    | `/api/meters/{meterId}/forecast`          | User  | 19             | 🟢     |
-| 35  | GET    | `/api/meters/{meterId}/dashboard`         | User  | 13, 16, 19, 22 | 🟡     |
+| 35  | GET    | `/api/meters/{meterId}/dashboard`         | User  | 13, 16, 19, 22 | 🟢     |
 
 #### Alerts & notifications
 
@@ -248,10 +248,10 @@ A user can only see and change **their own** meters and everything under them (r
 
 | #   | Method | Path                               | Token | FR  | Status |
 | --- | ------ | ---------------------------------- | ----- | --- | ------ |
-| 47  | GET    | `/api/meters/{meterId}/appliances` | User  | 23  | 🟡     |
-| 48  | POST   | `/api/meters/{meterId}/appliances` | User  | 23  | 🟡     |
-| 49  | PUT    | `/api/appliances/{applianceId}`    | User  | 23  | 🟡     |
-| 50  | DELETE | `/api/appliances/{applianceId}`    | User  | 23  | 🟡     |
+| 47  | GET    | `/api/meters/{meterId}/appliances` | User  | 23  | 🟢     |
+| 48  | POST   | `/api/meters/{meterId}/appliances` | User  | 23  | 🟢     |
+| 49  | PUT    | `/api/appliances/{applianceId}`    | User  | 23  | 🟢     |
+| 50  | DELETE | `/api/appliances/{applianceId}`    | User  | 23  | 🟢     |
 
 #### Administration
 
@@ -264,10 +264,10 @@ A user can only see and change **their own** meters and everything under them (r
 | 55  | DELETE | `/api/admin/tariffs/{versionId}`          | Admin | 24     | 🟢     |
 | 56  | POST   | `/api/admin/tariffs/{versionId}/test`     | Admin | 24     | 🟢     |
 | 57  | POST   | `/api/admin/tariffs/{versionId}/activate` | Admin | 24     | 🟢     |
-| 58  | GET    | `/api/admin/appliance-references`         | Admin | 25     | 🟡     |
-| 59  | POST   | `/api/admin/appliance-references`         | Admin | 25     | 🟡     |
-| 60  | PUT    | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟡     |
-| 61  | DELETE | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟡     |
+| 58  | GET    | `/api/admin/appliance-references`         | Admin | 25     | 🟢     |
+| 59  | POST   | `/api/admin/appliance-references`         | Admin | 25     | 🟢     |
+| 60  | PUT    | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟢     |
+| 61  | DELETE | `/api/admin/appliance-references/{refId}` | Admin | 25     | 🟢     |
 | 62  | GET    | `/api/admin/models`                       | Admin | 26     | 🟢     |
 | 63  | POST   | `/api/admin/models`                       | Admin | 26     | 🟢     |
 | 64  | POST   | `/api/admin/models/{modelId}/activate`    | Admin | 26     | 🟢     |
@@ -424,9 +424,9 @@ Small lists for the app's pickers. Cache them for the session.
 ]
 ```
 
-### 6.4 `GET /api/lookups/appliance-references?type=AIR_CONDITIONER` → 200 🟡 DRAFT
+### 6.4 `GET /api/lookups/appliance-references?type=AIR_CONDITIONER` → 200 (FR-23)
 
-`type` is optional.
+Typical appliance models to compare with (Section 14). `type` is optional; an unknown type → **400**. Ordered by type, brand, model and power. `brand` and `model` can be `null`. The list is managed by administrators (Section 15.2); `backend/database/seed_appliance_references.sql` fills 19 typical sizes (no brand).
 
 ```json
 [
@@ -892,11 +892,11 @@ The forecast is calculated from the readings the simulator sends, so it changes 
 
 ---
 
-## 12. Home dashboard 🟡 DRAFT
+## 12. Home dashboard 🟢 LIVE
 
 ### `GET /api/meters/{meterId}/dashboard` → 200
 
-Everything the home screen needs in one call.
+Everything the home screen needs in one call. Every number is the same as on the other screens (bill, forecast, consumption), because the server takes them from there.
 
 ```json
 {
@@ -905,15 +905,26 @@ Everything the home screen needs in one call.
   "monthToDate": { "kwh": 131.300, "jd": 4.065, "days": 14 },
   "nextTier": { "currentTierNo": 1, "nextTierNo": 2, "startsAfterKwh": 300, "remainingKwh": 168.700, "nextRateFils": 100 },
   "forecast": { "predictedKwh": 301.800, "predictedJd": 13.180, "lowJd": 11.420, "highJd": 18.210, "method": "MODEL" },
-  "lastMonth": { "month": "2026-11", "kwh": 298.400, "jd": 12.920 },
+  "lastMonth": { "month": "2026-11", "kwh": 298.400, "jd": 12.920, "isComplete": true },
   "lastReadingAt": "2026-12-13T16:30:00+00:00",
-  "deviceStatus": "ONLINE",
   "unreadNotifications": 2,
   "disclaimer": "Estimate – not an official bill"
 }
 ```
 
-`forecast` is `null` when there is not enough data. `deviceStatus` is the meter simulator's status (Section 7.8): show a warning on the home screen when it is not `ONLINE`. There is no "Add reading" button on the home screen.
+| Field                 | Meaning                                                                                                                                       |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `today.kwh`           | Used today until the last reading (as in `consumption/daily`). `null` when there is no data for today yet                                     |
+| `monthToDate`         | Like the current bill: `kwh` = `totalKwh`, `jd` = `totalJd`. `jd` is `null` when no tariff is in force. `days` = days of this month with data |
+| `nextTier`            | As in the bill (FR-16). `null` in the last tier, or when no tariff is in force                                                                |
+| `forecast`            | The forecast in short (Section 11). `null` when there is not enough data or no tariff: show the empty state, not an error                     |
+| `lastMonth`           | `null` without data. `jd` is `null` when that month has no bill. `isComplete: false` = readings are missing for a part                        |
+| `lastReadingAt`       | `null` before the first reading                                                                                                               |
+| `unreadNotifications` | The number on the bell                                                                                                                        |
+
+A new meter without readings gives **200** with `kwh: 0`, `days: 0` and the other parts `null`. Errors: **404** `METER_NOT_FOUND`.
+
+`deviceStatus` (the meter simulator's status, Section 7.8) is added to this answer with Step 9; until then it is not sent. There is no "Add reading" button on the home screen.
 
 ---
 
@@ -1152,7 +1163,9 @@ curl -X POST http://localhost:5254/api/device/readings \
 
 ---
 
-## 14. Appliances: FR-23 🟡 DRAFT (optional feature, priority C)
+## 14. Appliances: FR-23 🟢 LIVE (optional feature, priority C)
+
+The user lists the main appliances of a home. The app shows what each one probably uses, and whether its power is normal compared with a typical model (a **reference**, Section 6.4).
 
 ### 14.1 `Appliance` object
 
@@ -1163,7 +1176,7 @@ curl -X POST http://localhost:5254/api/device/readings \
   "applianceType": "AIR_CONDITIONER",
   "ratedPowerW": 2100,
   "hoursPerDay": 6,
-  "reference": { "refId": 4, "brand": "Gree", "model": "GWH18", "ratedPowerW": 1650 },
+  "reference": { "refId": 2, "brand": null, "model": "1.5 ton (18,000 BTU) inverter", "ratedPowerW": 1650 },
   "estimatedDailyKwh": 12.600,
   "estimatedMonthlyKwh": 378.000,
   "shareOfMonthPercent": 41.7,
@@ -1171,36 +1184,41 @@ curl -X POST http://localhost:5254/api/device/readings \
 }
 ```
 
-| Field                 | Meaning                                                                                                                                              |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `estimatedDailyKwh`   | `ratedPowerW × hoursPerDay / 1000`                                                                                                                   |
-| `estimatedMonthlyKwh` | daily × 30                                                                                                                                           |
-| `shareOfMonthPercent` | Share of last month's consumption (`null` without data)                                                                                              |
-| `comparison`          | FR-23: vs the reference model's power. `status`: `BELOW_REFERENCE`, `NEAR_REFERENCE` (±10 %), `ABOVE_REFERENCE`. `null` when no reference was chosen |
+| Field                 | Meaning                                                                                                                                                                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estimatedDailyKwh`   | `ratedPowerW × hoursPerDay / 1000`, 3 decimals                                                                                                                                                                                     |
+| `estimatedMonthlyKwh` | daily × 30                                                                                                                                                                                                                         |
+| `shareOfMonthPercent` | `estimatedMonthlyKwh` as a percent of what the meter really used **last month**, 1 decimal. `null` when last month is not complete. Can be above 100 when the hours are too high                                                   |
+| `reference`           | The reference model, or `null` when none was chosen (or it was deleted by an administrator)                                                                                                                                        |
+| `comparison`          | FR-23: `ratedPowerW` against the reference's power, in percent of the reference. `status`: `BELOW_REFERENCE` (more than 10 % below), `NEAR_REFERENCE` (within ±10 %, both included), `ABOVE_REFERENCE`. `null` without a reference |
 
 ### 14.2 Endpoints
 
-| Method | Path                               | Body      | Response              |
-| ------ | ---------------------------------- | --------- | --------------------- |
-| GET    | `/api/meters/{meterId}/appliances` | —         | **200** `Appliance[]` |
-| POST   | `/api/meters/{meterId}/appliances` | see below | **201** `Appliance`   |
-| PUT    | `/api/appliances/{applianceId}`    | see below | **200** `Appliance`   |
-| DELETE | `/api/appliances/{applianceId}`    | —         | **204**               |
+| Method | Path                               | Body                        | Response                            |
+| ------ | ---------------------------------- | --------------------------- | ----------------------------------- |
+| GET    | `/api/meters/{meterId}/appliances` | —                           | **200** `Appliance[]`, oldest first |
+| POST   | `/api/meters/{meterId}/appliances` | see below                   | **201** `Appliance`                 |
+| PUT    | `/api/appliances/{applianceId}`    | see below (send all fields) | **200** `Appliance`                 |
+| DELETE | `/api/appliances/{applianceId}`    | —                           | **204**                             |
 
 ```json
-{ "applianceType": "AIR_CONDITIONER", "refId": 4, "ratedPowerW": 2100, "hoursPerDay": 6 }
+{ "applianceType": "AIR_CONDITIONER", "refId": 2, "ratedPowerW": 2100, "hoursPerDay": 6 }
 ```
 
-| Field           | Rules                                                                           |
-| --------------- | ------------------------------------------------------------------------------- |
-| `applianceType` | required, from the appliance types list                                         |
-| `refId`         | optional, from `/api/lookups/appliance-references`                              |
-| `ratedPowerW`   | required, > 0. If omitted while `refId` is given, the reference's power is used |
-| `hoursPerDay`   | required, 0–24                                                                  |
+| Field           | Rules                                                                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------- |
+| `applianceType` | required, from the appliance types list (Section 6.4)                                                          |
+| `refId`         | optional, from `/api/lookups/appliance-references`, of the **same type**                                       |
+| `ratedPowerW`   | 0.001 to 100000, saved with 3 decimals. Required without `refId`; when left out, the reference's power is used |
+| `hoursPerDay`   | required, 0 to 24, saved with 2 decimals                                                                       |
+
+Errors: **400** fields (e.g. `RatedPowerW` when there is neither a power nor a reference) · **400** `INVALID_REFERENCE` (unknown reference, or one of another type) · **404** `METER_NOT_FOUND` · **404** `APPLIANCE_NOT_FOUND` (does not exist, or belongs to another user).
+
+Deleting the meter deletes its appliances.
 
 ---
 
-## 15. Administration: FR-24 🟢 LIVE, FR-25 🟡 DRAFT, FR-26 🟢 LIVE
+## 15. Administration: FR-24 🟢 LIVE, FR-25 🟢 LIVE, FR-26 🟢 LIVE
 
 All endpoints need `role = "ADMIN"`; otherwise **403**.
 
@@ -1299,16 +1317,31 @@ All endpoints with `{versionId}`: **404** `TARIFF_NOT_FOUND`. An unknown categor
 UPDATE app_user SET role = 'ADMIN' WHERE email = 'you@example.com';
 ```
 
-### 15.2 Reference appliances: FR-25 🟡 DRAFT
+### 15.2 Reference appliances: FR-25 🟢 LIVE
 
-| Method | Path                                      | Body                                                                                         | Response                                                            |
-| ------ | ----------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| GET    | `/api/admin/appliance-references`         | —                                                                                            | **200** list                                                        |
-| POST   | `/api/admin/appliance-references`         | `{ "applianceType": "REFRIGERATOR", "brand": "LG", "model": "GN-B422", "ratedPowerW": 150 }` | **201**                                                             |
-| PUT    | `/api/admin/appliance-references/{refId}` | same                                                                                         | **200**                                                             |
-| DELETE | `/api/admin/appliance-references/{refId}` | —                                                                                            | **204** (user appliances keep their own power; the link is cleared) |
+| Method | Path                                      | Body             | Response                                                            |
+| ------ | ----------------------------------------- | ---------------- | ------------------------------------------------------------------- |
+| GET    | `/api/admin/appliance-references`         | —                | **200** list (same shape and order as Section 6.4)                  |
+| POST   | `/api/admin/appliance-references`         | see below        | **201** reference                                                   |
+| PUT    | `/api/admin/appliance-references/{refId}` | same, all fields | **200** reference                                                   |
+| DELETE | `/api/admin/appliance-references/{refId}` | —                | **204** (user appliances keep their own power; the link is cleared) |
 
-**Other charges** (FR-25) are part of each tariff version: edit them in the tariff's `otherCharges`.
+```json
+{ "applianceType": "REFRIGERATOR", "brand": "LG", "model": "GN-B422", "ratedPowerW": 150 }
+```
+
+| Field           | Rules                                                           |
+| --------------- | --------------------------------------------------------------- |
+| `applianceType` | required, from the appliance types list (Section 6.4)           |
+| `brand`         | optional, max 100. Spaces around it are removed; empty = `null` |
+| `model`         | optional, max 100, the same                                     |
+| `ratedPowerW`   | required, 0.001 to 100000, saved with 3 decimals                |
+
+Errors: **400** fields · **404** `APPLIANCE_REFERENCE_NOT_FOUND` · **409** `APPLIANCE_REFERENCE_EXISTS` (the same type, brand and model already exist; upper or lower case does not matter).
+
+Changing a reference's power changes the comparison of the user appliances that use it, not their own power.
+
+**Other charges** (FR-25) are part of each tariff version: edit them in the tariff's `otherCharges` (Section 15.1).
 
 ### 15.3 Forecast model versions: FR-26 🟢 LIVE
 
@@ -1391,46 +1424,49 @@ The model files are not uploaded here; they are installed with the API. Register
 
 All codes are 🟢 LIVE, except `INVALID_DEVICE_KEY` 🟡. Codes for "device readings" come from the simulator's endpoint (Section 13A); the app does not see them.
 
-| `code`                        | Status    | Endpoint                                 | Meaning                                              |
-| ----------------------------- | --------- | ---------------------------------------- | ---------------------------------------------------- |
-| `CONSENT_REQUIRED`            | 400       | register                                 | Privacy notice not accepted                          |
-| `EMAIL_TAKEN`                 | 409       | register                                 | Email already registered                             |
-| `INVALID_CREDENTIALS`         | 401       | login                                    | Wrong email or password                              |
-| `ACCOUNT_DISABLED`            | 401       | login                                    | Account disabled                                     |
-| `INVALID_RESET_CODE`          | 400       | reset-password                           | Code invalid, expired or used                        |
-| `WRONG_PASSWORD`              | 400       | change-password, delete account          | Password incorrect                                   |
-| `NOT_FOUND`                   | 404       | all                                      | The account or item no longer exists                 |
-| `METER_NOT_FOUND`             | 404       | everything under `/api/meters/{meterId}` | Meter does not exist or is someone else's            |
-| `HOUSEHOLD_PROFILE_NOT_FOUND` | 404       | household profile                        | Not filled in yet                                    |
-| `INVALID_REFERENCE`           | 400 / 409 | meters, bill calculator, admin tariffs   | Unknown company, governorate or category             |
-| `METER_NUMBER_TAKEN`          | 409       | meters                                   | Number already registered for that company           |
-| `SUBSIDIZED_METER_EXISTS`     | 409       | edit meter                               | Second subsidized meter                              |
-| `READING_DECREASED`           | 400       | device readings                          | Lower than previous, without `isReplacement`         |
-| `READING_IN_FUTURE`           | 400       | device readings                          | Date/time in the future                              |
-| `READING_DUPLICATE_TIME`      | 409       | device readings                          | Another kWh already saved at that time               |
-| `METER_NOT_SIMULATED`         | 400       | demo history                             | Meter is not a demo meter                            |
-| `READING_NOT_FOUND`           | 404       | delete reading ⛔                        | No such reading on this meter                        |
-| `READING_ABOVE_NEXT`          | 400       | device readings                          | An older reading is higher than the next one         |
-| `READING_TOO_OLD`             | 400       | device readings                          | More than 5 years old                                |
-| `READING_MARKS_REPLACEMENT`   | 400       | delete reading ⛔                        | Delete the readings after it first                   |
-| `READINGS_UP_TO_DATE`         | 409       | demo history                             | Already a reading for today                          |
-| `INVALID_DEVICE_KEY`          | 401       | device readings                          | Device key missing, wrong or replaced                |
-| `INVALID_DATE_RANGE`          | 400       | readings, consumption                    | `from` is after `to`, or outside 2000–2100           |
-| `NO_ACTIVE_TARIFF`            | 409       | bills                                    | No tariff in force for that month                    |
-| `BILL_NOT_FOUND`              | 404       | one bill                                 | Bill does not exist or is someone else's             |
-| `TARIFF_NOT_FOUND`            | 404       | admin tariffs                            | No such version                                      |
-| `TARIFF_NOT_DRAFT`            | 409       | admin tariffs                            | Only drafts can be changed                           |
-| `TARIFF_NOT_TESTED`           | 409       | activate                                 | No test cases sent                                   |
-| `TARIFF_TEST_FAILED`          | 409       | activate                                 | A check failed; still a draft                        |
-| `TARIFF_OVERLAP`              | 409       | activate                                 | A published version starts on the same day or later  |
-| `NOT_ENOUGH_DATA`             | 422       | comparison, forecast                     | Not enough readings for an answer                    |
-| `MODEL_NOT_FOUND`             | 404       | admin models                             | Unknown model version                                |
-| `MODEL_NAME_TAKEN`            | 409       | admin models                             | A version with this name exists                      |
-| `MODEL_FILES_INVALID`         | 409       | admin models, activate                   | The model files are missing on the server or damaged |
-| `RULE_NOT_FOUND`              | 404       | alert rules                              | Rule does not exist or is someone else's             |
-| `RULE_EXISTS`                 | 409       | alert rules                              | Meter already has a rule of that type                |
-| `INVALID_THRESHOLD`           | 400       | alert rules                              | The limit is missing or 0                            |
-| `NOTIFICATION_NOT_FOUND`      | 404       | notifications                            | Notification does not exist or is someone else's     |
+| `code`                          | Status    | Endpoint                                           | Meaning                                                       |
+| ------------------------------- | --------- | -------------------------------------------------- | ------------------------------------------------------------- |
+| `CONSENT_REQUIRED`              | 400       | register                                           | Privacy notice not accepted                                   |
+| `EMAIL_TAKEN`                   | 409       | register                                           | Email already registered                                      |
+| `INVALID_CREDENTIALS`           | 401       | login                                              | Wrong email or password                                       |
+| `ACCOUNT_DISABLED`              | 401       | login                                              | Account disabled                                              |
+| `INVALID_RESET_CODE`            | 400       | reset-password                                     | Code invalid, expired or used                                 |
+| `WRONG_PASSWORD`                | 400       | change-password, delete account                    | Password incorrect                                            |
+| `NOT_FOUND`                     | 404       | all                                                | The account or item no longer exists                          |
+| `METER_NOT_FOUND`               | 404       | everything under `/api/meters/{meterId}`           | Meter does not exist or is someone else's                     |
+| `HOUSEHOLD_PROFILE_NOT_FOUND`   | 404       | household profile                                  | Not filled in yet                                             |
+| `INVALID_REFERENCE`             | 400 / 409 | meters, bill calculator, admin tariffs, appliances | Unknown company, governorate, category or reference appliance |
+| `METER_NUMBER_TAKEN`            | 409       | meters                                             | Number already registered for that company                    |
+| `SUBSIDIZED_METER_EXISTS`       | 409       | edit meter                                         | Second subsidized meter                                       |
+| `READING_DECREASED`             | 400       | device readings                                    | Lower than previous, without `isReplacement`                  |
+| `READING_IN_FUTURE`             | 400       | device readings                                    | Date/time in the future                                       |
+| `READING_DUPLICATE_TIME`        | 409       | device readings                                    | Another kWh already saved at that time                        |
+| `METER_NOT_SIMULATED`           | 400       | demo history                                       | Meter is not a demo meter                                     |
+| `READING_NOT_FOUND`             | 404       | delete reading ⛔                                  | No such reading on this meter                                 |
+| `READING_ABOVE_NEXT`            | 400       | device readings                                    | An older reading is higher than the next one                  |
+| `READING_TOO_OLD`               | 400       | device readings                                    | More than 5 years old                                         |
+| `READING_MARKS_REPLACEMENT`     | 400       | delete reading ⛔                                  | Delete the readings after it first                            |
+| `READINGS_UP_TO_DATE`           | 409       | demo history                                       | Already a reading for today                                   |
+| `INVALID_DEVICE_KEY`            | 401       | device readings                                    | Device key missing, wrong or replaced                         |
+| `INVALID_DATE_RANGE`            | 400       | readings, consumption                              | `from` is after `to`, or outside 2000–2100                    |
+| `NO_ACTIVE_TARIFF`              | 409       | bills                                              | No tariff in force for that month                             |
+| `BILL_NOT_FOUND`                | 404       | one bill                                           | Bill does not exist or is someone else's                      |
+| `TARIFF_NOT_FOUND`              | 404       | admin tariffs                                      | No such version                                               |
+| `TARIFF_NOT_DRAFT`              | 409       | admin tariffs                                      | Only drafts can be changed                                    |
+| `TARIFF_NOT_TESTED`             | 409       | activate                                           | No test cases sent                                            |
+| `TARIFF_TEST_FAILED`            | 409       | activate                                           | A check failed; still a draft                                 |
+| `TARIFF_OVERLAP`                | 409       | activate                                           | A published version starts on the same day or later           |
+| `NOT_ENOUGH_DATA`               | 422       | comparison, forecast                               | Not enough readings for an answer                             |
+| `MODEL_NOT_FOUND`               | 404       | admin models                                       | Unknown model version                                         |
+| `MODEL_NAME_TAKEN`              | 409       | admin models                                       | A version with this name exists                               |
+| `MODEL_FILES_INVALID`           | 409       | admin models, activate                             | The model files are missing on the server or damaged          |
+| `RULE_NOT_FOUND`                | 404       | alert rules                                        | Rule does not exist or is someone else's                      |
+| `RULE_EXISTS`                   | 409       | alert rules                                        | Meter already has a rule of that type                         |
+| `INVALID_THRESHOLD`             | 400       | alert rules                                        | The limit is missing or 0                                     |
+| `NOTIFICATION_NOT_FOUND`        | 404       | notifications                                      | Notification does not exist or is someone else's              |
+| `APPLIANCE_NOT_FOUND`           | 404       | appliances                                         | Appliance does not exist or is someone else's                 |
+| `APPLIANCE_REFERENCE_NOT_FOUND` | 404       | admin appliance references                         | No such reference                                             |
+| `APPLIANCE_REFERENCE_EXISTS`    | 409       | admin appliance references                         | Same type, brand and model already exist                      |
 
 ---
 
@@ -1736,6 +1772,54 @@ class AppNotification {
 }
 ```
 
+### 17.7A Appliances 🟢
+
+```dart
+class ApplianceReference {
+  final int refId; final String applianceType; final String? brand, model; final double ratedPowerW;
+  ApplianceReference(this.refId, this.applianceType, this.brand, this.model, this.ratedPowerW);
+  factory ApplianceReference.fromJson(Map<String, dynamic> j) => ApplianceReference(_i(j['refId']),
+      j['applianceType'] ?? '', j['brand'], j['model'], _d(j['ratedPowerW']));  // no type inside an Appliance
+}
+
+class Appliance {
+  final int applianceId, meterId; final String applianceType; final double ratedPowerW, hoursPerDay;
+  final ApplianceReference? reference; final double estimatedDailyKwh, estimatedMonthlyKwh;
+  final double? shareOfMonthPercent, differencePercent; final String? comparisonStatus;
+  Appliance(this.applianceId, this.meterId, this.applianceType, this.ratedPowerW, this.hoursPerDay, this.reference,
+      this.estimatedDailyKwh, this.estimatedMonthlyKwh, this.shareOfMonthPercent, this.differencePercent, this.comparisonStatus);
+  factory Appliance.fromJson(Map<String, dynamic> j) {
+    final r = j['reference'], c = j['comparison'];
+    return Appliance(_i(j['applianceId']), _i(j['meterId']), j['applianceType'], _d(j['ratedPowerW']), _d(j['hoursPerDay']),
+        r == null ? null : ApplianceReference.fromJson(r), _d(j['estimatedDailyKwh']), _d(j['estimatedMonthlyKwh']),
+        _dn(j['shareOfMonthPercent']), c == null ? null : _d(c['differencePercent']), c?['status']);
+  }
+}
+```
+
+### 17.7B Home dashboard 🟢
+
+```dart
+class Dashboard {
+  final int meterId; final String? nickname; final String categoryCode;
+  final double? todayKwh; final double monthKwh; final double? monthJd; final int monthDays;
+  final NextTier? nextTier; final double? predictedKwh, predictedJd, lowJd, highJd; final String? method;
+  final String? lastMonth; final double? lastMonthKwh, lastMonthJd; final bool lastMonthComplete;
+  final DateTime? lastReadingAt; final int unreadNotifications; final String disclaimer;
+  Dashboard(this.meterId, this.nickname, this.categoryCode, this.todayKwh, this.monthKwh, this.monthJd, this.monthDays,
+      this.nextTier, this.predictedKwh, this.predictedJd, this.lowJd, this.highJd, this.method, this.lastMonth,
+      this.lastMonthKwh, this.lastMonthJd, this.lastMonthComplete, this.lastReadingAt, this.unreadNotifications, this.disclaimer);
+  factory Dashboard.fromJson(Map<String, dynamic> j) {
+    final m = j['meter'], t = j['monthToDate'], f = j['forecast'], l = j['lastMonth'];
+    return Dashboard(_i(m['meterId']), m['nickname'], m['categoryCode'], _dn(j['today']['kwh']), _d(t['kwh']), _dn(t['jd']),
+        _i(t['days']), j['nextTier'] == null ? null : NextTier.fromJson(j['nextTier']),
+        _dn(f?['predictedKwh']), _dn(f?['predictedJd']), _dn(f?['lowJd']), _dn(f?['highJd']), f?['method'],
+        l?['month'], _dn(l?['kwh']), _dn(l?['jd']), l?['isComplete'] ?? false,
+        j['lastReadingAt'] == null ? null : _t(j['lastReadingAt']).toLocal(), _i(j['unreadNotifications']), j['disclaimer']);
+  }
+}
+```
+
 ### 17.8 Errors
 
 ```dart
@@ -1884,6 +1968,26 @@ class VoltSightApi {
   Future<void> registerDevice(String fcmToken, String platform) =>
       _call(() => _dio.put('/api/devices', data: {'fcmToken': fcmToken, 'platform': platform}));
   Future<void> unregisterDevice(String fcmToken) => _call(() => _dio.delete('/api/devices/$fcmToken'));
+
+  // ── Home dashboard (LIVE) ──
+  Future<Dashboard> dashboard(int meterId) =>
+      _call(() => _dio.get('/api/meters/$meterId/dashboard'), (d) => Dashboard.fromJson(d));
+
+  // ── Appliances (LIVE) ──
+  Future<List<ApplianceReference>> applianceReferences({String? type}) => _call(
+      () => _dio.get('/api/lookups/appliance-references', queryParameters: {if (type != null) 'type': type}),
+      (d) => _list(d, ApplianceReference.fromJson));
+  Future<List<Appliance>> appliances(int meterId) =>
+      _call(() => _dio.get('/api/meters/$meterId/appliances'), (d) => _list(d, Appliance.fromJson));
+  Future<Appliance> addAppliance(int meterId, String type, double hoursPerDay, {int? refId, double? ratedPowerW}) => _call(
+      () => _dio.post('/api/meters/$meterId/appliances', data: {
+            'applianceType': type, 'refId': refId, 'ratedPowerW': ratedPowerW, 'hoursPerDay': hoursPerDay}),
+      (d) => Appliance.fromJson(d));
+  Future<Appliance> editAppliance(int applianceId, String type, double hoursPerDay, {int? refId, double? ratedPowerW}) => _call(
+      () => _dio.put('/api/appliances/$applianceId', data: {
+            'applianceType': type, 'refId': refId, 'ratedPowerW': ratedPowerW, 'hoursPerDay': hoursPerDay}),
+      (d) => Appliance.fromJson(d));
+  Future<void> deleteAppliance(int applianceId) => _call(() => _dio.delete('/api/appliances/$applianceId'));
 }
 ```
 
@@ -1929,3 +2033,4 @@ String? validateHours(String v) {
 | 2.5.0   | 2026-12-15 | FR-19 and FR-26 are LIVE: forecast and model versions (43 of 64 LIVE). Changed from the draft: the range of `DAILY_AVERAGE` is ±40 % of the remaining days instead of ±15 % of the total, because ±15 % was too narrow in tests; `confidenceNote` has another text; the saved forecast is not in the bill history; new codes `MODEL_NOT_FOUND`, `MODEL_NAME_TAKEN`, `MODEL_FILES_INVALID`                                                                                                                                                                                                                                                                |
 | 2.6.0   | 2026-12-15 | FR-20 to FR-22 are LIVE: alert rules, alerts, notifications and push devices (54 of 64 LIVE). Adding a reading now returns `alertsTriggered`. Changed from the draft: a budget rule can also give the alert type `BUDGET_FORECAST`; `ABOVE_FORECAST` is compared with the first forecast of the month, from 7 days after it; a changed limit or the next tier may give a new alert in the same month; messages no longer contain the tier number and rate; deleting a wrong reading removes its alerts. New codes: `RULE_NOT_FOUND`, `INVALID_THRESHOLD`, `NOTIFICATION_NOT_FOUND`                                                                       |
 | 3.0.0   | 2026-12-18 | **Readings come from the meter simulator, not from the user.** Removed from the app: adding a reading, the "Was the meter replaced?" dialog and deleting a reading (both endpoints ⛔ NOT FOR THE APP, removed later). New DRAFT: device status, device key and disconnect for a meter (7.8, endpoints 65–67), `POST /api/device/readings` for the simulator (13A, endpoint 68), `deviceStatus` in `Meter` and the dashboard, code `INVALID_DEVICE_KEY`. Demo history (8.4) stays for past readings. Dart: removed `ReadingResult`, `BillSummary`, `TriggeredAlert`, `addReading`, `deleteReading`, `validateReading`; added `DeviceStatus`, `DeviceKey` |
+| 3.1.0   | 2026-12-18 | Step 8: FR-23, FR-25 and the home dashboard are LIVE (64 of 68 endpoints LIVE; the 4 DRAFT ones are for the meter simulator). Changed from the draft: the dashboard's `lastMonth` has `isComplete`; `today.kwh`, `monthToDate.jd`, `nextTier` and `forecast` can be `null` instead of an error; `deviceStatus` comes with Step 9; `shareOfMonthPercent` is `null` when last month is not complete; a reference must be of the same type as the appliance. New codes: `APPLIANCE_NOT_FOUND`, `APPLIANCE_REFERENCE_NOT_FOUND`, `APPLIANCE_REFERENCE_EXISTS`. Dart: `ApplianceReference`, `Appliance`, `Dashboard`                                          |
