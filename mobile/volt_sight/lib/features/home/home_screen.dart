@@ -11,9 +11,11 @@ import '../auth/auth_cubit.dart';
 import '../bill/tier_bar.dart';
 import '../meters/meter_models.dart';
 import '../meters/meters_cubit.dart';
+import '../meters/widgets/device_widgets.dart';
 import 'home_cubit.dart';
 
 /// Home tab: 10.1 No meter yet, or 04.1 Home dashboard for the selected meter.
+/// Readings come from the meter simulator, so there is no "Add reading" button.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -33,7 +35,7 @@ class HomeScreen extends StatelessWidget {
         return BlocProvider(
           key: ValueKey(meter.meterId),
           create: (c) => HomeCubit(c.read<ApiClient>(), meter.meterId)..load(),
-          child: _Dashboard(meter: meter),
+          child: _DashboardView(meter: meter),
         );
       },
     );
@@ -48,8 +50,9 @@ String _greeting(BuildContext context) {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({this.meter});
+  const _Header({this.meter, this.deviceStatus});
   final Meter? meter;
+  final String? deviceStatus;
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +74,7 @@ class _Header extends StatelessWidget {
         ),
         if (meter != null) ...[
           const SizedBox(width: 12),
-          // Meter switcher pill → My meters.
+          // Meter switcher pill → My meters. The dot shows the simulator status.
           Material(
             color: AppColors.card,
             shape: RoundedRectangleBorder(
@@ -86,7 +89,7 @@ class _Header extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.speed_rounded, size: 20),
+                    StatusDot(deviceStatus ?? meter!.deviceStatus),
                     const SizedBox(width: 8),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 110),
@@ -155,13 +158,12 @@ class _NoMeterView extends StatelessWidget {
 }
 
 /// 04.1 Home dashboard.
-class _Dashboard extends StatelessWidget {
-  const _Dashboard({required this.meter});
+class _DashboardView extends StatelessWidget {
+  const _DashboardView({required this.meter});
   final Meter meter;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
     return SafeArea(
       child: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, s) {
@@ -170,21 +172,8 @@ class _Dashboard extends StatelessWidget {
           if (s.data != null) {
             content = _cards(context, s.data!);
           } else if (s.loading) {
-            content = [const Padding(padding: EdgeInsets.all(80), child: Center(child: CircularProgressIndicator()))];
-          } else if (s.noTariff) {
             content = [
-              AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.receipt_long_outlined, color: AppColors.amber),
-                    const SizedBox(height: 12),
-                    Text(l.noTariffTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 6),
-                    Text(l.noTariffBody, style: const TextStyle(color: AppColors.textMuted, fontSize: 15)),
-                  ],
-                ),
-              ),
+              const Padding(padding: EdgeInsets.all(80), child: Center(child: CircularProgressIndicator()))
             ];
           } else {
             content = [SizedBox(height: 420, child: ErrorView(error: s.error!, onRetry: cubit.load))];
@@ -195,17 +184,10 @@ class _Dashboard extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
               children: [
-                _Header(meter: meter),
+                _Header(meter: meter, deviceStatus: s.data?.dashboard.deviceStatus),
                 const SizedBox(height: 20),
                 ...content,
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  // Phase c: Add reading screen.
-                  onPressed: () => showSnack(context, l.comingSoon),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(l.addReading),
-                ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
                 const Disclaimer(),
               ],
             ),
@@ -215,37 +197,53 @@ class _Dashboard extends StatelessWidget {
     );
   }
 
-  List<Widget> _cards(BuildContext context, HomeData d) {
+  List<Widget> _cards(BuildContext context, HomeData data) {
     final l = context.l10n;
-    final lang = Localizations.localeOf(context).languageCode;
-    final bill = d.bill;
-    final next = bill.nextTier;
-    final f = d.forecast;
+    final d = data.dashboard;
+    final bill = data.bill;
+    final next = d.nextTier;
     const muted = TextStyle(color: AppColors.textMuted, fontSize: 16);
+    const small = TextStyle(color: AppColors.textMuted, fontSize: 15);
 
     return [
+      // The simulator is not sending: say so first (contract 12, deviceStatus).
+      if (d.deviceStatus != 'ONLINE') ...[
+        DeviceBanner(meterId: meter.meterId, status: d.deviceStatus),
+        const SizedBox(height: 14),
+      ],
       // Bill so far + tiers.
       AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l.billSoFar, style: muted),
-            const SizedBox(height: 4),
-            ValueUnit(fmtJd(bill.totalJd), l.unitJd, size: 46),
-            const SizedBox(height: 14),
-            TierBar(bill: bill),
-            const SizedBox(height: 12),
-            if (next != null)
-              Text.rich(TextSpan(children: [
-                TextSpan(
-                    text: l.kwhLeft(fmtKwh(next.remainingKwh)),
-                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                TextSpan(text: l.beforeRate('${next.nextRateFils.round()}'), style: muted),
-              ]))
-            else if (bill.lines.isNotEmpty)
-              Text(l.highestTier, style: muted),
-          ],
-        ),
+        child: bill == null || d.monthJd == null
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.receipt_long_outlined, color: AppColors.amber),
+                  const SizedBox(height: 12),
+                  Text(l.noTariffTitle, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
+                  Text(l.noTariffBody, style: small),
+                ],
+              )
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.billSoFar, style: muted),
+                  const SizedBox(height: 4),
+                  ValueUnit(fmtJd(d.monthJd!), l.unitJd, size: 46),
+                  const SizedBox(height: 14),
+                  TierBar(bill: bill),
+                  const SizedBox(height: 12),
+                  if (next != null)
+                    Text.rich(TextSpan(children: [
+                      TextSpan(
+                          text: l.kwhLeft(fmtKwh(next.remainingKwh)),
+                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+                      TextSpan(text: l.beforeRate('${next.nextRateFils.round()}'), style: muted),
+                    ]))
+                  else if (d.monthKwh > 0)
+                    Text(l.highestTier, style: muted),
+                ],
+              ),
       ),
       const SizedBox(height: 14),
       // Today + last month.
@@ -254,22 +252,19 @@ class _Dashboard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      d.latestDay == null || isToday(d.latestDay!.day)
-                          ? l.today
-                          : l.dayLabel(fmtDayMonth(d.latestDay!.day, lang)),
-                      style: muted,
-                    ),
-                    const SizedBox(height: 6),
-                    ValueUnit(fmtKwh(d.latestDay?.kwh ?? 0), l.unitKwh, size: 26),
-                    const SizedBox(height: 4),
-                    Text(l.kwhThisMonth(fmtKwh(bill.totalKwh)),
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 15)),
-                  ],
+              child: GestureDetector(
+                onTap: () => context.push('/meters/${meter.meterId}/readings'),
+                child: AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.today, style: muted),
+                      const SizedBox(height: 6),
+                      ValueUnit(fmtKwh(d.todayKwh ?? 0), l.unitKwh, size: 26),
+                      const SizedBox(height: 4),
+                      Text(l.kwhThisMonth(fmtKwh(d.monthKwh)), style: small),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -283,13 +278,18 @@ class _Dashboard extends StatelessWidget {
                     children: [
                       Text(l.lastMonth, style: muted),
                       const SizedBox(height: 6),
-                      if (d.lastMonth == null)
+                      if (!d.hasLastMonth)
                         Text(l.noDataYet, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600))
                       else ...[
-                        ValueUnit(fmtJd(d.lastMonth!.totalJd), l.unitJd, size: 26),
+                        if (d.lastMonthJd != null)
+                          ValueUnit(fmtJd(d.lastMonthJd!), l.unitJd, size: 26)
+                        else
+                          ValueUnit(fmtKwh(d.lastMonthKwh!), l.unitKwh, size: 26),
                         const SizedBox(height: 4),
-                        Text('${fmtKwh(d.lastMonth!.totalKwh)} ${l.unitKwh}',
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 15)),
+                        Text(
+                          d.lastMonthJd != null ? '${fmtKwh(d.lastMonthKwh!)} ${l.unitKwh}' : '',
+                          style: small,
+                        ),
                       ],
                     ],
                   ),
@@ -300,9 +300,9 @@ class _Dashboard extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 14),
-      // Forecast.
+      // Forecast (null = not enough data: an empty state, not an error).
       AppCard(
-        child: f == null
+        child: !d.hasForecast
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -320,20 +320,19 @@ class _Dashboard extends StatelessWidget {
                       children: [
                         Text(l.monthEndForecast, style: muted),
                         const SizedBox(height: 6),
-                        Text(
-                          '${l.forecastRange(fmtJd(f.low.jd), fmtJd(f.high.jd))} ${l.unitJd}',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 15),
-                        ),
+                        if (d.lowJd != null && d.highJd != null)
+                          Text('${l.forecastRange(fmtJd(d.lowJd!), fmtJd(d.highJd!))} ${l.unitJd}',
+                              style: small),
                       ],
                     ),
                   ),
-                  ValueUnit(fmtJd(f.predicted.jd), l.unitJd, size: 22),
+                  ValueUnit(fmtJd(d.predictedJd!), l.unitJd, size: 22),
                 ],
               ),
       ),
-      if (d.budgetJd != null && d.budgetJd! > 0) ...[
+      if (data.budgetJd != null && data.budgetJd! > 0 && d.monthJd != null) ...[
         const SizedBox(height: 14),
-        _BudgetCard(spent: bill.totalJd, budget: d.budgetJd!, forecastJd: f?.predicted.jd),
+        _BudgetCard(spent: d.monthJd!, budget: data.budgetJd!, forecastJd: d.predictedJd),
       ],
     ];
   }

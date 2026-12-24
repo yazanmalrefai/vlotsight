@@ -839,14 +839,14 @@ abstract class AppLocalizations {
   /// No description provided for @meterAddedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your meter is ready. Add its first reading to start tracking.'**
+  /// **'Your meter is ready. Connect the meter simulator so its readings start coming in.'**
   String get meterAddedBody;
 
-  /// No description provided for @enterFirstReading.
+  /// No description provided for @meterAddedDemoBody.
   ///
   /// In en, this message translates to:
-  /// **'Enter first reading'**
-  String get enterFirstReading;
+  /// **'Your demo meter is ready. Fill a demo history first, then connect the meter simulator.'**
+  String get meterAddedDemoBody;
 
   /// No description provided for @householdProfile.
   ///
@@ -1136,12 +1136,6 @@ abstract class AppLocalizations {
   /// **'The forecast is within your budget'**
   String get budgetOk;
 
-  /// No description provided for @addReading.
-  ///
-  /// In en, this message translates to:
-  /// **'Add reading'**
-  String get addReading;
-
   /// No description provided for @disclaimer.
   ///
   /// In en, this message translates to:
@@ -1189,6 +1183,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The bill cannot be calculated yet.'**
   String get errNoTariff;
+
+  /// No description provided for @errReadingsUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'There is already a reading for today.'**
+  String get errReadingsUpToDate;
+
+  /// No description provided for @errMeterNotSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Only demo meters can create sample readings.'**
+  String get errMeterNotSimulated;
+
+  /// No description provided for @errInvalidDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'The start date is after the end date.'**
+  String get errInvalidDateRange;
+
+  /// No description provided for @deviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter simulator'**
+  String get deviceTitle;
+
+  /// No description provided for @deviceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings come from the simulator every hour'**
+  String get deviceSubtitle;
+
+  /// No description provided for @statusNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not connected'**
+  String get statusNotConnected;
+
+  /// No description provided for @statusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for the first reading'**
+  String get statusWaiting;
+
+  /// No description provided for @statusOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Online, sending readings'**
+  String get statusOnline;
+
+  /// No description provided for @statusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'The meter is not sending readings'**
+  String get statusOffline;
+
+  /// No description provided for @bannerNotConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the meter simulator to start getting readings.'**
+  String get bannerNotConnected;
+
+  /// No description provided for @connectSimulator.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect the simulator'**
+  String get connectSimulator;
+
+  /// No description provided for @newKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new key'**
+  String get newKey;
+
+  /// No description provided for @newKeyWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'A new key replaces the old one, which stops working at once.'**
+  String get newKeyWarning;
+
+  /// No description provided for @disconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get disconnect;
+
+  /// No description provided for @disconnectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect the simulator?'**
+  String get disconnectTitle;
+
+  /// No description provided for @disconnectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The key stops working. Readings already saved stay.'**
+  String get disconnectBody;
+
+  /// No description provided for @keyShownOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this key into the meter simulator. It is shown only once.'**
+  String get keyShownOnce;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @deviceKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Device key'**
+  String get deviceKeyLabel;
+
+  /// No description provided for @keyCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Key created'**
+  String get keyCreated;
+
+  /// No description provided for @lastSimReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading from the simulator'**
+  String get lastSimReading;
+
+  /// No description provided for @deviceHowTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a key, copy it into the meter simulator program and start it. The status turns green when readings arrive.'**
+  String get deviceHowTo;
+
+  /// No description provided for @readingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading history'**
+  String get readingHistory;
+
+  /// No description provided for @readingHistorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent by the meter simulator'**
+  String get readingHistorySub;
+
+  /// No description provided for @noReadingsMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No readings in this month'**
+  String get noReadingsMonth;
+
+  /// No description provided for @meterReplaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter replaced'**
+  String get meterReplaced;
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @sourceSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulator'**
+  String get sourceSimulated;
+
+  /// No description provided for @sourceManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get sourceManual;
+
+  /// No description provided for @demoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo history'**
+  String get demoHistory;
+
+  /// No description provided for @demoHistorySub.
+  ///
+  /// In en, this message translates to:
+  /// **'Past readings for this demo meter'**
+  String get demoHistorySub;
+
+  /// No description provided for @days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get days;
+
+  /// No description provided for @profileLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get profileLow;
+
+  /// No description provided for @profileLowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'About 5 kWh a day'**
+  String get profileLowSub;
+
+  /// No description provided for @profileTypical.
+  ///
+  /// In en, this message translates to:
+  /// **'Typical'**
+  String get profileTypical;
+
+  /// No description provided for @profileTypicalSub.
+  ///
+  /// In en, this message translates to:
+  /// **'About 12 kWh a day'**
+  String get profileTypicalSub;
+
+  /// No description provided for @profileHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get profileHigh;
+
+  /// No description provided for @profileHighSub.
+  ///
+  /// In en, this message translates to:
+  /// **'About 23 kWh a day'**
+  String get profileHighSub;
+
+  /// No description provided for @createReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Create readings'**
+  String get createReadings;
+
+  /// No description provided for @demoTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 365 days for a demo. Do this once, before connecting the simulator.'**
+  String get demoTip;
+
+  /// No description provided for @demoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} readings created, {from} to {to}, about {avg} kWh a day.'**
+  String demoResult(int count, String from, String to, String avg);
 }
 
 class _AppLocalizationsDelegate

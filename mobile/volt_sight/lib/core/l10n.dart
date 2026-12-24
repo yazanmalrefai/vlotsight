@@ -42,6 +42,12 @@ String errorText(BuildContext context, Object error) {
       return l.errMeterNotFound;
     case 'NO_ACTIVE_TARIFF':
       return l.errNoTariff;
+    case 'READINGS_UP_TO_DATE':
+      return l.errReadingsUpToDate;
+    case 'METER_NOT_SIMULATED':
+      return l.errMeterNotSimulated;
+    case 'INVALID_DATE_RANGE':
+      return l.errInvalidDateRange;
   }
   if (error.status == 429) return l.errTooMany;
   if (error.status == 401 && error.message.isEmpty) return l.errSession;

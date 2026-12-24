@@ -16,10 +16,13 @@ import 'features/auth/screens/splash_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/meters/meter_models.dart';
 import 'features/meters/meters_cubit.dart';
+import 'features/meters/screens/device_screen.dart';
 import 'features/meters/screens/household_screen.dart';
 import 'features/meters/screens/meter_added_screen.dart';
 import 'features/meters/screens/meter_form_screen.dart';
 import 'features/meters/screens/my_meters_screen.dart';
+import 'features/readings/screens/demo_history_screen.dart';
+import 'features/readings/screens/reading_history_screen.dart';
 import 'features/shell/main_shell.dart';
 
 /// Screens you can open without being logged in.
@@ -83,6 +86,18 @@ GoRouter buildRouter(AuthCubit auth) {
       GoRoute(
         path: '/meters/:id/household',
         builder: (_, state) => HouseholdScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/device',
+        builder: (_, state) => DeviceScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/readings',
+        builder: (_, state) => ReadingHistoryScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/demo',
+        builder: (_, state) => DemoHistoryScreen(meterId: int.parse(state.pathParameters['id']!)),
       ),
 
       StatefulShellRoute.indexedStack(

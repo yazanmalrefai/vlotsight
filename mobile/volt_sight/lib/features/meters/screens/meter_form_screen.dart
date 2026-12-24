@@ -238,6 +238,29 @@ class _MeterFormScreenState extends State<MeterFormScreen> {
               ),
             ] else ...[
               ListCard(
+                icon: Icons.sensors_rounded,
+                title: l.deviceTitle,
+                subtitle: l.deviceSubtitle,
+                onTap: () => context.push('/meters/${widget.meter!.meterId}/device'),
+              ),
+              const SizedBox(height: 12),
+              ListCard(
+                icon: Icons.list_alt_rounded,
+                title: l.readingHistory,
+                subtitle: l.readingHistorySub,
+                onTap: () => context.push('/meters/${widget.meter!.meterId}/readings'),
+              ),
+              if (widget.meter!.isSimulated) ...[
+                const SizedBox(height: 12),
+                ListCard(
+                  icon: Icons.history_rounded,
+                  title: l.demoHistory,
+                  subtitle: l.demoHistorySub,
+                  onTap: () => context.push('/meters/${widget.meter!.meterId}/demo'),
+                ),
+              ],
+              const SizedBox(height: 12),
+              ListCard(
                 icon: Icons.home_work_outlined,
                 title: l.householdProfile,
                 subtitle: l.householdProfileSub,

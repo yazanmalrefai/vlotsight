@@ -59,6 +59,17 @@ class MetersApi {
       HouseholdProfile.fromJson(
           await _api.put('/api/meters/$meterId/household-profile', body: p.toJson()));
 
+  // ── Meter simulator connection (contract 7.8) ──
+
+  Future<DeviceStatus> deviceStatus(int meterId) async =>
+      DeviceStatus.fromJson(await _api.get('/api/meters/$meterId/device'));
+
+  /// Creates or replaces the key. The old key stops working at once.
+  Future<DeviceKey> createDeviceKey(int meterId) async =>
+      DeviceKey.fromJson(await _api.post('/api/meters/$meterId/device/key'));
+
+  Future<void> disconnectDevice(int meterId) => _api.delete('/api/meters/$meterId/device');
+
   // Lookups are kept in memory for the session.
   Lookups? _lookups;
 

@@ -412,10 +412,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meterAddedBody =>
-      'Your meter is ready. Add its first reading to start tracking.';
+      'Your meter is ready. Connect the meter simulator so its readings start coming in.';
 
   @override
-  String get enterFirstReading => 'Enter first reading';
+  String get meterAddedDemoBody =>
+      'Your demo meter is ready. Fill a demo history first, then connect the meter simulator.';
 
   @override
   String get householdProfile => 'Household profile';
@@ -584,9 +585,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetOk => 'The forecast is within your budget';
 
   @override
-  String get addReading => 'Add reading';
-
-  @override
   String get disclaimer => 'Estimate – not an official bill';
 
   @override
@@ -611,4 +609,139 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errNoTariff => 'The bill cannot be calculated yet.';
+
+  @override
+  String get errReadingsUpToDate => 'There is already a reading for today.';
+
+  @override
+  String get errMeterNotSimulated =>
+      'Only demo meters can create sample readings.';
+
+  @override
+  String get errInvalidDateRange => 'The start date is after the end date.';
+
+  @override
+  String get deviceTitle => 'Meter simulator';
+
+  @override
+  String get deviceSubtitle => 'Readings come from the simulator every hour';
+
+  @override
+  String get statusNotConnected => 'Not connected';
+
+  @override
+  String get statusWaiting => 'Waiting for the first reading';
+
+  @override
+  String get statusOnline => 'Online, sending readings';
+
+  @override
+  String get statusOffline => 'The meter is not sending readings';
+
+  @override
+  String get bannerNotConnected =>
+      'Connect the meter simulator to start getting readings.';
+
+  @override
+  String get connectSimulator => 'Connect the simulator';
+
+  @override
+  String get newKey => 'Create a new key';
+
+  @override
+  String get newKeyWarning =>
+      'A new key replaces the old one, which stops working at once.';
+
+  @override
+  String get disconnect => 'Disconnect';
+
+  @override
+  String get disconnectTitle => 'Disconnect the simulator?';
+
+  @override
+  String get disconnectBody =>
+      'The key stops working. Readings already saved stay.';
+
+  @override
+  String get keyShownOnce =>
+      'Copy this key into the meter simulator. It is shown only once.';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get deviceKeyLabel => 'Device key';
+
+  @override
+  String get keyCreated => 'Key created';
+
+  @override
+  String get lastSimReading => 'Last reading from the simulator';
+
+  @override
+  String get deviceHowTo =>
+      'Create a key, copy it into the meter simulator program and start it. The status turns green when readings arrive.';
+
+  @override
+  String get readingHistory => 'Reading history';
+
+  @override
+  String get readingHistorySub => 'Sent by the meter simulator';
+
+  @override
+  String get noReadingsMonth => 'No readings in this month';
+
+  @override
+  String get meterReplaced => 'Meter replaced';
+
+  @override
+  String get loadMore => 'Load more';
+
+  @override
+  String get sourceSimulated => 'Simulator';
+
+  @override
+  String get sourceManual => 'Manual';
+
+  @override
+  String get demoHistory => 'Demo history';
+
+  @override
+  String get demoHistorySub => 'Past readings for this demo meter';
+
+  @override
+  String get days => 'Days';
+
+  @override
+  String get profileLow => 'Low';
+
+  @override
+  String get profileLowSub => 'About 5 kWh a day';
+
+  @override
+  String get profileTypical => 'Typical';
+
+  @override
+  String get profileTypicalSub => 'About 12 kWh a day';
+
+  @override
+  String get profileHigh => 'High';
+
+  @override
+  String get profileHighSub => 'About 23 kWh a day';
+
+  @override
+  String get createReadings => 'Create readings';
+
+  @override
+  String get demoTip =>
+      'Use 365 days for a demo. Do this once, before connecting the simulator.';
+
+  @override
+  String demoResult(int count, String from, String to, String avg) {
+    return '$count readings created, $from to $to, about $avg kWh a day.';
+  }
 }
