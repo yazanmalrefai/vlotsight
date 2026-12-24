@@ -859,4 +859,166 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errBillNotFound => 'This bill was not found.';
+
+  @override
+  String get last12Months => 'last 12 months';
+
+  @override
+  String get allYears => 'all years';
+
+  @override
+  String get compareTwoPeriods => 'compare two periods';
+
+  @override
+  String get daily => 'Daily';
+
+  @override
+  String get monthly => 'Monthly';
+
+  @override
+  String get yearly => 'Yearly';
+
+  @override
+  String get compare => 'Compare';
+
+  @override
+  String get noUseYet => 'No use to show yet.';
+
+  @override
+  String get legendReading => 'Reading';
+
+  @override
+  String get legendSpread => 'Spread between readings';
+
+  @override
+  String get averageDay => 'Average day';
+
+  @override
+  String get highestDay => 'Highest day';
+
+  @override
+  String readingsThisMonth(int count) {
+    return '$count readings this month';
+  }
+
+  @override
+  String get fullMonth => 'Full month';
+
+  @override
+  String get highest => 'Highest';
+
+  @override
+  String get averageMonth => 'Average month';
+
+  @override
+  String get cost12Months => 'Cost, 12 months';
+
+  @override
+  String get lastMonthPreset => 'Last month';
+
+  @override
+  String get sameMonthLastYear => 'Same month last year';
+
+  @override
+  String get pickDates => 'Pick dates';
+
+  @override
+  String get firstPeriod => 'First period';
+
+  @override
+  String get secondPeriod => 'Period to compare with';
+
+  @override
+  String get compareNotEnough =>
+      'There is not enough data to compare yet. A period needs at least one complete day with readings.';
+
+  @override
+  String kwhMore(String kwh) {
+    return '$kwh kWh more';
+  }
+
+  @override
+  String kwhLess(String kwh) {
+    return '$kwh kWh less';
+  }
+
+  @override
+  String get aboutSame => 'About the same';
+
+  @override
+  String percentAbove(String pct, String period) {
+    return '$pct% above $period';
+  }
+
+  @override
+  String percentBelow(String pct, String period) {
+    return '$pct% below $period';
+  }
+
+  @override
+  String get cost => 'Cost';
+
+  @override
+  String get kwhADay => 'kWh a day';
+
+  @override
+  String get compareFairNote =>
+      'Only complete days count, and the same number of days in both months.';
+
+  @override
+  String get compareIncomplete =>
+      'Readings are missing for a part of a period, so the result may be lower than the real use.';
+
+  @override
+  String basedOnDaysUntil(String day) {
+    return 'Based on complete days until $day';
+  }
+
+  @override
+  String get expectedBill => 'Expected bill';
+
+  @override
+  String kwhBy(String kwh, String day) {
+    return '$kwh kWh by $day';
+  }
+
+  @override
+  String lowKwh(String kwh) {
+    return 'Low · $kwh kWh';
+  }
+
+  @override
+  String highKwh(String kwh) {
+    return 'High · $kwh kWh';
+  }
+
+  @override
+  String mayEndInTier(int next, int now) {
+    return 'The month may end in tier $next. You are in tier $now now.';
+  }
+
+  @override
+  String get expectedPerTier => 'Expected bill per tier';
+
+  @override
+  String get usedUntilNow => 'Used until now';
+
+  @override
+  String get method => 'Method';
+
+  @override
+  String get methodModel => 'Prediction model';
+
+  @override
+  String get methodAverage => 'Daily average';
+
+  @override
+  String get confidenceNote =>
+      'In our tests, most months ended inside this range.';
+
+  @override
+  String get notEnoughForecastTitle => 'No forecast yet';
+
+  @override
+  String get completeDays => 'complete days';
 }

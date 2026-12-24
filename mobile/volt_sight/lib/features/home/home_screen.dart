@@ -65,10 +65,14 @@ class _Header extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_greeting(context),
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-              Text(meter == null ? date : '$date · ${meter!.govName(lang)}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 16)),
+              Text(
+                _greeting(context),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              Text(
+                meter == null ? date : '$date · ${meter!.govName(lang)}',
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
+              ),
             ],
           ),
         ),
@@ -93,9 +97,11 @@ class _Header extends StatelessWidget {
                     const SizedBox(width: 8),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 110),
-                      child: Text(meter!.displayName,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      child: Text(
+                        meter!.displayName,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                      ),
                     ),
                     const SizedBox(width: 4),
                     const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
@@ -135,20 +141,21 @@ class _NoMeterView extends StatelessWidget {
               child: const Icon(Icons.speed_rounded, size: 48, color: AppColors.amber),
             ),
             const SizedBox(height: 28),
-            Text(l.addFirstMeterTitle,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              l.addFirstMeterTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 12),
-            Text(l.addFirstMeterBody,
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 16, height: 1.4)),
+            Text(
+              l.addFirstMeterBody,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 16, height: 1.4),
+            ),
             const SizedBox(height: 28),
             FilledButton(onPressed: () => context.push('/meters/add'), child: Text(l.addMeterTitle)),
             const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => context.push('/meters/add?demo=1'),
-              child: Text(l.tryDemoMeter),
-            ),
+            OutlinedButton(onPressed: () => context.push('/meters/add?demo=1'), child: Text(l.tryDemoMeter)),
             const Spacer(),
           ],
         ),
@@ -173,10 +180,18 @@ class _DashboardView extends StatelessWidget {
             content = _cards(context, s.data!);
           } else if (s.loading) {
             content = [
-              const Padding(padding: EdgeInsets.all(80), child: Center(child: CircularProgressIndicator()))
+              const Padding(
+                padding: EdgeInsets.all(80),
+                child: Center(child: CircularProgressIndicator()),
+              ),
             ];
           } else {
-            content = [SizedBox(height: 420, child: ErrorView(error: s.error!, onRetry: cubit.load))];
+            content = [
+              SizedBox(
+                height: 420,
+                child: ErrorView(error: s.error!, onRetry: cubit.load),
+              ),
+            ];
           }
 
           return RefreshIndicator(
@@ -234,12 +249,17 @@ class _DashboardView extends StatelessWidget {
                   TierBar(bill: bill),
                   const SizedBox(height: 12),
                   if (next != null)
-                    Text.rich(TextSpan(children: [
+                    Text.rich(
                       TextSpan(
-                          text: l.kwhLeft(fmtKwh(next.remainingKwh)),
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-                      TextSpan(text: l.beforeRate('${next.nextRateFils.round()}'), style: muted),
-                    ]))
+                        children: [
+                          TextSpan(
+                            text: l.kwhLeft(fmtKwh(next.remainingKwh)),
+                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                          ),
+                          TextSpan(text: l.beforeRate('${next.nextRateFils.round()}'), style: muted),
+                        ],
+                      ),
+                    )
                   else if (d.monthKwh > 0)
                     Text(l.highestTier, style: muted),
                 ],
@@ -300,35 +320,40 @@ class _DashboardView extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 14),
-      // Forecast (null = not enough data: an empty state, not an error).
-      AppCard(
-        child: !d.hasForecast
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l.monthEndForecast, style: muted),
-                  const SizedBox(height: 6),
-                  Text(l.notEnoughForecast, style: const TextStyle(fontSize: 15)),
-                ],
-              )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l.monthEndForecast, style: muted),
-                        const SizedBox(height: 6),
-                        if (d.lowJd != null && d.highJd != null)
-                          Text('${l.forecastRange(fmtJd(d.lowJd!), fmtJd(d.highJd!))} ${l.unitJd}',
-                              style: small),
-                      ],
+      // Forecast (null = not enough data: an empty state, not an error). Opens 05.5 / 05.6.
+      GestureDetector(
+        onTap: () => context.push('/meters/${meter.meterId}/forecast'),
+        child: AppCard(
+          child: !d.hasForecast
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.monthEndForecast, style: muted),
+                    const SizedBox(height: 6),
+                    Text(l.notEnoughForecast, style: const TextStyle(fontSize: 15)),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.monthEndForecast, style: muted),
+                          const SizedBox(height: 6),
+                          if (d.lowJd != null && d.highJd != null)
+                            Text(
+                              '${l.forecastRange(fmtJd(d.lowJd!), fmtJd(d.highJd!))} ${l.unitJd}',
+                              style: small,
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  ValueUnit(fmtJd(d.predictedJd!), l.unitJd, size: 22),
-                ],
-              ),
+                    ValueUnit(fmtJd(d.predictedJd!), l.unitJd, size: 22),
+                  ],
+                ),
+        ),
       ),
       if (data.budgetJd != null && data.budgetJd! > 0 && d.monthJd != null) ...[
         const SizedBox(height: 14),
@@ -355,15 +380,25 @@ class _BudgetCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(l.budgetPercent((ratio * 100).round()),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 16)),
+                child: Text(
+                  l.budgetPercent((ratio * 100).round()),
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
+                ),
               ),
-              Text.rich(TextSpan(children: [
+              Text.rich(
                 TextSpan(
-                    text: '${fmtJd(spent)} / ${fmtJd(budget)}',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-                TextSpan(text: ' ${l.unitJd}', style: const TextStyle(color: AppColors.textMuted)),
-              ])),
+                  children: [
+                    TextSpan(
+                      text: '${fmtJd(spent)} / ${fmtJd(budget)}',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+                    ),
+                    TextSpan(
+                      text: ' ${l.unitJd}',
+                      style: const TextStyle(color: AppColors.textMuted),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 14),

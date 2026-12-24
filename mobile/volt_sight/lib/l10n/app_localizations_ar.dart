@@ -855,4 +855,166 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get errBillNotFound => 'لم يتم العثور على هذه الفاتورة.';
+
+  @override
+  String get last12Months => 'آخر 12 شهراً';
+
+  @override
+  String get allYears => 'كل السنوات';
+
+  @override
+  String get compareTwoPeriods => 'مقارنة فترتين';
+
+  @override
+  String get daily => 'يومي';
+
+  @override
+  String get monthly => 'شهري';
+
+  @override
+  String get yearly => 'سنوي';
+
+  @override
+  String get compare => 'مقارنة';
+
+  @override
+  String get noUseYet => 'لا يوجد استهلاك لعرضه بعد.';
+
+  @override
+  String get legendReading => 'قراءة';
+
+  @override
+  String get legendSpread => 'موزّع بين القراءات';
+
+  @override
+  String get averageDay => 'متوسط اليوم';
+
+  @override
+  String get highestDay => 'أعلى يوم';
+
+  @override
+  String readingsThisMonth(int count) {
+    return '$count قراءة هذا الشهر';
+  }
+
+  @override
+  String get fullMonth => 'شهر كامل';
+
+  @override
+  String get highest => 'الأعلى';
+
+  @override
+  String get averageMonth => 'متوسط الشهر';
+
+  @override
+  String get cost12Months => 'التكلفة، 12 شهراً';
+
+  @override
+  String get lastMonthPreset => 'الشهر الماضي';
+
+  @override
+  String get sameMonthLastYear => 'نفس الشهر من العام الماضي';
+
+  @override
+  String get pickDates => 'اختر التواريخ';
+
+  @override
+  String get firstPeriod => 'الفترة الأولى';
+
+  @override
+  String get secondPeriod => 'الفترة للمقارنة';
+
+  @override
+  String get compareNotEnough =>
+      'لا توجد بيانات كافية للمقارنة بعد. تحتاج كل فترة إلى يوم مكتمل واحد على الأقل فيه قراءات.';
+
+  @override
+  String kwhMore(String kwh) {
+    return '$kwh ك.و.س أكثر';
+  }
+
+  @override
+  String kwhLess(String kwh) {
+    return '$kwh ك.و.س أقل';
+  }
+
+  @override
+  String get aboutSame => 'تقريباً نفس الاستهلاك';
+
+  @override
+  String percentAbove(String pct, String period) {
+    return 'أعلى بنسبة $pct% من $period';
+  }
+
+  @override
+  String percentBelow(String pct, String period) {
+    return 'أقل بنسبة $pct% من $period';
+  }
+
+  @override
+  String get cost => 'التكلفة';
+
+  @override
+  String get kwhADay => 'ك.و.س يومياً';
+
+  @override
+  String get compareFairNote =>
+      'تُحسب الأيام المكتملة فقط، وبنفس عدد الأيام في الشهرين.';
+
+  @override
+  String get compareIncomplete =>
+      'بعض القراءات ناقصة في جزء من الفترة، لذلك قد تكون النتيجة أقل من الاستهلاك الحقيقي.';
+
+  @override
+  String basedOnDaysUntil(String day) {
+    return 'بناءً على الأيام المكتملة حتى $day';
+  }
+
+  @override
+  String get expectedBill => 'الفاتورة المتوقعة';
+
+  @override
+  String kwhBy(String kwh, String day) {
+    return '$kwh ك.و.س حتى $day';
+  }
+
+  @override
+  String lowKwh(String kwh) {
+    return 'الأدنى · $kwh ك.و.س';
+  }
+
+  @override
+  String highKwh(String kwh) {
+    return 'الأعلى · $kwh ك.و.س';
+  }
+
+  @override
+  String mayEndInTier(int next, int now) {
+    return 'قد ينتهي الشهر في الشريحة $next. أنت الآن في الشريحة $now.';
+  }
+
+  @override
+  String get expectedPerTier => 'الفاتورة المتوقعة لكل شريحة';
+
+  @override
+  String get usedUntilNow => 'المستهلك حتى الآن';
+
+  @override
+  String get method => 'الطريقة';
+
+  @override
+  String get methodModel => 'نموذج تنبؤ';
+
+  @override
+  String get methodAverage => 'المتوسط اليومي';
+
+  @override
+  String get confidenceNote =>
+      'في اختباراتنا، انتهت معظم الأشهر ضمن هذا النطاق.';
+
+  @override
+  String get notEnoughForecastTitle => 'لا يوجد توقع بعد';
+
+  @override
+  String get completeDays => 'أيام مكتملة';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:volt_sight/core/validators.dart';
+import 'package:volt_sight/features/analytics/analytics_models.dart';
 import 'package:volt_sight/features/bill/bill_models.dart';
 import 'package:volt_sight/l10n/app_localizations_en.dart';
 
@@ -42,5 +43,21 @@ void main() {
         };
     expect(BillEstimate.fromJson(bill(applied: true, total: 120)).ceilingCutJd, closeTo(5, 1e-9));
     expect(BillEstimate.fromJson(bill(applied: false, total: 125)).ceilingCutJd, 0);
+  });
+
+  test('chart points: labels parse, unknown stays null, highest skips a partial period', () {
+    final c = ChartData.fromJson({
+      'totalKwh': 30,
+      'averageKwh': 10,
+      'points': [
+        {'periodStart': '2026-12-01', 'kwh': 9.0, 'costJd': null, 'isPartial': false},
+        {'periodStart': '2026-12-02', 'kwh': null, 'costJd': null, 'isPartial': false},
+        {'periodStart': '2026-12-03', 'kwh': 21.0, 'costJd': null, 'isPartial': true},
+      ],
+    });
+    expect(c.points[1].kwh, isNull);
+    expect(c.highest!.periodStart, DateTime(2026, 12, 1));
+    final m = ChartPoint.fromJson({'periodStart': '2026-07', 'kwh': 1, 'isPartial': false});
+    expect(m.periodStart, DateTime(2026, 7));
   });
 }

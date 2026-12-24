@@ -242,8 +242,7 @@ class _Links extends StatelessWidget {
           subtitle: d != null && d.hasForecast
               ? l.forecastBy('${fmtJd(d.predictedJd!)} ${l.unitJd}', fmtDayMonth(monthEnd, lang))
               : l.notEnoughForecast,
-          // The forecast screen comes with Analytics.
-          onTap: () => context.go('/analytics'),
+          onTap: () => context.push('/meters/${meter.meterId}/forecast'),
         ),
         const SizedBox(height: 10),
         ListCard(

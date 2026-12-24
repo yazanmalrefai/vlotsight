@@ -1639,6 +1639,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This bill was not found.'**
   String get errBillNotFound;
+
+  /// No description provided for @last12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'last 12 months'**
+  String get last12Months;
+
+  /// No description provided for @allYears.
+  ///
+  /// In en, this message translates to:
+  /// **'all years'**
+  String get allYears;
+
+  /// No description provided for @compareTwoPeriods.
+  ///
+  /// In en, this message translates to:
+  /// **'compare two periods'**
+  String get compareTwoPeriods;
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get daily;
+
+  /// No description provided for @monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get monthly;
+
+  /// No description provided for @yearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get yearly;
+
+  /// No description provided for @compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compare;
+
+  /// No description provided for @noUseYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No use to show yet.'**
+  String get noUseYet;
+
+  /// No description provided for @legendReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading'**
+  String get legendReading;
+
+  /// No description provided for @legendSpread.
+  ///
+  /// In en, this message translates to:
+  /// **'Spread between readings'**
+  String get legendSpread;
+
+  /// No description provided for @averageDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Average day'**
+  String get averageDay;
+
+  /// No description provided for @highestDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest day'**
+  String get highestDay;
+
+  /// No description provided for @readingsThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} readings this month'**
+  String readingsThisMonth(int count);
+
+  /// No description provided for @fullMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Full month'**
+  String get fullMonth;
+
+  /// No description provided for @highest.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get highest;
+
+  /// No description provided for @averageMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Average month'**
+  String get averageMonth;
+
+  /// No description provided for @cost12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost, 12 months'**
+  String get cost12Months;
+
+  /// No description provided for @lastMonthPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get lastMonthPreset;
+
+  /// No description provided for @sameMonthLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Same month last year'**
+  String get sameMonthLastYear;
+
+  /// No description provided for @pickDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get pickDates;
+
+  /// No description provided for @firstPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'First period'**
+  String get firstPeriod;
+
+  /// No description provided for @secondPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period to compare with'**
+  String get secondPeriod;
+
+  /// No description provided for @compareNotEnough.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough data to compare yet. A period needs at least one complete day with readings.'**
+  String get compareNotEnough;
+
+  /// No description provided for @kwhMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{kwh} kWh more'**
+  String kwhMore(String kwh);
+
+  /// No description provided for @kwhLess.
+  ///
+  /// In en, this message translates to:
+  /// **'{kwh} kWh less'**
+  String kwhLess(String kwh);
+
+  /// No description provided for @aboutSame.
+  ///
+  /// In en, this message translates to:
+  /// **'About the same'**
+  String get aboutSame;
+
+  /// No description provided for @percentAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% above {period}'**
+  String percentAbove(String pct, String period);
+
+  /// No description provided for @percentBelow.
+  ///
+  /// In en, this message translates to:
+  /// **'{pct}% below {period}'**
+  String percentBelow(String pct, String period);
+
+  /// No description provided for @cost.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost'**
+  String get cost;
+
+  /// No description provided for @kwhADay.
+  ///
+  /// In en, this message translates to:
+  /// **'kWh a day'**
+  String get kwhADay;
+
+  /// No description provided for @compareFairNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only complete days count, and the same number of days in both months.'**
+  String get compareFairNote;
+
+  /// No description provided for @compareIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings are missing for a part of a period, so the result may be lower than the real use.'**
+  String get compareIncomplete;
+
+  /// No description provided for @basedOnDaysUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on complete days until {day}'**
+  String basedOnDaysUntil(String day);
+
+  /// No description provided for @expectedBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected bill'**
+  String get expectedBill;
+
+  /// No description provided for @kwhBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{kwh} kWh by {day}'**
+  String kwhBy(String kwh, String day);
+
+  /// No description provided for @lowKwh.
+  ///
+  /// In en, this message translates to:
+  /// **'Low · {kwh} kWh'**
+  String lowKwh(String kwh);
+
+  /// No description provided for @highKwh.
+  ///
+  /// In en, this message translates to:
+  /// **'High · {kwh} kWh'**
+  String highKwh(String kwh);
+
+  /// No description provided for @mayEndInTier.
+  ///
+  /// In en, this message translates to:
+  /// **'The month may end in tier {next}. You are in tier {now} now.'**
+  String mayEndInTier(int next, int now);
+
+  /// No description provided for @expectedPerTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected bill per tier'**
+  String get expectedPerTier;
+
+  /// No description provided for @usedUntilNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Used until now'**
+  String get usedUntilNow;
+
+  /// No description provided for @method.
+  ///
+  /// In en, this message translates to:
+  /// **'Method'**
+  String get method;
+
+  /// No description provided for @methodModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Prediction model'**
+  String get methodModel;
+
+  /// No description provided for @methodAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily average'**
+  String get methodAverage;
+
+  /// No description provided for @confidenceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'In our tests, most months ended inside this range.'**
+  String get confidenceNote;
+
+  /// No description provided for @notEnoughForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No forecast yet'**
+  String get notEnoughForecastTitle;
+
+  /// No description provided for @completeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'complete days'**
+  String get completeDays;
 }
 
 class _AppLocalizationsDelegate

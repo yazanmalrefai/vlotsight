@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/l10n.dart';
+import 'features/analytics/screens/analytics_screen.dart';
+import 'features/analytics/screens/forecast_screen.dart';
 import 'features/auth/auth_cubit.dart';
 import 'features/auth/screens/forgot_password_screen.dart';
 import 'features/auth/screens/login_screen.dart';
@@ -104,6 +106,11 @@ GoRouter buildRouter(AuthCubit auth) {
         builder: (_, state) => DemoHistoryScreen(meterId: int.parse(state.pathParameters['id']!)),
       ),
 
+      GoRoute(
+        path: '/meters/:id/forecast',
+        builder: (_, state) => ForecastScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+
       // Bills (full-screen).
       GoRoute(
         path: '/meters/:id/bills',
@@ -125,7 +132,9 @@ GoRouter buildRouter(AuthCubit auth) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           ]),
-          _tab('/analytics', (c) => c.l10n.tabAnalytics),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/analytics', builder: (_, _) => const AnalyticsScreen()),
+          ]),
           StatefulShellBranch(routes: [
             GoRoute(path: '/bill', builder: (_, _) => const BillScreen()),
           ]),
