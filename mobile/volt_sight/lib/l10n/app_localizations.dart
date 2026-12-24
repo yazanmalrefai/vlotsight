@@ -1,0 +1,1226 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('ar'),
+    Locale('en'),
+  ];
+
+  /// No description provided for @appName.
+  ///
+  /// In en, this message translates to:
+  /// **'Voltsight'**
+  String get appName;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'See every kilowatt.'**
+  String get tagline;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get getStarted;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get tryAgain;
+
+  /// No description provided for @unitJd.
+  ///
+  /// In en, this message translates to:
+  /// **'JD'**
+  String get unitJd;
+
+  /// No description provided for @unitKwh.
+  ///
+  /// In en, this message translates to:
+  /// **'kWh'**
+  String get unitKwh;
+
+  /// No description provided for @unitFils.
+  ///
+  /// In en, this message translates to:
+  /// **'fils'**
+  String get unitFils;
+
+  /// No description provided for @onb1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Understand your electricity use'**
+  String get onb1Title;
+
+  /// No description provided for @onb1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the number on your meter. Voltsight works out your daily and monthly kWh.'**
+  String get onb1Body;
+
+  /// No description provided for @onb1MeterShows.
+  ///
+  /// In en, this message translates to:
+  /// **'Your meter shows'**
+  String get onb1MeterShows;
+
+  /// No description provided for @onb1SinceLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Since last reading'**
+  String get onb1SinceLast;
+
+  /// No description provided for @onb2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Know your bill early'**
+  String get onb2Title;
+
+  /// No description provided for @onb2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'See the cost per tier, and how many kWh are left before the price goes up.'**
+  String get onb2Body;
+
+  /// No description provided for @onb2BillSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill so far'**
+  String get onb2BillSoFar;
+
+  /// No description provided for @tierRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {tier} · {rate}'**
+  String tierRate(int tier, String rate);
+
+  /// No description provided for @tierOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {tier}'**
+  String tierOnly(int tier);
+
+  /// No description provided for @onb3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Get warned in time'**
+  String get onb3Title;
+
+  /// No description provided for @onb3Body.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a kWh limit or a budget in JD. We alert you before the month ends.'**
+  String get onb3Body;
+
+  /// No description provided for @onb3Budget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get onb3Budget;
+
+  /// No description provided for @onb3BudgetSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast is above 12 JD'**
+  String get onb3BudgetSub;
+
+  /// No description provided for @onb3NextTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Next tier'**
+  String get onb3NextTier;
+
+  /// No description provided for @onb3NextTierSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Only 19.4 kWh left'**
+  String get onb3NextTierSub;
+
+  /// No description provided for @onb3AboveForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Above forecast'**
+  String get onb3AboveForecast;
+
+  /// No description provided for @onb3AboveForecastSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Use is higher than expected'**
+  String get onb3AboveForecastSub;
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get loginTitle;
+
+  /// No description provided for @loginSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your account'**
+  String get loginSubtitle;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @newHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here?'**
+  String get newHere;
+
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// No description provided for @sessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in again. Your session has ended.'**
+  String get sessionEnded;
+
+  /// No description provided for @tooManyAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a minute, then try again.'**
+  String get tooManyAttempts;
+
+  /// No description provided for @waitSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait {seconds}s'**
+  String waitSeconds(int seconds);
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get mobile;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'8–64 characters, with a letter and a digit'**
+  String get passwordHint;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get appLanguage;
+
+  /// No description provided for @acceptPrivacyPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and accept the '**
+  String get acceptPrivacyPrefix;
+
+  /// No description provided for @privacyNoticeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'privacy notice'**
+  String get privacyNoticeLink;
+
+  /// No description provided for @mustAcceptPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the privacy notice to continue.'**
+  String get mustAcceptPrivacy;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy notice'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyStoredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What we store'**
+  String get privacyStoredTitle;
+
+  /// No description provided for @privacyStoredBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, email and mobile number, your meters, the readings you enter, and the settings of your alerts.'**
+  String get privacyStoredBody;
+
+  /// No description provided for @privacyWhoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get privacyWhoTitle;
+
+  /// No description provided for @privacyWhoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you. Your data is not shared or sold. The project team can see it only to fix problems.'**
+  String get privacyWhoBody;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting your account'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'When you delete your account, all your data is deleted with it.'**
+  String get privacyDeleteBody;
+
+  /// No description provided for @privacyEstimateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills are estimates'**
+  String get privacyEstimateTitle;
+
+  /// No description provided for @privacyEstimateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Voltsight calculates an estimate from your readings. It is not an official bill from your electricity company.'**
+  String get privacyEstimateBody;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We will email you a reset code'**
+  String get forgotSubtitle;
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @codeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If this email is registered, a reset code has been sent.'**
+  String get codeSent;
+
+  /// No description provided for @enterCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get enterCode;
+
+  /// No description provided for @sendAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Send again'**
+  String get sendAgain;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetTitle;
+
+  /// No description provided for @resetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The code works once, for 30 minutes'**
+  String get resetSubtitle;
+
+  /// No description provided for @resetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code from the email'**
+  String get resetCode;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @saveNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save new password'**
+  String get saveNewPassword;
+
+  /// No description provided for @sendNewCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get sendNewCode;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with your new password.'**
+  String get passwordChanged;
+
+  /// No description provided for @vRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required'**
+  String get vRequired;
+
+  /// No description provided for @vEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get vEmail;
+
+  /// No description provided for @vMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a Jordanian mobile, e.g. 0791234567'**
+  String get vMobile;
+
+  /// No description provided for @vPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'8–64 characters, with a letter and a digit'**
+  String get vPassword;
+
+  /// No description provided for @vFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be 2–150 characters'**
+  String get vFullName;
+
+  /// No description provided for @errOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot reach the server. Check your connection.'**
+  String get errOffline;
+
+  /// No description provided for @errServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, try again.'**
+  String get errServer;
+
+  /// No description provided for @errSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in again.'**
+  String get errSession;
+
+  /// No description provided for @errTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts, try again in a minute.'**
+  String get errTooMany;
+
+  /// No description provided for @errInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password.'**
+  String get errInvalidCredentials;
+
+  /// No description provided for @errAccountDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is disabled.'**
+  String get errAccountDisabled;
+
+  /// No description provided for @errEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get errEmailTaken;
+
+  /// No description provided for @errConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'You must accept the privacy notice to create an account.'**
+  String get errConsentRequired;
+
+  /// No description provided for @errInvalidResetCode.
+  ///
+  /// In en, this message translates to:
+  /// **'The reset code is invalid or has expired.'**
+  String get errInvalidResetCode;
+
+  /// No description provided for @errWrongPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is incorrect.'**
+  String get errWrongPassword;
+
+  /// No description provided for @errNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item no longer exists.'**
+  String get errNotFound;
+
+  /// No description provided for @offlineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection'**
+  String get offlineTitle;
+
+  /// No description provided for @serverErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get serverErrorTitle;
+
+  /// No description provided for @tabHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get tabHome;
+
+  /// No description provided for @tabAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get tabAnalytics;
+
+  /// No description provided for @tabBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get tabBill;
+
+  /// No description provided for @tabAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts'**
+  String get tabAlerts;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get tabProfile;
+
+  /// No description provided for @comingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming in the next phase'**
+  String get comingSoon;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String goodMorning(String name);
+
+  /// No description provided for @goodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String goodAfternoon(String name);
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String goodEvening(String name);
+
+  /// No description provided for @myMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'My meters'**
+  String get myMeters;
+
+  /// No description provided for @metersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 meter} other{{count} meters}}'**
+  String metersCount(int count);
+
+  /// No description provided for @addMeterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a meter'**
+  String get addMeterTitle;
+
+  /// No description provided for @addMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Add meter'**
+  String get addMeter;
+
+  /// No description provided for @meterNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter number'**
+  String get meterNumber;
+
+  /// No description provided for @company.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution company'**
+  String get company;
+
+  /// No description provided for @governorate.
+  ///
+  /// In en, this message translates to:
+  /// **'Governorate'**
+  String get governorate;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @nicknameOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Nickname (optional)'**
+  String get nicknameOptional;
+
+  /// No description provided for @demoMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo meter'**
+  String get demoMeter;
+
+  /// No description provided for @demoMeterSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Can generate sample readings'**
+  String get demoMeterSub;
+
+  /// No description provided for @meterNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The number is printed on your meter and paper bill.'**
+  String get meterNumberHint;
+
+  /// No description provided for @catSubsidized.
+  ///
+  /// In en, this message translates to:
+  /// **'Subsidized'**
+  String get catSubsidized;
+
+  /// No description provided for @catNonSubsidized.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-subsidized'**
+  String get catNonSubsidized;
+
+  /// No description provided for @catService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service meter'**
+  String get catService;
+
+  /// No description provided for @catSubsidizedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Subsidized'**
+  String get catSubsidizedShort;
+
+  /// No description provided for @catNonSubsidizedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Non-subs.'**
+  String get catNonSubsidizedShort;
+
+  /// No description provided for @catServiceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get catServiceShort;
+
+  /// No description provided for @companyJEPCO.
+  ///
+  /// In en, this message translates to:
+  /// **'Jordan Electric Power Company'**
+  String get companyJEPCO;
+
+  /// No description provided for @companyIDECO.
+  ///
+  /// In en, this message translates to:
+  /// **'Irbid District Electricity Company'**
+  String get companyIDECO;
+
+  /// No description provided for @companyEDCO.
+  ///
+  /// In en, this message translates to:
+  /// **'Electricity Distribution Company'**
+  String get companyEDCO;
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selected;
+
+  /// No description provided for @demo.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get demo;
+
+  /// No description provided for @lastReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Last reading'**
+  String get lastReading;
+
+  /// No description provided for @noReadingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No reading yet'**
+  String get noReadingYet;
+
+  /// No description provided for @holdToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold a meter to edit it.'**
+  String get holdToEdit;
+
+  /// No description provided for @meterAddedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meter added'**
+  String get meterAddedTitle;
+
+  /// No description provided for @meterAddedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your meter is ready. Add its first reading to start tracking.'**
+  String get meterAddedBody;
+
+  /// No description provided for @enterFirstReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter first reading'**
+  String get enterFirstReading;
+
+  /// No description provided for @householdProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Household profile'**
+  String get householdProfile;
+
+  /// No description provided for @householdProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'People, area, AC and heating'**
+  String get householdProfileSub;
+
+  /// No description provided for @goHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to home'**
+  String get goHome;
+
+  /// No description provided for @savedNonSubsidizedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as non-subsidized'**
+  String get savedNonSubsidizedTitle;
+
+  /// No description provided for @savedNonSubsidizedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a subsidized meter. Each account can have only one, so this meter was saved as non-subsidized.'**
+  String get savedNonSubsidizedBody;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @editThisMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit this meter'**
+  String get editThisMeter;
+
+  /// No description provided for @editMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit meter'**
+  String get editMeter;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @deleteMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete meter'**
+  String get deleteMeter;
+
+  /// No description provided for @deleteMeterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteMeterTitle(String name);
+
+  /// No description provided for @deleteMeterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its readings, bills, alert rules, alerts and appliances are deleted too. This cannot be undone.'**
+  String get deleteMeterBody;
+
+  /// No description provided for @keepMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep meter'**
+  String get keepMeter;
+
+  /// No description provided for @householdSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · everything is optional'**
+  String householdSubtitle(String name);
+
+  /// No description provided for @people.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get people;
+
+  /// No description provided for @area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area (m²)'**
+  String get area;
+
+  /// No description provided for @airConditioning.
+  ///
+  /// In en, this message translates to:
+  /// **'Air conditioning'**
+  String get airConditioning;
+
+  /// No description provided for @airConditioningSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you have an AC?'**
+  String get airConditioningSub;
+
+  /// No description provided for @waterHeater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water heater'**
+  String get waterHeater;
+
+  /// No description provided for @heating.
+  ///
+  /// In en, this message translates to:
+  /// **'Heating'**
+  String get heating;
+
+  /// No description provided for @typeElectric.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric'**
+  String get typeElectric;
+
+  /// No description provided for @typeSolar.
+  ///
+  /// In en, this message translates to:
+  /// **'Solar'**
+  String get typeSolar;
+
+  /// No description provided for @typeGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas'**
+  String get typeGas;
+
+  /// No description provided for @typeDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get typeDiesel;
+
+  /// No description provided for @typeNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get typeNone;
+
+  /// No description provided for @householdNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Fields you leave empty are cleared when you save.'**
+  String get householdNote;
+
+  /// No description provided for @saveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save profile'**
+  String get saveProfile;
+
+  /// No description provided for @vWholeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number, 1 or more'**
+  String get vWholeNumber;
+
+  /// No description provided for @vPositiveNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number above 0'**
+  String get vPositiveNumber;
+
+  /// No description provided for @addFirstMeterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first meter'**
+  String get addFirstMeterTitle;
+
+  /// No description provided for @addFirstMeterBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Voltsight needs your meter number, company and category to estimate your bill.'**
+  String get addFirstMeterBody;
+
+  /// No description provided for @tryDemoMeter.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a demo meter'**
+  String get tryDemoMeter;
+
+  /// No description provided for @billSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill so far this month'**
+  String get billSoFar;
+
+  /// No description provided for @kwhLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{kwh} kWh left'**
+  String kwhLeft(String kwh);
+
+  /// No description provided for @beforeRate.
+  ///
+  /// In en, this message translates to:
+  /// **' before {rate} fils per kWh'**
+  String beforeRate(String rate);
+
+  /// No description provided for @highestTier.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in the highest tier'**
+  String get highestTier;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @dayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day · {date}'**
+  String dayLabel(String date);
+
+  /// No description provided for @kwhThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{kwh} kWh this month'**
+  String kwhThisMonth(String kwh);
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get lastMonth;
+
+  /// No description provided for @noDataYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No data yet'**
+  String get noDataYet;
+
+  /// No description provided for @monthEndForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Month-end forecast'**
+  String get monthEndForecast;
+
+  /// No description provided for @forecastRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Range {low} – {high}'**
+  String forecastRange(String low, String high);
+
+  /// No description provided for @notEnoughForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a few more readings to see a forecast.'**
+  String get notEnoughForecast;
+
+  /// No description provided for @budgetPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {percent}%'**
+  String budgetPercent(int percent);
+
+  /// No description provided for @budgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'The forecast is {amount} over your budget'**
+  String budgetOver(String amount);
+
+  /// No description provided for @budgetOk.
+  ///
+  /// In en, this message translates to:
+  /// **'The forecast is within your budget'**
+  String get budgetOk;
+
+  /// No description provided for @addReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Add reading'**
+  String get addReading;
+
+  /// No description provided for @disclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate – not an official bill'**
+  String get disclaimer;
+
+  /// No description provided for @noTariffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill cannot be calculated yet'**
+  String get noTariffTitle;
+
+  /// No description provided for @noTariffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No tariff is in force for this month yet. Your readings are still saved.'**
+  String get noTariffBody;
+
+  /// No description provided for @errMeterNumberTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This meter number is already registered for this company.'**
+  String get errMeterNumberTaken;
+
+  /// No description provided for @errSubsidizedExists.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a subsidized meter.'**
+  String get errSubsidizedExists;
+
+  /// No description provided for @errInvalidReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown company, governorate or category.'**
+  String get errInvalidReference;
+
+  /// No description provided for @errMeterNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This meter no longer exists.'**
+  String get errMeterNotFound;
+
+  /// No description provided for @errNoTariff.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill cannot be calculated yet.'**
+  String get errNoTariff;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

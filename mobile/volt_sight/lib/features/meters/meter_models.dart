@@ -1,0 +1,113 @@
+import '../../core/json.dart';
+
+class Meter {
+  final int meterId;
+  final String meterNumber, categoryCode;
+  final String? nickname;
+  final int companyId;
+  final String companyCode, companyName;
+  final String govCode, govNameEn, govNameAr;
+  final bool isSimulated, hasHouseholdProfile;
+  final double? lastReadingKwh;
+  final DateTime? lastReadingAt;
+
+  Meter({
+    required this.meterId,
+    required this.meterNumber,
+    required this.categoryCode,
+    this.nickname,
+    required this.companyId,
+    required this.companyCode,
+    required this.companyName,
+    required this.govCode,
+    required this.govNameEn,
+    required this.govNameAr,
+    required this.isSimulated,
+    required this.hasHouseholdProfile,
+    this.lastReadingKwh,
+    this.lastReadingAt,
+  });
+
+  factory Meter.fromJson(Map<String, dynamic> j) {
+    final c = j['company'] as Map<String, dynamic>;
+    final g = j['governorate'] as Map<String, dynamic>;
+    final r = j['lastReading'] as Map<String, dynamic>?;
+    return Meter(
+      meterId: asInt(j['meterId']),
+      meterNumber: j['meterNumber'] as String,
+      categoryCode: j['categoryCode'] as String,
+      nickname: j['nickname'] as String?,
+      companyId: asInt(c['companyId']),
+      companyCode: c['code'] as String,
+      companyName: c['name'] as String,
+      govCode: g['govCode'] as String,
+      govNameEn: g['nameEn'] as String,
+      govNameAr: g['nameAr'] as String,
+      isSimulated: j['isSimulated'] as bool,
+      hasHouseholdProfile: j['hasHouseholdProfile'] as bool,
+      lastReadingKwh: r == null ? null : asDouble(r['readingKwh']),
+      lastReadingAt: r == null ? null : asTime(r['readingAt']).toLocal(),
+    );
+  }
+
+  /// Nickname, or the meter number when there is none.
+  String get displayName =>
+      (nickname == null || nickname!.trim().isEmpty) ? meterNumber : nickname!;
+
+  String govName(String lang) => lang == 'ar' ? govNameAr : govNameEn;
+}
+
+/// Answer of POST /api/meters.
+class MeterCreated {
+  final Meter meter;
+
+  /// True when it was saved as non-subsidized because a subsidized meter exists (FR-07).
+  final bool categoryAdjusted;
+
+  MeterCreated(this.meter, this.categoryAdjusted);
+
+  factory MeterCreated.fromJson(Map<String, dynamic> j) =>
+      MeterCreated(Meter.fromJson(j['meter']), j['categoryAdjusted'] as bool);
+}
+
+class HouseholdProfile {
+  final int? occupants;
+  final double? areaM2;
+  final bool? hasAc;
+  final String? waterHeaterType, heatingType;
+
+  HouseholdProfile({this.occupants, this.areaM2, this.hasAc, this.waterHeaterType, this.heatingType});
+
+  factory HouseholdProfile.fromJson(Map<String, dynamic> j) => HouseholdProfile(
+        occupants: asIntOrNull(j['occupants']),
+        areaM2: asDoubleOrNull(j['areaM2']),
+        hasAc: j['hasAc'] as bool?,
+        waterHeaterType: j['waterHeaterType'] as String?,
+        heatingType: j['heatingType'] as String?,
+      );
+
+  // Always send every field: a missing one is cleared on the server.
+  Map<String, dynamic> toJson() => {
+        'occupants': occupants,
+        'areaM2': areaM2,
+        'hasAc': hasAc,
+        'waterHeaterType': waterHeaterType,
+        'heatingType': heatingType,
+      };
+}
+
+/// One entry of a lookup list (governorates, companies, categories).
+class Lookup {
+  final String code;
+  final String nameEn, nameAr;
+  final int? id; // companyId only
+
+  Lookup(this.code, this.nameEn, this.nameAr, [this.id]);
+
+  String name(String lang) => lang == 'ar' ? nameAr : nameEn;
+}
+
+class Lookups {
+  final List<Lookup> governorates, companies, categories;
+  Lookups(this.governorates, this.companies, this.categories);
+}
