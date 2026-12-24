@@ -62,18 +62,21 @@ class UseBars extends StatelessWidget {
             children: [
               for (var i = 0; i < points.length; i++) ...[
                 if (i > 0) SizedBox(width: gap),
+                // A fixed height: the label may be wider than its bar, but never taller.
                 Expanded(
-                  child: showLabel(i)
-                      ? OverflowBox(
-                          maxWidth: 48,
-                          child: Text(
+                  child: SizedBox(
+                    height: 18,
+                    child: showLabel(i)
+                        ? Text(
                             label(points[i]),
                             textAlign: TextAlign.center,
                             maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.visible,
                             style: const TextStyle(color: AppColors.textMuted, fontSize: 13),
-                          ),
-                        )
-                      : const SizedBox(height: 16),
+                          )
+                        : null,
+                  ),
                 ),
               ],
             ],
@@ -161,7 +164,7 @@ class LegendItem extends StatelessWidget {
       children: [
         Container(width: 16, height: 16, decoration: deco),
         const SizedBox(width: 8),
-        Text(text, style: const TextStyle(color: AppColors.textMuted, fontSize: 14)),
+        Flexible(child: Text(text, style: const TextStyle(color: AppColors.textMuted, fontSize: 14))),
       ],
     );
   }

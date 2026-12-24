@@ -107,10 +107,13 @@ class _Row extends StatelessWidget {
                   )),
             ),
             const SizedBox(width: 12),
-            // Numbers stay left-to-right, also in Arabic.
-            Text(value,
-                textDirection: TextDirection.ltr,
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color)),
+            // Long values (e.g. "Not reached" in Arabic) may wrap; numbers stay left-to-right.
+            Flexible(
+              child: Text(value,
+                  textAlign: TextAlign.end,
+                  textDirection: _hasLetters(value) ? null : TextDirection.ltr,
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color)),
+            ),
           ],
         ),
       );
@@ -124,3 +127,6 @@ class InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => _Row(label, value);
 }
+
+/// True for text like "Not reached"; false for amounts like "−2.000" (only digits, signs and units).
+bool _hasLetters(String s) => RegExp(r'[A-Za-z\u0621-\u064A]{3,}').hasMatch(s.replaceAll('د.أ', ''));
