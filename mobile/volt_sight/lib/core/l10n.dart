@@ -48,6 +48,8 @@ String errorText(BuildContext context, Object error) {
       return l.errMeterNotSimulated;
     case 'INVALID_DATE_RANGE':
       return l.errInvalidDateRange;
+    case 'BILL_NOT_FOUND':
+      return l.errBillNotFound;
   }
   if (error.status == 429) return l.errTooMany;
   if (error.status == 401 && error.message.isEmpty) return l.errSession;

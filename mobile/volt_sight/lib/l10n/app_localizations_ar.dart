@@ -568,7 +568,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get notEnoughForecast => 'أضف بضع قراءات أخرى لرؤية التوقع.';
+  String get notEnoughForecast => 'يظهر التوقع بعد أول 3 أيام من الشهر.';
 
   @override
   String budgetPercent(int percent) {
@@ -741,4 +741,118 @@ class AppLocalizationsAr extends AppLocalizations {
   String demoResult(int count, String from, String to, String avg) {
     return 'تم إنشاء $count قراءة، من $from إلى $to، بمعدل $avg ك.و.س يومياً.';
   }
+
+  @override
+  String get billThisMonth => 'فاتورة هذا الشهر';
+
+  @override
+  String periodUntilToday(String from, String to) {
+    return '$from–$to · حتى اليوم';
+  }
+
+  @override
+  String leftInTier(int tier, int rate) {
+    return ' في الشريحة $tier، ثم $rate فلس لكل ك.و.س';
+  }
+
+  @override
+  String tierLine(int tier, String kwh, int rate) {
+    return 'الشريحة $tier · $kwh ك.و.س × $rate فلس';
+  }
+
+  @override
+  String get energy => 'الطاقة';
+
+  @override
+  String get subsidyDeduction => 'خصم الدعم';
+
+  @override
+  String get ceiling => 'السقف';
+
+  @override
+  String get otherCharges => 'رسوم أخرى';
+
+  @override
+  String get total => 'المجموع';
+
+  @override
+  String get tariff => 'التعرفة';
+
+  @override
+  String tariffName(String name) {
+    return 'التعرفة: $name';
+  }
+
+  @override
+  String get forecast => 'التوقع';
+
+  @override
+  String forecastBy(String amount, String day) {
+    return '$amount حتى $day';
+  }
+
+  @override
+  String get pastBills => 'الفواتير السابقة';
+
+  @override
+  String get billCalculator => 'حاسبة الفاتورة';
+
+  @override
+  String get billCalculatorSub => 'ماذا لو استهلكت أكثر؟';
+
+  @override
+  String get noBillsYear => 'لا توجد فواتير في هذه السنة.';
+
+  @override
+  String get oldBillsTariff =>
+      'تحتفظ الفواتير القديمة بالتعرفة التي كانت سارية في شهرها.';
+
+  @override
+  String get complete => 'مكتملة';
+
+  @override
+  String get notComplete => 'غير مكتملة';
+
+  @override
+  String get completeMonth => 'شهر مكتمل';
+
+  @override
+  String get untilToday => 'حتى اليوم';
+
+  @override
+  String get billForecast => 'توقع';
+
+  @override
+  String get withoutSubsidy => 'بدون دعم';
+
+  @override
+  String get priceCeiling => 'سقف السعر المدعوم';
+
+  @override
+  String get ceilingApplied => 'مطبّق';
+
+  @override
+  String get ceilingNotReached => 'لم يتم الوصول إليه';
+
+  @override
+  String get calculatorSub => 'جرّب أي استهلاك. لا يتم حفظ شيء';
+
+  @override
+  String get kwhInMonth => 'ك.و.س في الشهر';
+
+  @override
+  String get kwhRange => 'من 0 إلى 1,000,000';
+
+  @override
+  String get month => 'الشهر';
+
+  @override
+  String get estimatedBill => 'الفاتورة المقدّرة';
+
+  @override
+  String get ceilingAppliedNote =>
+      'تم تطبيق السقف: لن تدفع أبداً أكثر من السعر غير المدعوم.';
+
+  @override
+  String get errBillNotFound => 'لم يتم العثور على هذه الفاتورة.';
 }

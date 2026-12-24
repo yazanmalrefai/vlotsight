@@ -90,6 +90,14 @@ class BillEstimate {
         otherCharges: asList(j['otherCharges'] ?? const [], OtherCharge.fromJson),
         nextTier: j['nextTier'] == null ? null : NextTier.fromJson(j['nextTier']),
       );
+
+  /// How much the ceiling took off (0 when not applied). The API sends only `ceiling.applied`,
+  /// so it is what is missing between the parts and the total.
+  double get ceilingCutJd {
+    if (!ceilingApplied) return 0;
+    final cut = energyJd - deductionJd + otherChargesJd - totalJd;
+    return cut > 0 ? cut : 0;
+  }
 }
 
 /// One row of GET /bills (history).

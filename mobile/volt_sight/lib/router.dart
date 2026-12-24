@@ -13,6 +13,10 @@ import 'features/auth/screens/privacy_screen.dart';
 import 'features/auth/screens/register_screen.dart';
 import 'features/auth/screens/reset_password_screen.dart';
 import 'features/auth/screens/splash_screen.dart';
+import 'features/bill/screens/bill_calculator_screen.dart';
+import 'features/bill/screens/bill_details_screen.dart';
+import 'features/bill/screens/bill_screen.dart';
+import 'features/bill/screens/past_bills_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/meters/meter_models.dart';
 import 'features/meters/meters_cubit.dart';
@@ -100,6 +104,21 @@ GoRouter buildRouter(AuthCubit auth) {
         builder: (_, state) => DemoHistoryScreen(meterId: int.parse(state.pathParameters['id']!)),
       ),
 
+      // Bills (full-screen).
+      GoRoute(
+        path: '/meters/:id/bills',
+        builder: (_, state) => PastBillsScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/bills/:billId',
+        builder: (_, state) => BillDetailsScreen(billId: int.parse(state.pathParameters['billId']!)),
+      ),
+      GoRoute(
+        path: '/bill-calculator',
+        builder: (_, state) =>
+            BillCalculatorScreen(categoryCode: state.uri.queryParameters['category']),
+      ),
+
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MainShell(shell: shell),
         branches: [
@@ -107,7 +126,9 @@ GoRouter buildRouter(AuthCubit auth) {
             GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           ]),
           _tab('/analytics', (c) => c.l10n.tabAnalytics),
-          _tab('/bill', (c) => c.l10n.tabBill),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/bill', builder: (_, _) => const BillScreen()),
+          ]),
           _tab('/alerts', (c) => c.l10n.tabAlerts),
           _tab('/profile', (c) => c.l10n.tabProfile, signOut: true),
         ],

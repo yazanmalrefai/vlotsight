@@ -569,7 +569,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notEnoughForecast => 'Add a few more readings to see a forecast.';
+  String get notEnoughForecast =>
+      'The forecast appears after the first 3 days of the month.';
 
   @override
   String budgetPercent(int percent) {
@@ -744,4 +745,118 @@ class AppLocalizationsEn extends AppLocalizations {
   String demoResult(int count, String from, String to, String avg) {
     return '$count readings created, $from to $to, about $avg kWh a day.';
   }
+
+  @override
+  String get billThisMonth => 'Bill this month';
+
+  @override
+  String periodUntilToday(String from, String to) {
+    return '$from–$to · until today';
+  }
+
+  @override
+  String leftInTier(int tier, int rate) {
+    return ' in tier $tier, then $rate fils per kWh';
+  }
+
+  @override
+  String tierLine(int tier, String kwh, int rate) {
+    return 'Tier $tier · $kwh kWh × $rate fils';
+  }
+
+  @override
+  String get energy => 'Energy';
+
+  @override
+  String get subsidyDeduction => 'Subsidy deduction';
+
+  @override
+  String get ceiling => 'Ceiling';
+
+  @override
+  String get otherCharges => 'Other charges';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String get tariff => 'Tariff';
+
+  @override
+  String tariffName(String name) {
+    return 'Tariff: $name';
+  }
+
+  @override
+  String get forecast => 'Forecast';
+
+  @override
+  String forecastBy(String amount, String day) {
+    return '$amount by $day';
+  }
+
+  @override
+  String get pastBills => 'Past bills';
+
+  @override
+  String get billCalculator => 'Bill calculator';
+
+  @override
+  String get billCalculatorSub => 'What if I use more?';
+
+  @override
+  String get noBillsYear => 'No bills in this year.';
+
+  @override
+  String get oldBillsTariff =>
+      'Old bills keep the tariff that was in force in their month.';
+
+  @override
+  String get complete => 'Complete';
+
+  @override
+  String get notComplete => 'Not complete';
+
+  @override
+  String get completeMonth => 'complete month';
+
+  @override
+  String get untilToday => 'until today';
+
+  @override
+  String get billForecast => 'forecast';
+
+  @override
+  String get withoutSubsidy => 'Without subsidy';
+
+  @override
+  String get priceCeiling => 'Subsidized price ceiling';
+
+  @override
+  String get ceilingApplied => 'Applied';
+
+  @override
+  String get ceilingNotReached => 'Not reached';
+
+  @override
+  String get calculatorSub => 'Try any use. Nothing is saved';
+
+  @override
+  String get kwhInMonth => 'kWh in the month';
+
+  @override
+  String get kwhRange => '0 to 1,000,000';
+
+  @override
+  String get month => 'Month';
+
+  @override
+  String get estimatedBill => 'Estimated bill';
+
+  @override
+  String get ceilingAppliedNote =>
+      'Ceiling applied: you never pay more than the non-subsidized price.';
+
+  @override
+  String get errBillNotFound => 'This bill was not found.';
 }

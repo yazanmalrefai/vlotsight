@@ -10,6 +10,7 @@ import 'core/l10n.dart';
 import 'core/storage.dart';
 import 'core/theme.dart';
 import 'features/auth/auth_cubit.dart';
+import 'features/bill/bill_api.dart';
 import 'features/meters/meters_api.dart';
 import 'features/meters/meters_cubit.dart';
 import 'features/readings/readings_api.dart';
@@ -71,6 +72,7 @@ class _VoltSightAppState extends State<VoltSightApp> {
         RepositoryProvider.value(value: widget.storage),
         RepositoryProvider.value(value: widget.metersApi),
         RepositoryProvider(create: (_) => ReadingsApi(widget.api)),
+        RepositoryProvider(create: (_) => BillApi(widget.api)),
       ],
       child: MultiBlocProvider(
         providers: [

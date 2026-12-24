@@ -1115,7 +1115,7 @@ abstract class AppLocalizations {
   /// No description provided for @notEnoughForecast.
   ///
   /// In en, this message translates to:
-  /// **'Add a few more readings to see a forecast.'**
+  /// **'The forecast appears after the first 3 days of the month.'**
   String get notEnoughForecast;
 
   /// No description provided for @budgetPercent.
@@ -1435,6 +1435,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} readings created, {from} to {to}, about {avg} kWh a day.'**
   String demoResult(int count, String from, String to, String avg);
+
+  /// No description provided for @billThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill this month'**
+  String get billThisMonth;
+
+  /// No description provided for @periodUntilToday.
+  ///
+  /// In en, this message translates to:
+  /// **'{from}–{to} · until today'**
+  String periodUntilToday(String from, String to);
+
+  /// No description provided for @leftInTier.
+  ///
+  /// In en, this message translates to:
+  /// **' in tier {tier}, then {rate} fils per kWh'**
+  String leftInTier(int tier, int rate);
+
+  /// No description provided for @tierLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {tier} · {kwh} kWh × {rate} fils'**
+  String tierLine(int tier, String kwh, int rate);
+
+  /// No description provided for @energy.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy'**
+  String get energy;
+
+  /// No description provided for @subsidyDeduction.
+  ///
+  /// In en, this message translates to:
+  /// **'Subsidy deduction'**
+  String get subsidyDeduction;
+
+  /// No description provided for @ceiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Ceiling'**
+  String get ceiling;
+
+  /// No description provided for @otherCharges.
+  ///
+  /// In en, this message translates to:
+  /// **'Other charges'**
+  String get otherCharges;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @tariff.
+  ///
+  /// In en, this message translates to:
+  /// **'Tariff'**
+  String get tariff;
+
+  /// No description provided for @tariffName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tariff: {name}'**
+  String tariffName(String name);
+
+  /// No description provided for @forecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast'**
+  String get forecast;
+
+  /// No description provided for @forecastBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} by {day}'**
+  String forecastBy(String amount, String day);
+
+  /// No description provided for @pastBills.
+  ///
+  /// In en, this message translates to:
+  /// **'Past bills'**
+  String get pastBills;
+
+  /// No description provided for @billCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill calculator'**
+  String get billCalculator;
+
+  /// No description provided for @billCalculatorSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What if I use more?'**
+  String get billCalculatorSub;
+
+  /// No description provided for @noBillsYear.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills in this year.'**
+  String get noBillsYear;
+
+  /// No description provided for @oldBillsTariff.
+  ///
+  /// In en, this message translates to:
+  /// **'Old bills keep the tariff that was in force in their month.'**
+  String get oldBillsTariff;
+
+  /// No description provided for @complete.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get complete;
+
+  /// No description provided for @notComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Not complete'**
+  String get notComplete;
+
+  /// No description provided for @completeMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'complete month'**
+  String get completeMonth;
+
+  /// No description provided for @untilToday.
+  ///
+  /// In en, this message translates to:
+  /// **'until today'**
+  String get untilToday;
+
+  /// No description provided for @billForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'forecast'**
+  String get billForecast;
+
+  /// No description provided for @withoutSubsidy.
+  ///
+  /// In en, this message translates to:
+  /// **'Without subsidy'**
+  String get withoutSubsidy;
+
+  /// No description provided for @priceCeiling.
+  ///
+  /// In en, this message translates to:
+  /// **'Subsidized price ceiling'**
+  String get priceCeiling;
+
+  /// No description provided for @ceilingApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get ceilingApplied;
+
+  /// No description provided for @ceilingNotReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reached'**
+  String get ceilingNotReached;
+
+  /// No description provided for @calculatorSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Try any use. Nothing is saved'**
+  String get calculatorSub;
+
+  /// No description provided for @kwhInMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'kWh in the month'**
+  String get kwhInMonth;
+
+  /// No description provided for @kwhRange.
+  ///
+  /// In en, this message translates to:
+  /// **'0 to 1,000,000'**
+  String get kwhRange;
+
+  /// No description provided for @month.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get month;
+
+  /// No description provided for @estimatedBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated bill'**
+  String get estimatedBill;
+
+  /// No description provided for @ceilingAppliedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Ceiling applied: you never pay more than the non-subsidized price.'**
+  String get ceilingAppliedNote;
+
+  /// No description provided for @errBillNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill was not found.'**
+  String get errBillNotFound;
 }
 
 class _AppLocalizationsDelegate
