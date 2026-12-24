@@ -1,0 +1,6 @@
+# Python environment (rebuild with: pip install -r requirements.txt)
+.venv/
+__pycache__/
+
+# Dataset and the CSV files made from it (download it again, see README)
+data/
