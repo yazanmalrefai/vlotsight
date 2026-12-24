@@ -64,6 +64,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String tierOnly(int tier) {
+    return 'الشريحة $tier';
+  }
+
+  @override
   String get onb3Title => 'تنبيه في الوقت المناسب';
 
   @override
@@ -298,4 +303,309 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get signOut => 'تسجيل الخروج';
+
+  @override
+  String goodMorning(String name) {
+    return 'صباح الخير، $name';
+  }
+
+  @override
+  String goodAfternoon(String name) {
+    return 'نهارك سعيد، $name';
+  }
+
+  @override
+  String goodEvening(String name) {
+    return 'مساء الخير، $name';
+  }
+
+  @override
+  String get myMeters => 'عداداتي';
+
+  @override
+  String metersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عداد',
+      few: '$count عدادات',
+      two: 'عدادان',
+      one: 'عداد واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addMeterTitle => 'إضافة عداد';
+
+  @override
+  String get addMeter => 'إضافة العداد';
+
+  @override
+  String get meterNumber => 'رقم العداد';
+
+  @override
+  String get company => 'شركة التوزيع';
+
+  @override
+  String get governorate => 'المحافظة';
+
+  @override
+  String get category => 'الفئة';
+
+  @override
+  String get nicknameOptional => 'اسم مختصر (اختياري)';
+
+  @override
+  String get demoMeter => 'عداد تجريبي';
+
+  @override
+  String get demoMeterSub => 'يمكنه توليد قراءات تجريبية';
+
+  @override
+  String get meterNumberHint => 'الرقم مطبوع على عدادك وعلى الفاتورة الورقية.';
+
+  @override
+  String get catSubsidized => 'مدعوم';
+
+  @override
+  String get catNonSubsidized => 'غير مدعوم';
+
+  @override
+  String get catService => 'عداد خدمات';
+
+  @override
+  String get catSubsidizedShort => 'مدعوم';
+
+  @override
+  String get catNonSubsidizedShort => 'غير مدعوم';
+
+  @override
+  String get catServiceShort => 'خدمات';
+
+  @override
+  String get companyJEPCO => 'شركة الكهرباء الأردنية';
+
+  @override
+  String get companyIDECO => 'شركة كهرباء محافظة إربد';
+
+  @override
+  String get companyEDCO => 'شركة توزيع الكهرباء';
+
+  @override
+  String get selected => 'المحدد';
+
+  @override
+  String get demo => 'تجريبي';
+
+  @override
+  String get lastReading => 'آخر قراءة';
+
+  @override
+  String get noReadingYet => 'لا توجد قراءة بعد';
+
+  @override
+  String get holdToEdit => 'اضغط مطولاً على العداد لتعديله.';
+
+  @override
+  String get meterAddedTitle => 'تمت إضافة العداد';
+
+  @override
+  String get meterAddedBody => 'عدادك جاهز. أضف أول قراءة لتبدأ المتابعة.';
+
+  @override
+  String get enterFirstReading => 'إدخال أول قراءة';
+
+  @override
+  String get householdProfile => 'بيانات المنزل';
+
+  @override
+  String get householdProfileSub => 'الأفراد، المساحة، المكيف والتدفئة';
+
+  @override
+  String get goHome => 'الذهاب للرئيسية';
+
+  @override
+  String get savedNonSubsidizedTitle => 'تم الحفظ كغير مدعوم';
+
+  @override
+  String get savedNonSubsidizedBody =>
+      'لديك عداد مدعوم مسبقاً. يمكن لكل حساب امتلاك عداد مدعوم واحد فقط، لذلك تم حفظ هذا العداد كغير مدعوم.';
+
+  @override
+  String get ok => 'حسناً';
+
+  @override
+  String get editThisMeter => 'تعديل هذا العداد';
+
+  @override
+  String get editMeter => 'تعديل العداد';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get saved => 'تم الحفظ';
+
+  @override
+  String get deleteMeter => 'حذف العداد';
+
+  @override
+  String deleteMeterTitle(String name) {
+    return 'حذف $name؟';
+  }
+
+  @override
+  String get deleteMeterBody =>
+      'سيتم حذف قراءاته وفواتيره وقواعد التنبيه والتنبيهات والأجهزة أيضاً. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get keepMeter => 'الإبقاء على العداد';
+
+  @override
+  String householdSubtitle(String name) {
+    return '$name · كل الحقول اختيارية';
+  }
+
+  @override
+  String get people => 'عدد الأفراد';
+
+  @override
+  String get area => 'المساحة (م²)';
+
+  @override
+  String get airConditioning => 'التكييف';
+
+  @override
+  String get airConditioningSub => 'هل لديك مكيف؟';
+
+  @override
+  String get waterHeater => 'سخان المياه';
+
+  @override
+  String get heating => 'التدفئة';
+
+  @override
+  String get typeElectric => 'كهربائي';
+
+  @override
+  String get typeSolar => 'شمسي';
+
+  @override
+  String get typeGas => 'غاز';
+
+  @override
+  String get typeDiesel => 'ديزل';
+
+  @override
+  String get typeNone => 'لا يوجد';
+
+  @override
+  String get householdNote => 'الحقول التي تتركها فارغة تُمسح عند الحفظ.';
+
+  @override
+  String get saveProfile => 'حفظ البيانات';
+
+  @override
+  String get vWholeNumber => 'أدخل عدداً صحيحاً، 1 أو أكثر';
+
+  @override
+  String get vPositiveNumber => 'أدخل رقماً أكبر من 0';
+
+  @override
+  String get addFirstMeterTitle => 'أضف عدادك الأول';
+
+  @override
+  String get addFirstMeterBody =>
+      'يحتاج Voltsight رقم عدادك والشركة والفئة لتقدير فاتورتك.';
+
+  @override
+  String get tryDemoMeter => 'جرّب عداداً تجريبياً';
+
+  @override
+  String get billSoFar => 'الفاتورة حتى الآن هذا الشهر';
+
+  @override
+  String kwhLeft(String kwh) {
+    return 'بقي $kwh ك.و.س';
+  }
+
+  @override
+  String beforeRate(String rate) {
+    return ' قبل $rate فلس لكل ك.و.س';
+  }
+
+  @override
+  String get highestTier => 'أنت في أعلى شريحة';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String dayLabel(String date) {
+    return 'آخر يوم · $date';
+  }
+
+  @override
+  String kwhThisMonth(String kwh) {
+    return '$kwh ك.و.س هذا الشهر';
+  }
+
+  @override
+  String get lastMonth => 'الشهر الماضي';
+
+  @override
+  String get noDataYet => 'لا توجد بيانات بعد';
+
+  @override
+  String get monthEndForecast => 'توقع نهاية الشهر';
+
+  @override
+  String forecastRange(String low, String high) {
+    return 'النطاق $low – $high';
+  }
+
+  @override
+  String get notEnoughForecast => 'أضف بضع قراءات أخرى لرؤية التوقع.';
+
+  @override
+  String budgetPercent(int percent) {
+    return 'الميزانية $percent%';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return 'التوقع أعلى من ميزانيتك بـ $amount';
+  }
+
+  @override
+  String get budgetOk => 'التوقع ضمن ميزانيتك';
+
+  @override
+  String get addReading => 'إضافة قراءة';
+
+  @override
+  String get disclaimer => 'تقدير – ليست فاتورة رسمية';
+
+  @override
+  String get noTariffTitle => 'لا يمكن حساب الفاتورة بعد';
+
+  @override
+  String get noTariffBody =>
+      'لا توجد تعرفة سارية لهذا الشهر بعد. قراءاتك محفوظة.';
+
+  @override
+  String get errMeterNumberTaken => 'رقم العداد هذا مسجل مسبقاً لهذه الشركة.';
+
+  @override
+  String get errSubsidizedExists => 'لديك عداد مدعوم مسبقاً.';
+
+  @override
+  String get errInvalidReference => 'شركة أو محافظة أو فئة غير معروفة.';
+
+  @override
+  String get errMeterNotFound => 'هذا العداد لم يعد موجوداً.';
+
+  @override
+  String get errNoTariff => 'لا يمكن حساب الفاتورة بعد.';
 }

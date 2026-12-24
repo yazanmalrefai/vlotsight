@@ -239,3 +239,192 @@ void showSnack(BuildContext context, String message) {
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
 }
+
+/// Small rounded square with an icon, used at the start of list cards.
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key, this.color = AppColors.slate});
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 48,
+        height: 48,
+        decoration:
+            BoxDecoration(color: AppColors.cardRaised, borderRadius: BorderRadius.circular(14)),
+        child: Icon(icon, color: color),
+      );
+}
+
+/// Card with icon, title, subtitle and a switch (demo meter, air conditioning).
+class ToggleCard extends StatelessWidget {
+  const ToggleCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title, subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => AppCard(
+        child: Row(
+          children: [
+            IconTile(icon),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+                  Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 15)),
+                ],
+              ),
+            ),
+            Switch(
+              value: value,
+              onChanged: onChanged,
+              activeThumbColor: Colors.black,
+              activeTrackColor: AppColors.amber,
+            ),
+          ],
+        ),
+      );
+}
+
+/// Card with icon tile, title, subtitle and chevron.
+class ListCard extends StatelessWidget {
+  const ListCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.onTap,
+    this.iconColor = AppColors.slate,
+    this.titleColor,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback? onTap;
+  final Color iconColor;
+  final Color? titleColor;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: AppColors.card,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                IconTile(icon, color: iconColor),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.w700, color: titleColor)),
+                      if (subtitle != null)
+                        Text(subtitle!,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 15)),
+                    ],
+                  ),
+                ),
+                if (onTap != null)
+                  Icon(context.isRtl ? Icons.chevron_left : Icons.chevron_right,
+                      color: AppColors.textMuted),
+              ],
+            ),
+          ),
+        ),
+      );
+}
+
+/// A row of pill chips where one (or none) can be chosen. Tap the chosen one again to clear it.
+class ChoiceChips<T> extends StatelessWidget {
+  const ChoiceChips({super.key, required this.options, required this.selected, required this.onChanged});
+
+  final Map<T, String> options;
+  final T? selected;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final e in options.entries)
+            GestureDetector(
+              onTap: () => onChanged(e.key == selected ? null : e.key),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.card,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: e.key == selected ? AppColors.amber : AppColors.border,
+                    width: e.key == selected ? 1.5 : 1,
+                  ),
+                ),
+                child: Text(e.value,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: e.key == selected ? AppColors.amber : AppColors.textMuted,
+                    )),
+              ),
+            ),
+        ],
+      );
+}
+
+/// "Estimate – not an official bill": must stay visible on every bill and forecast screen.
+class Disclaimer extends StatelessWidget {
+  const Disclaimer({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.textMuted),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(context.l10n.disclaimer,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 15)),
+          ),
+        ],
+      );
+}
+
+/// A big number with a small grey unit after it, e.g. "4.425 JD".
+class ValueUnit extends StatelessWidget {
+  const ValueUnit(this.value, this.unit, {super.key, this.size = 28});
+  final String value, unit;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Text.rich(
+        TextSpan(children: [
+          TextSpan(text: value, style: TextStyle(fontSize: size, fontWeight: FontWeight.w800)),
+          TextSpan(
+              text: ' $unit',
+              style: TextStyle(fontSize: size * 0.5, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
+        ]),
+      );
+}

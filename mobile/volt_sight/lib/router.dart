@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/l10n.dart';
@@ -12,6 +13,13 @@ import 'features/auth/screens/privacy_screen.dart';
 import 'features/auth/screens/register_screen.dart';
 import 'features/auth/screens/reset_password_screen.dart';
 import 'features/auth/screens/splash_screen.dart';
+import 'features/home/home_screen.dart';
+import 'features/meters/meter_models.dart';
+import 'features/meters/meters_cubit.dart';
+import 'features/meters/screens/household_screen.dart';
+import 'features/meters/screens/meter_added_screen.dart';
+import 'features/meters/screens/meter_form_screen.dart';
+import 'features/meters/screens/my_meters_screen.dart';
 import 'features/shell/main_shell.dart';
 
 /// Screens you can open without being logged in.
@@ -53,10 +61,36 @@ GoRouter buildRouter(AuthCubit auth) {
         builder: (_, state) => ForgotPasswordScreen(initialEmail: state.extra as String?),
       ),
       GoRoute(path: '/reset-password', builder: (_, _) => const ResetPasswordScreen()),
+
+      // Meters (full-screen, without the bottom bar).
+      GoRoute(path: '/meters', builder: (_, _) => const MyMetersScreen()),
+      GoRoute(
+        path: '/meters/add',
+        builder: (_, state) => MeterFormScreen(demo: state.uri.queryParameters['demo'] == '1'),
+      ),
+      GoRoute(
+        path: '/meters/added',
+        builder: (_, state) => MeterAddedScreen(created: state.extra! as MeterCreated),
+      ),
+      GoRoute(
+        path: '/meters/:id/edit',
+        builder: (context, state) {
+          final id = int.parse(state.pathParameters['id']!);
+          final meters = context.read<MetersCubit>().state.meters.where((m) => m.meterId == id);
+          return meters.isEmpty ? const _NotFound() : MeterFormScreen(meter: meters.first);
+        },
+      ),
+      GoRoute(
+        path: '/meters/:id/household',
+        builder: (_, state) => HouseholdScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MainShell(shell: shell),
         branches: [
-          _tab('/home', (c) => c.l10n.tabHome),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+          ]),
           _tab('/analytics', (c) => c.l10n.tabAnalytics),
           _tab('/bill', (c) => c.l10n.tabBill),
           _tab('/alerts', (c) => c.l10n.tabAlerts),
@@ -87,4 +121,15 @@ class _StreamListenable extends ChangeNotifier {
     _sub.cancel();
     super.dispose();
   }
+}
+
+/// Shown if a meter link points to a meter that no longer exists.
+class _NotFound extends StatelessWidget {
+  const _NotFound();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(context.l10n.errMeterNotFound)),
+      );
 }

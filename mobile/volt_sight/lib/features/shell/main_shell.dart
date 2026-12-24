@@ -5,15 +5,29 @@ import 'package:go_router/go_router.dart';
 import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../auth/auth_cubit.dart';
+import '../meters/meters_cubit.dart';
 
 /// Bottom navigation with the 5 tabs: Home, Analytics, Bill, Alerts, Profile.
-class MainShell extends StatelessWidget {
+/// Opens right after login, so this is where the user's meters are loaded.
+class MainShell extends StatefulWidget {
   const MainShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
 
   @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends State<MainShell> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<MetersCubit>().load();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final shell = widget.shell;
     return Scaffold(
       body: shell,
       bottomNavigationBar: DecoratedBox(
