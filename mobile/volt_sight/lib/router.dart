@@ -5,6 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/l10n.dart';
+import 'features/alerts/alert_models.dart';
+import 'features/alerts/screens/alert_rules_screen.dart';
+import 'features/alerts/screens/alerts_screen.dart';
+import 'features/alerts/screens/rule_form_screen.dart';
 import 'features/analytics/screens/analytics_screen.dart';
 import 'features/analytics/screens/forecast_screen.dart';
 import 'features/auth/auth_cubit.dart';
@@ -111,6 +115,23 @@ GoRouter buildRouter(AuthCubit auth) {
         builder: (_, state) => ForecastScreen(meterId: int.parse(state.pathParameters['id']!)),
       ),
 
+      // Alert rules (full-screen).
+      GoRoute(
+        path: '/meters/:id/alert-rules',
+        builder: (_, state) => AlertRulesScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/alert-rules/add',
+        builder: (_, state) => RuleFormScreen(
+          meterId: int.parse(state.pathParameters['id']!),
+          types: state.extra as List<String>? ?? ruleTypes,
+        ),
+      ),
+      GoRoute(
+        path: '/alert-rules/edit',
+        builder: (_, state) => RuleFormScreen(rule: state.extra! as AlertRule),
+      ),
+
       // Bills (full-screen).
       GoRoute(
         path: '/meters/:id/bills',
@@ -138,7 +159,9 @@ GoRouter buildRouter(AuthCubit auth) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/bill', builder: (_, _) => const BillScreen()),
           ]),
-          _tab('/alerts', (c) => c.l10n.tabAlerts),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/alerts', builder: (_, _) => const AlertsScreen()),
+          ]),
           _tab('/profile', (c) => c.l10n.tabProfile, signOut: true),
         ],
       ),

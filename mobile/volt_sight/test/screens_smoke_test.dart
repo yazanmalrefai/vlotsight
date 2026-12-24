@@ -7,6 +7,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:volt_sight/core/api/api_client.dart';
 import 'package:volt_sight/core/storage.dart';
+import 'package:volt_sight/features/alerts/alert_models.dart';
+import 'package:volt_sight/features/alerts/alerts_api.dart';
+import 'package:volt_sight/features/alerts/screens/alert_rules_screen.dart';
+import 'package:volt_sight/features/alerts/screens/alerts_screen.dart';
+import 'package:volt_sight/features/alerts/screens/rule_form_screen.dart';
+import 'package:volt_sight/features/alerts/unread_cubit.dart';
 import 'package:volt_sight/features/analytics/analytics_api.dart';
 import 'package:volt_sight/features/analytics/screens/analytics_screen.dart';
 import 'package:volt_sight/features/analytics/screens/forecast_screen.dart';
@@ -117,6 +123,36 @@ dynamic _answer(String path, Map<String, dynamic>? query) {
       'disclaimer': 'Estimate – not an official bill',
     };
   }
+  if (path.endsWith('/unread-count')) return {'count': 2};
+  if (path.endsWith('/alert-rules')) {
+    return [
+      {'ruleId': 7, 'meterId': 1, 'ruleType': 'BUDGET_JD', 'thresholdValue': 12.0, 'isActive': true},
+      {'ruleId': 8, 'meterId': 1, 'ruleType': 'KWH_LIMIT', 'thresholdValue': 300.0, 'isActive': false},
+    ];
+  }
+  if (path == '/api/notifications') {
+    return {
+      'items': [
+        {'notificationId': 140, 'alertId': 91, 'meterId': 1, 'meterNickname': 'Home', 'alertType': 'TIER_WARNING',
+          'title': 'Only 19.4 kWh left before the next tier', 'body': 'Home (12/2026): 280.6 kWh used so far.',
+          'isRead': false, 'createdAt': DateTime.now().toUtc().toIso8601String()},
+        {'notificationId': 139, 'alertId': 90, 'meterId': 1, 'meterNickname': null, 'alertType': 'OLD_TYPE',
+          'title': 'Something', 'body': '', 'isRead': true, 'createdAt': '2026-11-28T10:00:00+00:00'},
+      ],
+      'page': 1, 'pageSize': 50, 'totalCount': 2,
+    };
+  }
+  if (path == '/api/alerts') {
+    return {
+      'items': [
+        {'alertId': 91, 'ruleId': 8, 'meterId': 1, 'alertType': 'BUDGET_FORECAST', 'observedValue': 13.18,
+          'expectedValue': 12.0, 'message': 'Your bill may pass your budget', 'triggeredAt': '2026-12-13T16:30:05+00:00'},
+        {'alertId': 90, 'ruleId': null, 'meterId': 1, 'alertType': 'OLD_TYPE', 'observedValue': 5.0,
+          'expectedValue': null, 'message': 'Demo alert', 'triggeredAt': '2026-12-01T16:30:05+00:00'},
+      ],
+      'page': 1, 'pageSize': 50, 'totalCount': 2,
+    };
+  }
   throw StateError('no sample for $path');
 }
 
@@ -170,9 +206,13 @@ Future<void> _show(WidgetTester tester, Widget screen, String lang) async {
       RepositoryProvider(create: (_) => BillApi(client)),
       RepositoryProvider(create: (_) => AnalyticsApi(client)),
       RepositoryProvider(create: (_) => ReadingsApi(client)),
+      RepositoryProvider(create: (_) => AlertsApi(client)),
     ],
-    child: BlocProvider<MetersCubit>(
-      create: (_) => _Meters(),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider<MetersCubit>(create: (_) => _Meters()),
+        BlocProvider(create: (c) => UnreadCubit(c.read<AlertsApi>())..refresh()),
+      ],
       child: MaterialApp(
         locale: Locale(lang),
         supportedLocales: AppLocalizations.supportedLocales,
@@ -212,6 +252,17 @@ void main() {
         expect(tester.takeException(), isNull, reason: 'tab $tab');
       }
       await _show(tester, const ForecastScreen(meterId: 1), lang);
+    });
+
+    testWidgets('alert screens lay out ($lang)', (tester) async {
+      await _show(tester, const AlertsScreen(), lang);
+      await tester.tap(find.text(lang == 'ar' ? 'السجل' : 'History'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull, reason: 'history');
+      await _show(tester, const AlertRulesScreen(meterId: 1), lang);
+      await _show(tester, const RuleFormScreen(meterId: 1, types: ruleTypes), lang);
+      await _show(tester, RuleFormScreen(rule: AlertRule(7, 1, 'TIER_WARNING', 20, true)), lang);
     });
   }
 }

@@ -1017,4 +1017,174 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get completeDays => 'أيام مكتملة';
+
+  @override
+  String get ruleBudget => 'الميزانية الشهرية';
+
+  @override
+  String get ruleTier => 'تنبيه الشريحة التالية';
+
+  @override
+  String get ruleAboveForecast => 'أعلى من التوقع';
+
+  @override
+  String get ruleKwhLimit => 'حد الكيلوواط الشهري';
+
+  @override
+  String get ruleBudgetDesc =>
+      'ينبّهك عندما قد تتجاوز الفاتورة ميزانيتك بالدينار';
+
+  @override
+  String get ruleTierDesc => 'ينبّهك قبل الشريحة التالية الأغلى ببضع ك.و.س';
+
+  @override
+  String get ruleAboveForecastDesc =>
+      'ينبّهك عندما تستهلك أكثر مما توقعه التطبيق';
+
+  @override
+  String get ruleKwhLimitDesc => 'ينبّهك عندما يتجاوز الشهر حد الكيلوواط';
+
+  @override
+  String kwhBeforeTier(String kwh) {
+    return '$kwh ك.و.س قبل الشريحة';
+  }
+
+  @override
+  String get fromDay11 => 'من اليوم 11 على الأقل';
+
+  @override
+  String get paused => 'متوقف';
+
+  @override
+  String get justNow => 'الآن';
+
+  @override
+  String minutesAgo(int n) {
+    return '$n د';
+  }
+
+  @override
+  String hoursAgo(int n) {
+    return '$n س';
+  }
+
+  @override
+  String daysAgo(int n) {
+    return '$n ي';
+  }
+
+  @override
+  String newCount(int n) {
+    return '$n جديد';
+  }
+
+  @override
+  String get noNew => 'لا جديد';
+
+  @override
+  String get markAllRead => 'تعليم الكل كمقروء';
+
+  @override
+  String get all => 'الكل';
+
+  @override
+  String get unread => 'غير المقروءة';
+
+  @override
+  String get history => 'السجل';
+
+  @override
+  String get alertRules => 'قواعد التنبيه';
+
+  @override
+  String get alertRulesSub => 'اختر متى ننبّهك';
+
+  @override
+  String get noUnread => 'لا توجد إشعارات غير مقروءة.';
+
+  @override
+  String get noNotifications =>
+      'لا توجد إشعارات بعد. أضف قواعد تنبيه وسننبّهك هنا.';
+
+  @override
+  String get noAlerts => 'لا توجد تنبيهات بعد.';
+
+  @override
+  String get allMeters => 'كل العدادات';
+
+  @override
+  String measured(String value) {
+    return 'القيمة $value';
+  }
+
+  @override
+  String measuredVsLimit(String value, String limit) {
+    return 'القيمة $value · الحد $limit';
+  }
+
+  @override
+  String get noRules => 'لا توجد قواعد بعد. أضف قاعدة لتصلك التنبيهات.';
+
+  @override
+  String get rulesOncePerMonth =>
+      'كل قاعدة تنبّه مرة واحدة في الشهر. يمكن أن تنبّه مرة أخرى إذا غيّرت الحد أو وصلت إلى شريحة جديدة.';
+
+  @override
+  String get checkedAfterReading => 'تُفحص بعد كل قراءة';
+
+  @override
+  String get addRule => 'إضافة قاعدة';
+
+  @override
+  String get addRuleSub => 'تُفحص عند القراءة التالية';
+
+  @override
+  String get editRuleSub => 'غيّر الحد أو أوقف القاعدة';
+
+  @override
+  String get limit => 'الحد';
+
+  @override
+  String get limitInvalid => 'أدخل حداً أكبر من 0.';
+
+  @override
+  String get tierLimitHelp =>
+      'ننبّهك عندما يبقى هذا العدد من ك.و.س أو أقل في الشريحة.';
+
+  @override
+  String get aboveForecastHelp =>
+      'لا تحتاج إلى حد. تبدأ المقارنة بعد 7 أيام من أول توقع في الشهر، لذلك يصل هذا التنبيه في اليوم 11 على الأقل.';
+
+  @override
+  String get ruleActive => 'فعّالة';
+
+  @override
+  String get ruleActiveOn => 'تصلك تنبيهات هذه القاعدة';
+
+  @override
+  String get ruleActiveOff => 'متوقفة: لا تنبيهات، والتنبيهات القديمة محفوظة';
+
+  @override
+  String get deleteRule => 'حذف القاعدة';
+
+  @override
+  String get deleteRuleTitle => 'حذف هذه القاعدة؟';
+
+  @override
+  String get deleteRuleBody =>
+      'تُحذف تنبيهاتها وإشعاراتها أيضاً. للاحتفاظ بها، أوقف القاعدة بدلاً من حذفها.';
+
+  @override
+  String get deleteRuleNote =>
+      'الحذف يحذف تنبيهات هذه القاعدة أيضاً. الإيقاف يحتفظ بها.';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String get errRuleExists =>
+      'لدى هذا العداد هذه القاعدة بالفعل. عدّلها بدلاً من ذلك.';
 }

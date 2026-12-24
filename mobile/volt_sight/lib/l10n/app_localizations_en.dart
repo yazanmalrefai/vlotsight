@@ -1021,4 +1021,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get completeDays => 'complete days';
+
+  @override
+  String get ruleBudget => 'Monthly budget';
+
+  @override
+  String get ruleTier => 'Next tier warning';
+
+  @override
+  String get ruleAboveForecast => 'Above forecast';
+
+  @override
+  String get ruleKwhLimit => 'Monthly kWh limit';
+
+  @override
+  String get ruleBudgetDesc => 'Warns when the bill may pass your budget in JD';
+
+  @override
+  String get ruleTierDesc =>
+      'Warns a few kWh before the next, more expensive tier';
+
+  @override
+  String get ruleAboveForecastDesc =>
+      'Warns when you use more than the forecast expected';
+
+  @override
+  String get ruleKwhLimitDesc => 'Warns when the month passes your kWh limit';
+
+  @override
+  String kwhBeforeTier(String kwh) {
+    return '$kwh kWh before the tier';
+  }
+
+  @override
+  String get fromDay11 => 'From day 11 at the earliest';
+
+  @override
+  String get paused => 'paused';
+
+  @override
+  String get justNow => 'now';
+
+  @override
+  String minutesAgo(int n) {
+    return '${n}m';
+  }
+
+  @override
+  String hoursAgo(int n) {
+    return '${n}h';
+  }
+
+  @override
+  String daysAgo(int n) {
+    return '${n}d';
+  }
+
+  @override
+  String newCount(int n) {
+    return '$n new';
+  }
+
+  @override
+  String get noNew => 'Nothing new';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get unread => 'Unread';
+
+  @override
+  String get history => 'History';
+
+  @override
+  String get alertRules => 'Alert rules';
+
+  @override
+  String get alertRulesSub => 'Choose when we warn you';
+
+  @override
+  String get noUnread => 'No unread notifications.';
+
+  @override
+  String get noNotifications =>
+      'No notifications yet. Add alert rules and we will warn you here.';
+
+  @override
+  String get noAlerts => 'No alerts yet.';
+
+  @override
+  String get allMeters => 'All meters';
+
+  @override
+  String measured(String value) {
+    return 'Measured $value';
+  }
+
+  @override
+  String measuredVsLimit(String value, String limit) {
+    return 'Measured $value · limit $limit';
+  }
+
+  @override
+  String get noRules => 'No rules yet. Add one to get a warning.';
+
+  @override
+  String get rulesOncePerMonth =>
+      'Each rule warns once a month. It can warn again if you change the limit or reach a new tier.';
+
+  @override
+  String get checkedAfterReading => 'checked after every reading';
+
+  @override
+  String get addRule => 'Add rule';
+
+  @override
+  String get addRuleSub => 'Checked at the next reading';
+
+  @override
+  String get editRuleSub => 'Change the limit or pause the rule';
+
+  @override
+  String get limit => 'Limit';
+
+  @override
+  String get limitInvalid => 'Enter a limit above 0.';
+
+  @override
+  String get tierLimitHelp =>
+      'Warn when this many kWh or fewer are left in the tier.';
+
+  @override
+  String get aboveForecastHelp =>
+      'No limit needed. The comparison starts 7 days after the first forecast of the month, so this comes on day 11 at the earliest.';
+
+  @override
+  String get ruleActive => 'Active';
+
+  @override
+  String get ruleActiveOn => 'You get warnings from this rule';
+
+  @override
+  String get ruleActiveOff => 'Paused: no warnings, old alerts are kept';
+
+  @override
+  String get deleteRule => 'Delete rule';
+
+  @override
+  String get deleteRuleTitle => 'Delete this rule?';
+
+  @override
+  String get deleteRuleBody =>
+      'Its alerts and notifications are deleted too. To keep them, pause the rule instead.';
+
+  @override
+  String get deleteRuleNote =>
+      'Deleting also deletes the alerts of this rule. Pausing keeps them.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get errRuleExists =>
+      'This meter already has this rule. Edit it instead.';
 }

@@ -1915,6 +1915,300 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'complete days'**
   String get completeDays;
+
+  /// No description provided for @ruleBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget'**
+  String get ruleBudget;
+
+  /// No description provided for @ruleTier.
+  ///
+  /// In en, this message translates to:
+  /// **'Next tier warning'**
+  String get ruleTier;
+
+  /// No description provided for @ruleAboveForecast.
+  ///
+  /// In en, this message translates to:
+  /// **'Above forecast'**
+  String get ruleAboveForecast;
+
+  /// No description provided for @ruleKwhLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly kWh limit'**
+  String get ruleKwhLimit;
+
+  /// No description provided for @ruleBudgetDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warns when the bill may pass your budget in JD'**
+  String get ruleBudgetDesc;
+
+  /// No description provided for @ruleTierDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warns a few kWh before the next, more expensive tier'**
+  String get ruleTierDesc;
+
+  /// No description provided for @ruleAboveForecastDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warns when you use more than the forecast expected'**
+  String get ruleAboveForecastDesc;
+
+  /// No description provided for @ruleKwhLimitDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Warns when the month passes your kWh limit'**
+  String get ruleKwhLimitDesc;
+
+  /// No description provided for @kwhBeforeTier.
+  ///
+  /// In en, this message translates to:
+  /// **'{kwh} kWh before the tier'**
+  String kwhBeforeTier(String kwh);
+
+  /// No description provided for @fromDay11.
+  ///
+  /// In en, this message translates to:
+  /// **'From day 11 at the earliest'**
+  String get fromDay11;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'paused'**
+  String get paused;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get justNow;
+
+  /// No description provided for @minutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m'**
+  String minutesAgo(int n);
+
+  /// No description provided for @hoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h'**
+  String hoursAgo(int n);
+
+  /// No description provided for @daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d'**
+  String daysAgo(int n);
+
+  /// No description provided for @newCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} new'**
+  String newCount(int n);
+
+  /// No description provided for @noNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new'**
+  String get noNew;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @unread.
+  ///
+  /// In en, this message translates to:
+  /// **'Unread'**
+  String get unread;
+
+  /// No description provided for @history.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get history;
+
+  /// No description provided for @alertRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert rules'**
+  String get alertRules;
+
+  /// No description provided for @alertRulesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose when we warn you'**
+  String get alertRulesSub;
+
+  /// No description provided for @noUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'No unread notifications.'**
+  String get noUnread;
+
+  /// No description provided for @noNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet. Add alert rules and we will warn you here.'**
+  String get noNotifications;
+
+  /// No description provided for @noAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'No alerts yet.'**
+  String get noAlerts;
+
+  /// No description provided for @allMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'All meters'**
+  String get allMeters;
+
+  /// No description provided for @measured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured {value}'**
+  String measured(String value);
+
+  /// No description provided for @measuredVsLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured {value} · limit {limit}'**
+  String measuredVsLimit(String value, String limit);
+
+  /// No description provided for @noRules.
+  ///
+  /// In en, this message translates to:
+  /// **'No rules yet. Add one to get a warning.'**
+  String get noRules;
+
+  /// No description provided for @rulesOncePerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Each rule warns once a month. It can warn again if you change the limit or reach a new tier.'**
+  String get rulesOncePerMonth;
+
+  /// No description provided for @checkedAfterReading.
+  ///
+  /// In en, this message translates to:
+  /// **'checked after every reading'**
+  String get checkedAfterReading;
+
+  /// No description provided for @addRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add rule'**
+  String get addRule;
+
+  /// No description provided for @addRuleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked at the next reading'**
+  String get addRuleSub;
+
+  /// No description provided for @editRuleSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Change the limit or pause the rule'**
+  String get editRuleSub;
+
+  /// No description provided for @limit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit'**
+  String get limit;
+
+  /// No description provided for @limitInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a limit above 0.'**
+  String get limitInvalid;
+
+  /// No description provided for @tierLimitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn when this many kWh or fewer are left in the tier.'**
+  String get tierLimitHelp;
+
+  /// No description provided for @aboveForecastHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No limit needed. The comparison starts 7 days after the first forecast of the month, so this comes on day 11 at the earliest.'**
+  String get aboveForecastHelp;
+
+  /// No description provided for @ruleActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get ruleActive;
+
+  /// No description provided for @ruleActiveOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You get warnings from this rule'**
+  String get ruleActiveOn;
+
+  /// No description provided for @ruleActiveOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: no warnings, old alerts are kept'**
+  String get ruleActiveOff;
+
+  /// No description provided for @deleteRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete rule'**
+  String get deleteRule;
+
+  /// No description provided for @deleteRuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this rule?'**
+  String get deleteRuleTitle;
+
+  /// No description provided for @deleteRuleBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its alerts and notifications are deleted too. To keep them, pause the rule instead.'**
+  String get deleteRuleBody;
+
+  /// No description provided for @deleteRuleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting also deletes the alerts of this rule. Pausing keeps them.'**
+  String get deleteRuleNote;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @errRuleExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This meter already has this rule. Edit it instead.'**
+  String get errRuleExists;
 }
 
 class _AppLocalizationsDelegate
