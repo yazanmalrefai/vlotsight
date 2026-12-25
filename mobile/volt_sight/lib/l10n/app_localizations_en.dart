@@ -1191,4 +1191,61 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errRuleExists =>
       'This meter already has this rule. Edit it instead.';
+
+  @override
+  String get signOutTitle => 'Sign out?';
+
+  @override
+  String get signOutBody =>
+      'You will need your email and password to sign in again.';
+
+  @override
+  String get personalDetails => 'Personal details';
+
+  @override
+  String get personalDetailsSub => 'Name, mobile and language';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get languageNote =>
+      'Notifications also change to the language you choose.';
+
+  @override
+  String get emailLocked => 'The email cannot be changed';
+
+  @override
+  String get detailsSaved => 'Your details were saved.';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get currentPassword => 'Current password';
+
+  @override
+  String get passwordUpdated => 'Your password was changed.';
+
+  @override
+  String get administration => 'Administration';
+
+  @override
+  String get administrationSub => 'Tariffs, reference appliances and models';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'This deletes everything, for ever';
+
+  @override
+  String get deleteAccountBody =>
+      'Your account, meters, readings, bills, alert rules, notifications and appliances are deleted. This cannot be undone.';
+
+  @override
+  String get deleteMyAccount => 'Delete my account';
+
+  @override
+  String get keepMyAccount => 'Keep my account';
 }

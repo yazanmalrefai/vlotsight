@@ -109,19 +109,31 @@ class AuthCubit extends Cubit<AuthState> {
     await _storage.saveSession(r.accessToken, r.expiresAt, r.user.toJson());
     await _storage.setOnboardingDone();
     await _locale.set(r.user.language);
-    // TODO(phase f): register this phone for push (PUT /api/devices).
+    // Push (PUT /api/devices) is not used yet: alerts are shown in the app's list.
     emit(Authenticated(r.user));
   }
 
-  /// After the profile is edited (phase later).
+  /// Saves the user's details (02.2). The language of the app follows the profile.
+  Future<void> saveProfile(String fullName, String mobile, String language) async =>
+      updateUser(await _authApi.updateMe(fullName.trim(), mobile.trim(), language));
+
   Future<void> updateUser(UserProfile u) async {
     await _storage.saveUser(u.toJson());
     await _locale.set(u.language);
     emit(Authenticated(u));
   }
 
+  Future<void> changePassword(String current, String newPassword) =>
+      _authApi.changePassword(current, newPassword);
+
+  /// Deletes the account and all its data (02.5), then signs out.
+  Future<void> deleteAccount(String password) async {
+    await _authApi.deleteMe(password);
+    await accountDeleted();
+  }
+
   Future<void> logout() async {
-    // TODO(phase f): DELETE /api/devices/{fcmToken} first.
+    // No push device to unregister yet (DELETE /api/devices/{fcmToken} would come first).
     try {
       await _authApi.logout();
     } catch (_) {

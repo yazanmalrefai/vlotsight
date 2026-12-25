@@ -31,6 +31,8 @@ import 'features/meters/screens/household_screen.dart';
 import 'features/meters/screens/meter_added_screen.dart';
 import 'features/meters/screens/meter_form_screen.dart';
 import 'features/meters/screens/my_meters_screen.dart';
+import 'features/profile/screens/account_screens.dart';
+import 'features/profile/screens/profile_screen.dart';
 import 'features/readings/screens/demo_history_screen.dart';
 import 'features/readings/screens/reading_history_screen.dart';
 import 'features/shell/main_shell.dart';
@@ -115,6 +117,11 @@ GoRouter buildRouter(AuthCubit auth) {
         builder: (_, state) => ForecastScreen(meterId: int.parse(state.pathParameters['id']!)),
       ),
 
+      // Profile (full-screen).
+      GoRoute(path: '/profile/details', builder: (_, _) => const PersonalDetailsScreen()),
+      GoRoute(path: '/profile/password', builder: (_, _) => const ChangePasswordScreen()),
+      GoRoute(path: '/profile/delete', builder: (_, _) => const DeleteAccountScreen()),
+
       // Alert rules (full-screen).
       GoRoute(
         path: '/meters/:id/alert-rules',
@@ -162,20 +169,14 @@ GoRouter buildRouter(AuthCubit auth) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/alerts', builder: (_, _) => const AlertsScreen()),
           ]),
-          _tab('/profile', (c) => c.l10n.tabProfile, signOut: true),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+          ]),
         ],
       ),
     ],
   );
 }
-
-StatefulShellBranch _tab(String path, String Function(BuildContext) title, {bool signOut = false}) =>
-    StatefulShellBranch(routes: [
-      GoRoute(
-        path: path,
-        builder: (context, _) => PlaceholderTab(title: title(context), showSignOut: signOut),
-      ),
-    ]);
 
 /// Lets go_router re-run `redirect` whenever the auth state changes.
 class _StreamListenable extends ChangeNotifier {

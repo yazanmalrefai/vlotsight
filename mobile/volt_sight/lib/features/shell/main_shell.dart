@@ -6,7 +6,6 @@ import '../../core/l10n.dart';
 import '../../core/theme.dart';
 import '../alerts/alerts_api.dart';
 import '../alerts/unread_cubit.dart';
-import '../auth/auth_cubit.dart';
 import '../meters/meters_cubit.dart';
 
 /// Bottom navigation with the 5 tabs: Home, Analytics, Bill, Alerts, Profile.
@@ -86,44 +85,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Temporary tab content until the real screens are built in later phases.
-class PlaceholderTab extends StatelessWidget {
-  const PlaceholderTab({super.key, required this.title, this.showSignOut = false});
-  final String title;
-  final bool showSignOut;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final user = context.watch<AuthCubit>().user;
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800)),
-            if (user != null)
-              Text('${user.fullName} · ${user.email}',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 15)),
-            const Spacer(),
-            Center(child: Text(l.comingSoon, style: const TextStyle(color: AppColors.textMuted))),
-            const Spacer(),
-            if (showSignOut)
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(foregroundColor: AppColors.coral),
-                onPressed: () => context.read<AuthCubit>().logout(),
-                icon: const Icon(Icons.logout_rounded),
-                label: Text(l.signOut),
-              ),
-          ],
         ),
       ),
     );

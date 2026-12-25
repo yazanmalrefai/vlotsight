@@ -14,6 +14,11 @@ import 'package:volt_sight/features/alerts/screens/alerts_screen.dart';
 import 'package:volt_sight/features/alerts/screens/rule_form_screen.dart';
 import 'package:volt_sight/features/alerts/unread_cubit.dart';
 import 'package:volt_sight/features/analytics/analytics_api.dart';
+import 'package:volt_sight/features/auth/auth_cubit.dart';
+import 'package:volt_sight/features/auth/auth_models.dart';
+import 'package:volt_sight/features/profile/screens/account_screens.dart';
+import 'package:volt_sight/features/profile/screens/profile_screen.dart';
+import 'package:volt_sight/features/settings/locale_cubit.dart';
 import 'package:volt_sight/features/analytics/screens/analytics_screen.dart';
 import 'package:volt_sight/features/analytics/screens/forecast_screen.dart';
 import 'package:volt_sight/features/bill/bill_api.dart';
@@ -162,6 +167,8 @@ class _FakeClient implements ApiClient {
   @override
   Future<dynamic> post(String path, {Object? body}) async => _bill;
   @override
+  void Function()? onUnauthorized;
+  @override
   dynamic noSuchMethod(Invocation i) => throw UnimplementedError();
 }
 
@@ -197,6 +204,20 @@ class _Meters extends MetersCubit {
   }
 }
 
+class _Auth extends AuthCubit {
+  _Auth(ApiClient api, LocaleCubit locale) : super(api: api, storage: _FakeStorage(), locale: locale) {
+    emit(Authenticated(UserProfile(
+      userId: 1,
+      fullName: 'Yamen Albashaireh',
+      email: 'yamen@example.com',
+      mobile: '0791234567',
+      language: 'ar',
+      role: 'ADMIN',
+      consentAt: DateTime(2026, 12, 14),
+    )));
+  }
+}
+
 Future<void> _show(WidgetTester tester, Widget screen, String lang) async {
   final client = _FakeClient();
   await tester.binding.setSurfaceSize(const Size(360, 800));
@@ -211,6 +232,8 @@ Future<void> _show(WidgetTester tester, Widget screen, String lang) async {
     child: MultiBlocProvider(
       providers: [
         BlocProvider<MetersCubit>(create: (_) => _Meters()),
+        BlocProvider<LocaleCubit>(create: (_) => LocaleCubit(_FakeStorage())),
+        BlocProvider<AuthCubit>(create: (c) => _Auth(client, c.read<LocaleCubit>())),
         BlocProvider(create: (c) => UnreadCubit(c.read<AlertsApi>())..refresh()),
       ],
       child: MaterialApp(
@@ -263,6 +286,13 @@ void main() {
       await _show(tester, const AlertRulesScreen(meterId: 1), lang);
       await _show(tester, const RuleFormScreen(meterId: 1, types: ruleTypes), lang);
       await _show(tester, RuleFormScreen(rule: AlertRule(7, 1, 'TIER_WARNING', 20, true)), lang);
+    });
+
+    testWidgets('profile screens lay out ($lang)', (tester) async {
+      await _show(tester, const ProfileScreen(), lang);
+      await _show(tester, const PersonalDetailsScreen(), lang);
+      await _show(tester, const ChangePasswordScreen(), lang);
+      await _show(tester, const DeleteAccountScreen(), lang);
     });
   }
 }

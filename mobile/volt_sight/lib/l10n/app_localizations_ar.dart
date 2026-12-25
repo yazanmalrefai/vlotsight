@@ -1187,4 +1187,61 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get errRuleExists =>
       'لدى هذا العداد هذه القاعدة بالفعل. عدّلها بدلاً من ذلك.';
+
+  @override
+  String get signOutTitle => 'تسجيل الخروج؟';
+
+  @override
+  String get signOutBody =>
+      'ستحتاج إلى بريدك الإلكتروني وكلمة المرور لتسجيل الدخول مرة أخرى.';
+
+  @override
+  String get personalDetails => 'البيانات الشخصية';
+
+  @override
+  String get personalDetailsSub => 'الاسم ورقم الهاتف واللغة';
+
+  @override
+  String get languageLabel => 'اللغة';
+
+  @override
+  String get languageNote =>
+      'تتغير لغة الإشعارات أيضاً إلى اللغة التي تختارها.';
+
+  @override
+  String get emailLocked => 'لا يمكن تغيير البريد الإلكتروني';
+
+  @override
+  String get detailsSaved => 'تم حفظ بياناتك.';
+
+  @override
+  String get changePassword => 'تغيير كلمة المرور';
+
+  @override
+  String get currentPassword => 'كلمة المرور الحالية';
+
+  @override
+  String get passwordUpdated => 'تم تغيير كلمة المرور.';
+
+  @override
+  String get administration => 'الإدارة';
+
+  @override
+  String get administrationSub => 'التعرفات والأجهزة المرجعية والنماذج';
+
+  @override
+  String get deleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountTitle => 'سيُحذف كل شيء نهائياً';
+
+  @override
+  String get deleteAccountBody =>
+      'يُحذف حسابك وعداداتك وقراءاتك وفواتيرك وقواعد التنبيه والإشعارات والأجهزة. لا يمكن التراجع عن ذلك.';
+
+  @override
+  String get deleteMyAccount => 'احذف حسابي';
+
+  @override
+  String get keepMyAccount => 'أبقِ حسابي';
 }
