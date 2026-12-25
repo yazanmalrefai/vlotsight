@@ -384,8 +384,6 @@
   "changePassword": "تغيير كلمة المرور",
   "currentPassword": "كلمة المرور الحالية",
   "passwordUpdated": "تم تغيير كلمة المرور.",
-  "administration": "الإدارة",
-  "administrationSub": "التعرفات والأجهزة المرجعية والنماذج",
   "deleteAccount": "حذف الحساب",
   "deleteAccountTitle": "سيُحذف كل شيء نهائياً",
   "deleteAccountBody": "يُحذف حسابك وعداداتك وقراءاتك وفواتيرك وقواعد التنبيه والإشعارات والأجهزة. لا يمكن التراجع عن ذلك.",

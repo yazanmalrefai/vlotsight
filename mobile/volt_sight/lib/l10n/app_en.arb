@@ -423,8 +423,6 @@
   "changePassword": "Change password",
   "currentPassword": "Current password",
   "passwordUpdated": "Your password was changed.",
-  "administration": "Administration",
-  "administrationSub": "Tariffs, reference appliances and models",
   "deleteAccount": "Delete account",
   "deleteAccountTitle": "This deletes everything, for ever",
   "deleteAccountBody": "Your account, meters, readings, bills, alert rules, notifications and appliances are deleted. This cannot be undone.",

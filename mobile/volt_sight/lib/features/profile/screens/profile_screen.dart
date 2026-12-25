@@ -113,16 +113,7 @@ class ProfileScreen extends StatelessWidget {
             title: l.changePassword,
             onTap: () => context.push('/profile/password'),
           ),
-          if (user.isAdmin) ...[
-            gap(),
-            ListCard(
-              icon: Icons.admin_panel_settings_outlined,
-              iconColor: AppColors.amber,
-              title: l.administration,
-              subtitle: l.administrationSub,
-              onTap: () => context.push('/admin'),
-            ),
-          ],
+          // No administration screens on mobile: admins use Swagger or the database.
           const SizedBox(height: 24),
           OutlinedButton.icon(
             onPressed: () => _signOut(context),

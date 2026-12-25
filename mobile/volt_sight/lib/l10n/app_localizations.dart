@@ -2276,18 +2276,6 @@ abstract class AppLocalizations {
   /// **'Your password was changed.'**
   String get passwordUpdated;
 
-  /// No description provided for @administration.
-  ///
-  /// In en, this message translates to:
-  /// **'Administration'**
-  String get administration;
-
-  /// No description provided for @administrationSub.
-  ///
-  /// In en, this message translates to:
-  /// **'Tariffs, reference appliances and models'**
-  String get administrationSub;
-
   /// No description provided for @deleteAccount.
   ///
   /// In en, this message translates to:

@@ -1228,12 +1228,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordUpdated => 'Your password was changed.';
 
   @override
-  String get administration => 'Administration';
-
-  @override
-  String get administrationSub => 'Tariffs, reference appliances and models';
-
-  @override
   String get deleteAccount => 'Delete account';
 
   @override

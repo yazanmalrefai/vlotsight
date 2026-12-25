@@ -1224,12 +1224,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get passwordUpdated => 'تم تغيير كلمة المرور.';
 
   @override
-  String get administration => 'الإدارة';
-
-  @override
-  String get administrationSub => 'التعرفات والأجهزة المرجعية والنماذج';
-
-  @override
   String get deleteAccount => 'حذف الحساب';
 
   @override
