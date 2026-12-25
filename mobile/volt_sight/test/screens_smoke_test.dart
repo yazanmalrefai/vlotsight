@@ -13,6 +13,10 @@ import 'package:volt_sight/features/alerts/screens/alert_rules_screen.dart';
 import 'package:volt_sight/features/alerts/screens/alerts_screen.dart';
 import 'package:volt_sight/features/alerts/screens/rule_form_screen.dart';
 import 'package:volt_sight/features/alerts/unread_cubit.dart';
+import 'package:volt_sight/features/appliances/appliance_models.dart';
+import 'package:volt_sight/features/appliances/appliances_api.dart';
+import 'package:volt_sight/features/appliances/screens/appliance_form_screen.dart';
+import 'package:volt_sight/features/appliances/screens/appliances_screen.dart';
 import 'package:volt_sight/features/analytics/analytics_api.dart';
 import 'package:volt_sight/features/auth/auth_cubit.dart';
 import 'package:volt_sight/features/auth/auth_models.dart';
@@ -70,6 +74,18 @@ Map<String, dynamic> _chart(String granularity, List<String> labels) => {
       'totalKwh': 220.0,
       'averageKwh': 9.4,
     };
+
+const _ac = {
+  'applianceId': 11, 'meterId': 1, 'applianceType': 'AIR_CONDITIONER', 'ratedPowerW': 2100.0,
+  'hoursPerDay': 6.0, 'estimatedDailyKwh': 12.6, 'estimatedMonthlyKwh': 378.0, 'shareOfMonthPercent': 61.2,
+  'reference': {'refId': 3, 'brand': 'LG', 'model': 'Dual Inverter 1.5 ton', 'ratedPowerW': 1800.0},
+  'comparison': {'differencePercent': 16.7, 'status': 'ABOVE_REFERENCE'},
+};
+const _fridge = {
+  'applianceId': 12, 'meterId': 1, 'applianceType': 'REFRIGERATOR', 'ratedPowerW': 150.0,
+  'hoursPerDay': 24.0, 'estimatedDailyKwh': 3.6, 'estimatedMonthlyKwh': 108.0, 'shareOfMonthPercent': null,
+  'reference': null, 'comparison': null,
+};
 
 dynamic _answer(String path, Map<String, dynamic>? query) {
   if (path.endsWith('/bill/current') || path.startsWith('/api/bills/')) return _bill;
@@ -129,6 +145,12 @@ dynamic _answer(String path, Map<String, dynamic>? query) {
     };
   }
   if (path.endsWith('/unread-count')) return {'count': 2};
+  if (path.endsWith('/appliances')) return [_ac, _fridge];
+  if (path == '/api/lookups/appliance-references') {
+    return [
+      {'refId': 3, 'brand': 'LG', 'model': 'Dual Inverter 1.5 ton', 'ratedPowerW': 1800.0},
+    ];
+  }
   if (path.endsWith('/alert-rules')) {
     return [
       {'ruleId': 7, 'meterId': 1, 'ruleType': 'BUDGET_JD', 'thresholdValue': 12.0, 'isActive': true},
@@ -228,6 +250,7 @@ Future<void> _show(WidgetTester tester, Widget screen, String lang) async {
       RepositoryProvider(create: (_) => AnalyticsApi(client)),
       RepositoryProvider(create: (_) => ReadingsApi(client)),
       RepositoryProvider(create: (_) => AlertsApi(client)),
+      RepositoryProvider(create: (_) => AppliancesApi(client)),
     ],
     child: MultiBlocProvider(
       providers: [
@@ -293,6 +316,19 @@ void main() {
       await _show(tester, const PersonalDetailsScreen(), lang);
       await _show(tester, const ChangePasswordScreen(), lang);
       await _show(tester, const DeleteAccountScreen(), lang);
+    });
+
+    testWidgets('appliance screens lay out ($lang)', (tester) async {
+      await _show(tester, const AppliancesScreen(meterId: 1), lang);
+      await _show(tester, ApplianceDetailsScreen(appliance: Appliance.fromJson(_ac)), lang);
+      await _show(tester, ApplianceDetailsScreen(appliance: Appliance.fromJson(_fridge)), lang);
+      await _show(tester, const ApplianceFormScreen(meterId: 1), lang);
+      await _show(tester, ApplianceFormScreen(appliance: Appliance.fromJson(_ac)), lang);
+      // 07.4 the reference picker sheet.
+      await tester.tap(find.byIcon(Icons.fact_check_outlined));
+      await tester.pumpAndSettle();
+      expect(find.text('LG Dual Inverter 1.5 ton'), findsOneWidget);
+      expect(tester.takeException(), isNull, reason: 'reference picker ($lang)');
     });
   }
 }

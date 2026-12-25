@@ -1238,4 +1238,174 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keepMyAccount => 'أبقِ حسابي';
+
+  @override
+  String get appliances => 'الأجهزة';
+
+  @override
+  String get appliancesSub => 'استهلاك كل جهاز';
+
+  @override
+  String get appliancesTotal => 'كل الأجهزة معاً';
+
+  @override
+  String get kwhAMonth => 'ك.و.س شهرياً';
+
+  @override
+  String get noAppliances =>
+      'لا توجد أجهزة بعد. أضف الأجهزة التي تستخدمها أكثر لترى كم تكلّفك.';
+
+  @override
+  String get appliancesNote =>
+      'تقديرات من القدرة وساعات التشغيل التي تُدخلها. قراءات العداد هي الاستهلاك الفعلي.';
+
+  @override
+  String get addAppliance => 'أضف جهازاً';
+
+  @override
+  String get editAppliance => 'عدّل الجهاز';
+
+  @override
+  String get applianceFormSub => 'القدرة والساعات تعطي التقدير';
+
+  @override
+  String get applianceType => 'الجهاز';
+
+  @override
+  String get referenceModel => 'طراز مرجعي';
+
+  @override
+  String get referenceOptional => 'اختياري. قارن مع طراز معروف';
+
+  @override
+  String get pickReference => 'اختر طرازاً مرجعياً';
+
+  @override
+  String get noReference => 'بدون مرجع';
+
+  @override
+  String get noReferencesForType => 'لا توجد طرازات مرجعية لهذا الجهاز بعد.';
+
+  @override
+  String get reference => 'المرجع';
+
+  @override
+  String get noReferenceChosen => 'لم تختر طرازاً مرجعياً، فلا توجد مقارنة.';
+
+  @override
+  String get ratedPower => 'القدرة';
+
+  @override
+  String get unitW => 'واط';
+
+  @override
+  String get unitHours => 'ساعة';
+
+  @override
+  String get powerHelp => 'مكتوبة على ملصق الجهاز';
+
+  @override
+  String get powerFromReference => 'اتركها فارغة لتُستخدم قدرة المرجع';
+
+  @override
+  String get powerInvalid => 'أدخل قدرة أكبر من 0';
+
+  @override
+  String get hoursPerDay => 'ساعات التشغيل يومياً';
+
+  @override
+  String get hoursInvalid => 'أدخل ساعات من 0 إلى 24';
+
+  @override
+  String get estimateAppearsHere => 'أدخل القدرة والساعات لترى التقدير.';
+
+  @override
+  String get estimatedUse => 'الاستهلاك المقدّر';
+
+  @override
+  String get saveAppliance => 'احفظ الجهاز';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get deleteAppliance => 'احذف الجهاز';
+
+  @override
+  String get deleteApplianceTitle => 'حذف هذا الجهاز؟';
+
+  @override
+  String get deleteApplianceBody =>
+      'يُحذف تقديره فقط. قراءاتك وفواتيرك لا تتغير.';
+
+  @override
+  String get comparedWithReference => 'مقارنة بالمرجع';
+
+  @override
+  String get yourAppliance => 'جهازك';
+
+  @override
+  String get cmpHigh => 'مرتفع';
+
+  @override
+  String get cmpNormal => 'طبيعي';
+
+  @override
+  String get cmpLow => 'منخفض';
+
+  @override
+  String hoursADay(String n) {
+    return '$n ساعة يومياً';
+  }
+
+  @override
+  String shareOfLastMonth(String n) {
+    return '$n% من استهلاك الشهر الماضي';
+  }
+
+  @override
+  String morePowerThanRef(String n) {
+    return 'يستهلك قدرة أكثر من المرجع بـ $n%';
+  }
+
+  @override
+  String lessPowerThanRef(String n) {
+    return 'يستهلك قدرة أقل من المرجع بـ $n%';
+  }
+
+  @override
+  String get appAirConditioner => 'مكيف';
+
+  @override
+  String get appRefrigerator => 'ثلاجة';
+
+  @override
+  String get appWaterHeater => 'سخان ماء';
+
+  @override
+  String get appElectricHeater => 'مدفأة كهربائية';
+
+  @override
+  String get appWashingMachine => 'غسالة';
+
+  @override
+  String get appTelevision => 'تلفاز';
+
+  @override
+  String get appOven => 'فرن';
+
+  @override
+  String get appMicrowave => 'ميكروويف';
+
+  @override
+  String get appIron => 'مكواة';
+
+  @override
+  String get appLighting => 'إنارة';
+
+  @override
+  String get appWaterPump => 'مضخة ماء';
+
+  @override
+  String get appOther => 'أخرى';
 }

@@ -106,6 +106,13 @@ class ProfileScreen extends StatelessWidget {
               subtitle: meter.displayName,
               onTap: () => context.push('/meters/${meter.meterId}/alert-rules'),
             ),
+            gap(),
+            ListCard(
+              icon: Icons.power_outlined,
+              title: l.appliances,
+              subtitle: meter.displayName,
+              onTap: () => context.push('/meters/${meter.meterId}/appliances'),
+            ),
           ],
           gap(),
           ListCard(

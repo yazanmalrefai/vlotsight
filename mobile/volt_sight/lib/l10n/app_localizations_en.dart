@@ -1242,4 +1242,177 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keepMyAccount => 'Keep my account';
+
+  @override
+  String get appliances => 'Appliances';
+
+  @override
+  String get appliancesSub => 'What each one uses';
+
+  @override
+  String get appliancesTotal => 'All appliances together';
+
+  @override
+  String get kwhAMonth => 'kWh a month';
+
+  @override
+  String get noAppliances =>
+      'No appliances yet. Add the ones you use most to see what they cost you.';
+
+  @override
+  String get appliancesNote =>
+      'Estimates from the power and the hours you enter. Your meter readings are the real use.';
+
+  @override
+  String get addAppliance => 'Add appliance';
+
+  @override
+  String get editAppliance => 'Edit appliance';
+
+  @override
+  String get applianceFormSub => 'Power and hours give the estimate';
+
+  @override
+  String get applianceType => 'Appliance';
+
+  @override
+  String get referenceModel => 'Reference model';
+
+  @override
+  String get referenceOptional => 'Optional. Compare with a known model';
+
+  @override
+  String get pickReference => 'Choose a reference model';
+
+  @override
+  String get noReference => 'No reference';
+
+  @override
+  String get noReferencesForType =>
+      'No reference models for this appliance yet.';
+
+  @override
+  String get reference => 'Reference';
+
+  @override
+  String get noReferenceChosen =>
+      'No reference model chosen, so there is nothing to compare with.';
+
+  @override
+  String get ratedPower => 'Rated power';
+
+  @override
+  String get unitW => 'W';
+
+  @override
+  String get unitHours => 'h';
+
+  @override
+  String get powerHelp => 'On the label of the appliance';
+
+  @override
+  String get powerFromReference => 'Leave empty to use the reference power';
+
+  @override
+  String get powerInvalid => 'Enter a power above 0';
+
+  @override
+  String get hoursPerDay => 'Hours a day';
+
+  @override
+  String get hoursInvalid => 'Enter hours from 0 to 24';
+
+  @override
+  String get estimateAppearsHere =>
+      'Enter the power and hours to see the estimate.';
+
+  @override
+  String get estimatedUse => 'Estimated use';
+
+  @override
+  String get saveAppliance => 'Save appliance';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get deleteAppliance => 'Delete appliance';
+
+  @override
+  String get deleteApplianceTitle => 'Delete this appliance?';
+
+  @override
+  String get deleteApplianceBody =>
+      'Its estimate is removed. Your readings and bills do not change.';
+
+  @override
+  String get comparedWithReference => 'Compared with the reference';
+
+  @override
+  String get yourAppliance => 'Your appliance';
+
+  @override
+  String get cmpHigh => 'High';
+
+  @override
+  String get cmpNormal => 'Normal';
+
+  @override
+  String get cmpLow => 'Low';
+
+  @override
+  String hoursADay(String n) {
+    return '$n h a day';
+  }
+
+  @override
+  String shareOfLastMonth(String n) {
+    return '$n% of last month\'s use';
+  }
+
+  @override
+  String morePowerThanRef(String n) {
+    return 'Uses $n% more power than the reference';
+  }
+
+  @override
+  String lessPowerThanRef(String n) {
+    return 'Uses $n% less power than the reference';
+  }
+
+  @override
+  String get appAirConditioner => 'Air conditioner';
+
+  @override
+  String get appRefrigerator => 'Refrigerator';
+
+  @override
+  String get appWaterHeater => 'Water heater';
+
+  @override
+  String get appElectricHeater => 'Electric heater';
+
+  @override
+  String get appWashingMachine => 'Washing machine';
+
+  @override
+  String get appTelevision => 'Television';
+
+  @override
+  String get appOven => 'Oven';
+
+  @override
+  String get appMicrowave => 'Microwave';
+
+  @override
+  String get appIron => 'Iron';
+
+  @override
+  String get appLighting => 'Lighting';
+
+  @override
+  String get appWaterPump => 'Water pump';
+
+  @override
+  String get appOther => 'Other';
 }

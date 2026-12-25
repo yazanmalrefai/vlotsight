@@ -9,6 +9,9 @@ import 'features/alerts/alert_models.dart';
 import 'features/alerts/screens/alert_rules_screen.dart';
 import 'features/alerts/screens/alerts_screen.dart';
 import 'features/alerts/screens/rule_form_screen.dart';
+import 'features/appliances/appliance_models.dart';
+import 'features/appliances/screens/appliance_form_screen.dart';
+import 'features/appliances/screens/appliances_screen.dart';
 import 'features/analytics/screens/analytics_screen.dart';
 import 'features/analytics/screens/forecast_screen.dart';
 import 'features/auth/auth_cubit.dart';
@@ -137,6 +140,24 @@ GoRouter buildRouter(AuthCubit auth) {
       GoRoute(
         path: '/alert-rules/edit',
         builder: (_, state) => RuleFormScreen(rule: state.extra! as AlertRule),
+      ),
+
+      // Appliances (full-screen).
+      GoRoute(
+        path: '/meters/:id/appliances',
+        builder: (_, state) => AppliancesScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/appliances/add',
+        builder: (_, state) => ApplianceFormScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/appliances/details',
+        builder: (_, state) => ApplianceDetailsScreen(appliance: state.extra! as Appliance),
+      ),
+      GoRoute(
+        path: '/appliances/edit',
+        builder: (_, state) => ApplianceFormScreen(appliance: state.extra! as Appliance),
       ),
 
       // Bills (full-screen).

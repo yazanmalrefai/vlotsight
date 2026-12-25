@@ -2305,6 +2305,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep my account'**
   String get keepMyAccount;
+
+  /// No description provided for @appliances.
+  ///
+  /// In en, this message translates to:
+  /// **'Appliances'**
+  String get appliances;
+
+  /// No description provided for @appliancesSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What each one uses'**
+  String get appliancesSub;
+
+  /// No description provided for @appliancesTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'All appliances together'**
+  String get appliancesTotal;
+
+  /// No description provided for @kwhAMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'kWh a month'**
+  String get kwhAMonth;
+
+  /// No description provided for @noAppliances.
+  ///
+  /// In en, this message translates to:
+  /// **'No appliances yet. Add the ones you use most to see what they cost you.'**
+  String get noAppliances;
+
+  /// No description provided for @appliancesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimates from the power and the hours you enter. Your meter readings are the real use.'**
+  String get appliancesNote;
+
+  /// No description provided for @addAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Add appliance'**
+  String get addAppliance;
+
+  /// No description provided for @editAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit appliance'**
+  String get editAppliance;
+
+  /// No description provided for @applianceFormSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Power and hours give the estimate'**
+  String get applianceFormSub;
+
+  /// No description provided for @applianceType.
+  ///
+  /// In en, this message translates to:
+  /// **'Appliance'**
+  String get applianceType;
+
+  /// No description provided for @referenceModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference model'**
+  String get referenceModel;
+
+  /// No description provided for @referenceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Compare with a known model'**
+  String get referenceOptional;
+
+  /// No description provided for @pickReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reference model'**
+  String get pickReference;
+
+  /// No description provided for @noReference.
+  ///
+  /// In en, this message translates to:
+  /// **'No reference'**
+  String get noReference;
+
+  /// No description provided for @noReferencesForType.
+  ///
+  /// In en, this message translates to:
+  /// **'No reference models for this appliance yet.'**
+  String get noReferencesForType;
+
+  /// No description provided for @reference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get reference;
+
+  /// No description provided for @noReferenceChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'No reference model chosen, so there is nothing to compare with.'**
+  String get noReferenceChosen;
+
+  /// No description provided for @ratedPower.
+  ///
+  /// In en, this message translates to:
+  /// **'Rated power'**
+  String get ratedPower;
+
+  /// No description provided for @unitW.
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get unitW;
+
+  /// No description provided for @unitHours.
+  ///
+  /// In en, this message translates to:
+  /// **'h'**
+  String get unitHours;
+
+  /// No description provided for @powerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'On the label of the appliance'**
+  String get powerHelp;
+
+  /// No description provided for @powerFromReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use the reference power'**
+  String get powerFromReference;
+
+  /// No description provided for @powerInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a power above 0'**
+  String get powerInvalid;
+
+  /// No description provided for @hoursPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours a day'**
+  String get hoursPerDay;
+
+  /// No description provided for @hoursInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter hours from 0 to 24'**
+  String get hoursInvalid;
+
+  /// No description provided for @estimateAppearsHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the power and hours to see the estimate.'**
+  String get estimateAppearsHere;
+
+  /// No description provided for @estimatedUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated use'**
+  String get estimatedUse;
+
+  /// No description provided for @saveAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Save appliance'**
+  String get saveAppliance;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @deleteAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete appliance'**
+  String get deleteAppliance;
+
+  /// No description provided for @deleteApplianceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this appliance?'**
+  String get deleteApplianceTitle;
+
+  /// No description provided for @deleteApplianceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its estimate is removed. Your readings and bills do not change.'**
+  String get deleteApplianceBody;
+
+  /// No description provided for @comparedWithReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Compared with the reference'**
+  String get comparedWithReference;
+
+  /// No description provided for @yourAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Your appliance'**
+  String get yourAppliance;
+
+  /// No description provided for @cmpHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High'**
+  String get cmpHigh;
+
+  /// No description provided for @cmpNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get cmpNormal;
+
+  /// No description provided for @cmpLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low'**
+  String get cmpLow;
+
+  /// No description provided for @hoursADay.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} h a day'**
+  String hoursADay(String n);
+
+  /// No description provided for @shareOfLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}% of last month\'s use'**
+  String shareOfLastMonth(String n);
+
+  /// No description provided for @morePowerThanRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {n}% more power than the reference'**
+  String morePowerThanRef(String n);
+
+  /// No description provided for @lessPowerThanRef.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses {n}% less power than the reference'**
+  String lessPowerThanRef(String n);
+
+  /// No description provided for @appAirConditioner.
+  ///
+  /// In en, this message translates to:
+  /// **'Air conditioner'**
+  String get appAirConditioner;
+
+  /// No description provided for @appRefrigerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Refrigerator'**
+  String get appRefrigerator;
+
+  /// No description provided for @appWaterHeater.
+  ///
+  /// In en, this message translates to:
+  /// **'Water heater'**
+  String get appWaterHeater;
+
+  /// No description provided for @appElectricHeater.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric heater'**
+  String get appElectricHeater;
+
+  /// No description provided for @appWashingMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Washing machine'**
+  String get appWashingMachine;
+
+  /// No description provided for @appTelevision.
+  ///
+  /// In en, this message translates to:
+  /// **'Television'**
+  String get appTelevision;
+
+  /// No description provided for @appOven.
+  ///
+  /// In en, this message translates to:
+  /// **'Oven'**
+  String get appOven;
+
+  /// No description provided for @appMicrowave.
+  ///
+  /// In en, this message translates to:
+  /// **'Microwave'**
+  String get appMicrowave;
+
+  /// No description provided for @appIron.
+  ///
+  /// In en, this message translates to:
+  /// **'Iron'**
+  String get appIron;
+
+  /// No description provided for @appLighting.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighting'**
+  String get appLighting;
+
+  /// No description provided for @appWaterPump.
+  ///
+  /// In en, this message translates to:
+  /// **'Water pump'**
+  String get appWaterPump;
+
+  /// No description provided for @appOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get appOther;
 }
 
 class _AppLocalizationsDelegate
