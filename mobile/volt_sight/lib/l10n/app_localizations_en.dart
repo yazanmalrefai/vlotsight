@@ -1415,4 +1415,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appOther => 'Other';
+
+  @override
+  String paceTitle(String kwh) {
+    return 'At your pace of $kwh kWh a day';
+  }
+
+  @override
+  String paceReachTier(int tier, int days, String rate) {
+    return 'You reach tier $tier in about $days days. There the price goes up to $rate fils.';
+  }
+
+  @override
+  String paceStayTier(int tier) {
+    return 'You stay in tier $tier until the end of the month. Well done.';
+  }
+
+  @override
+  String get lastSevenDays => 'Last 7 days';
+
+  @override
+  String avgADay(String kwh) {
+    return '$kwh kWh/day';
+  }
+
+  @override
+  String get usesTheMost => 'Uses the most';
+
+  @override
+  String aboutKwhAMonth(String kwh) {
+    return 'About $kwh kWh a month';
+  }
+
+  @override
+  String get addAppliancesHint =>
+      'Which appliance uses the most? Add your appliances to find out.';
+
+  @override
+  String get qaReadings => 'Readings';
+
+  @override
+  String get qaCalculator => 'Calculator';
+
+  @override
+  String get qaDevice => 'Simulator';
 }

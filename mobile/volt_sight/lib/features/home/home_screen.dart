@@ -13,6 +13,7 @@ import '../meters/meter_models.dart';
 import '../meters/meters_cubit.dart';
 import '../meters/widgets/device_widgets.dart';
 import 'home_cubit.dart';
+import 'home_widgets.dart';
 
 /// Home tab: 10.1 No meter yet, or 04.1 Home dashboard for the selected meter.
 /// Readings come from the meter simulator, so there is no "Add reading" button.
@@ -242,7 +243,13 @@ class _DashboardView extends StatelessWidget {
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.billSoFar, style: muted),
+                  Row(
+                    children: [
+                      Expanded(child: Text(l.billSoFar, style: muted)),
+                      if (d.lastReadingAt != null)
+                        Flexible(child: LastReadingLine(at: d.lastReadingAt!, status: d.deviceStatus)),
+                    ],
+                  ),
                   const SizedBox(height: 4),
                   ValueUnit(fmtJd(d.monthJd!), l.unitJd, size: 46),
                   const SizedBox(height: 14),
@@ -265,6 +272,11 @@ class _DashboardView extends StatelessWidget {
                 ],
               ),
       ),
+      // When the next, dearer tier starts at this month's pace.
+      if (PaceCard.shows(d)) ...[
+        const SizedBox(height: 14),
+        PaceCard(d: d),
+      ],
       const SizedBox(height: 14),
       // Today + last month.
       IntrinsicHeight(
@@ -319,6 +331,10 @@ class _DashboardView extends StatelessWidget {
           ],
         ),
       ),
+      if (WeekCard.shows(data.week)) ...[
+        const SizedBox(height: 14),
+        WeekCard(week: data.week!),
+      ],
       const SizedBox(height: 14),
       // Forecast (null = not enough data: an empty state, not an error). Opens 05.5 / 05.6.
       GestureDetector(
@@ -359,6 +375,12 @@ class _DashboardView extends StatelessWidget {
         const SizedBox(height: 14),
         _BudgetCard(spent: d.monthJd!, budget: data.budgetJd!, forecastJd: d.predictedJd),
       ],
+      if (data.appliances != null) ...[
+        const SizedBox(height: 14),
+        TopApplianceCard(meterId: meter.meterId, appliances: data.appliances!),
+      ],
+      const SizedBox(height: 18),
+      QuickActions(meter: meter),
     ];
   }
 }
@@ -377,29 +399,25 @@ class _BudgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  l.budgetPercent((ratio * 100).round()),
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
-                ),
-              ),
-              Text.rich(
+          // One under the other: side by side they do not fit on a narrow phone.
+          Text(
+            l.budgetPercent((ratio * 100).round()),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 16),
+          ),
+          const SizedBox(height: 4),
+          Text.rich(
+            TextSpan(
+              children: [
                 TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${fmtJd(spent)} / ${fmtJd(budget)}',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-                    ),
-                    TextSpan(
-                      text: ' ${l.unitJd}',
-                      style: const TextStyle(color: AppColors.textMuted),
-                    ),
-                  ],
+                  text: '${fmtJd(spent)} / ${fmtJd(budget)}',
+                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
                 ),
-              ),
-            ],
+                TextSpan(
+                  text: ' ${l.unitJd}',
+                  style: const TextStyle(color: AppColors.textMuted),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           ClipRRect(

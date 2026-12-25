@@ -29,6 +29,8 @@ import 'package:volt_sight/features/bill/bill_api.dart';
 import 'package:volt_sight/features/bill/screens/bill_calculator_screen.dart';
 import 'package:volt_sight/features/bill/screens/bill_details_screen.dart';
 import 'package:volt_sight/features/bill/screens/bill_screen.dart';
+import 'package:volt_sight/features/home/home_screen.dart';
+import 'package:volt_sight/features/home/home_widgets.dart';
 import 'package:volt_sight/features/bill/screens/past_bills_screen.dart';
 import 'package:volt_sight/features/meters/meter_models.dart';
 import 'package:volt_sight/features/meters/meters_api.dart';
@@ -99,6 +101,8 @@ dynamic _answer(String path, Map<String, dynamic>? query) {
     return {
       'today': {'kwh': 5.2},
       'monthToDate': {'kwh': 138.5, 'jd': 4.425, 'days': 15},
+      'nextTier': {'currentTierNo': 1, 'nextTierNo': 2, 'startsAfterKwh': 160.0, 'remainingKwh': 21.5, 'nextRateFils': 72.0},
+      'lastReadingAt': DateTime.now().toUtc().subtract(const Duration(minutes: 5)).toIso8601String(),
       'forecast': {'predictedKwh': 301.8, 'predictedJd': 13.18, 'lowJd': 11.42, 'highJd': 18.21, 'method': 'MODEL'},
       'lastMonth': {'kwh': 298.4, 'jd': 12.92, 'isComplete': true},
       'unreadNotifications': 0,
@@ -282,6 +286,16 @@ void main() {
   setUpAll(() async => initializeDateFormatting());
 
   for (final lang in ['en', 'ar']) {
+    testWidgets('home lays out ($lang)', (tester) async {
+      await _show(tester, const HomeScreen(), lang);
+      expect(find.byType(PaceCard), findsOneWidget);
+      // Scroll down to the cards under the first screen, checking the layout on the way.
+      for (final card in [WeekCard, TopApplianceCard, QuickActions]) {
+        await tester.scrollUntilVisible(find.byType(card), 300, scrollable: find.byType(Scrollable).first);
+        expect(tester.takeException(), isNull, reason: '$card ($lang)');
+      }
+    });
+
     testWidgets('bill screens lay out ($lang)', (tester) async {
       await _show(tester, const BillScreen(), lang);
       await _show(tester, const PastBillsScreen(meterId: 1), lang);

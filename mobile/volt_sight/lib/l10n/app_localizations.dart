@@ -2623,6 +2623,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get appOther;
+
+  /// No description provided for @paceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'At your pace of {kwh} kWh a day'**
+  String paceTitle(String kwh);
+
+  /// No description provided for @paceReachTier.
+  ///
+  /// In en, this message translates to:
+  /// **'You reach tier {tier} in about {days} days. There the price goes up to {rate} fils.'**
+  String paceReachTier(int tier, int days, String rate);
+
+  /// No description provided for @paceStayTier.
+  ///
+  /// In en, this message translates to:
+  /// **'You stay in tier {tier} until the end of the month. Well done.'**
+  String paceStayTier(int tier);
+
+  /// No description provided for @lastSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get lastSevenDays;
+
+  /// No description provided for @avgADay.
+  ///
+  /// In en, this message translates to:
+  /// **'{kwh} kWh/day'**
+  String avgADay(String kwh);
+
+  /// No description provided for @usesTheMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the most'**
+  String get usesTheMost;
+
+  /// No description provided for @aboutKwhAMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'About {kwh} kWh a month'**
+  String aboutKwhAMonth(String kwh);
+
+  /// No description provided for @addAppliancesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Which appliance uses the most? Add your appliances to find out.'**
+  String get addAppliancesHint;
+
+  /// No description provided for @qaReadings.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings'**
+  String get qaReadings;
+
+  /// No description provided for @qaCalculator.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator'**
+  String get qaCalculator;
+
+  /// No description provided for @qaDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulator'**
+  String get qaDevice;
 }
 
 class _AppLocalizationsDelegate

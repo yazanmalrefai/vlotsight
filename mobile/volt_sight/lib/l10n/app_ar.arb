@@ -442,5 +442,17 @@
   "appIron": "مكواة",
   "appLighting": "إنارة",
   "appWaterPump": "مضخة ماء",
-  "appOther": "أخرى"
+  "appOther": "أخرى",
+
+  "paceTitle": "بمعدّلك الحالي {kwh} ك.و.س يومياً",
+  "paceReachTier": "ستصل إلى الشريحة {tier} خلال {days} يوم تقريباً، وفيها يرتفع السعر إلى {rate} فلس.",
+  "paceStayTier": "ستبقى في الشريحة {tier} حتى نهاية الشهر. أحسنت.",
+  "lastSevenDays": "آخر 7 أيام",
+  "avgADay": "{kwh} ك.و.س/يوم",
+  "usesTheMost": "الأكثر استهلاكاً",
+  "aboutKwhAMonth": "حوالي {kwh} ك.و.س شهرياً",
+  "addAppliancesHint": "أي جهاز يستهلك أكثر؟ أضف أجهزتك لتعرف.",
+  "qaReadings": "القراءات",
+  "qaCalculator": "الحاسبة",
+  "qaDevice": "المحاكي"
 }

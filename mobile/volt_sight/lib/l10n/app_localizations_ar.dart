@@ -1408,4 +1408,47 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get appOther => 'أخرى';
+
+  @override
+  String paceTitle(String kwh) {
+    return 'بمعدّلك الحالي $kwh ك.و.س يومياً';
+  }
+
+  @override
+  String paceReachTier(int tier, int days, String rate) {
+    return 'ستصل إلى الشريحة $tier خلال $days أيام تقريباً، وفيها يرتفع السعر إلى $rate فلس.';
+  }
+
+  @override
+  String paceStayTier(int tier) {
+    return 'ستبقى في الشريحة $tier حتى نهاية الشهر. أحسنت.';
+  }
+
+  @override
+  String get lastSevenDays => 'آخر 7 أيام';
+
+  @override
+  String avgADay(String kwh) {
+    return '$kwh ك.و.س/يوم';
+  }
+
+  @override
+  String get usesTheMost => 'الأكثر استهلاكاً';
+
+  @override
+  String aboutKwhAMonth(String kwh) {
+    return 'حوالي $kwh ك.و.س شهرياً';
+  }
+
+  @override
+  String get addAppliancesHint => 'أي جهاز يستهلك أكثر؟ أضف أجهزتك لتعرف.';
+
+  @override
+  String get qaReadings => 'القراءات';
+
+  @override
+  String get qaCalculator => 'الحاسبة';
+
+  @override
+  String get qaDevice => 'المحاكي';
 }

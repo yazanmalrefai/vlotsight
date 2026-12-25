@@ -485,5 +485,22 @@
   "appIron": "Iron",
   "appLighting": "Lighting",
   "appWaterPump": "Water pump",
-  "appOther": "Other"
+  "appOther": "Other",
+
+  "paceTitle": "At your pace of {kwh} kWh a day",
+  "@paceTitle": {"placeholders":{"kwh":{"type":"String"}}},
+  "paceReachTier": "You reach tier {tier} in about {days} days. There the price goes up to {rate} fils.",
+  "@paceReachTier": {"placeholders":{"tier":{"type":"int"},"days":{"type":"int"},"rate":{"type":"String"}}},
+  "paceStayTier": "You stay in tier {tier} until the end of the month. Well done.",
+  "@paceStayTier": {"placeholders":{"tier":{"type":"int"}}},
+  "lastSevenDays": "Last 7 days",
+  "avgADay": "{kwh} kWh/day",
+  "@avgADay": {"placeholders":{"kwh":{"type":"String"}}},
+  "usesTheMost": "Uses the most",
+  "aboutKwhAMonth": "About {kwh} kWh a month",
+  "@aboutKwhAMonth": {"placeholders":{"kwh":{"type":"String"}}},
+  "addAppliancesHint": "Which appliance uses the most? Add your appliances to find out.",
+  "qaReadings": "Readings",
+  "qaCalculator": "Calculator",
+  "qaDevice": "Simulator"
 }
