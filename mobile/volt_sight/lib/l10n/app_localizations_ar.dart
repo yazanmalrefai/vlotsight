@@ -1416,7 +1416,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String paceReachTier(int tier, int days, String rate) {
-    return 'ستصل إلى الشريحة $tier خلال $days أيام تقريباً، وفيها يرتفع السعر إلى $rate فلس.';
+    return 'ستصل إلى الشريحة $tier خلال $days يوم تقريباً، وفيها يرتفع السعر إلى $rate فلس.';
   }
 
   @override
