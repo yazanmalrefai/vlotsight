@@ -5,6 +5,15 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import 'core/l10n.dart';
+import 'features/alerts/alert_models.dart';
+import 'features/alerts/screens/alert_rules_screen.dart';
+import 'features/alerts/screens/alerts_screen.dart';
+import 'features/alerts/screens/rule_form_screen.dart';
+import 'features/appliances/appliance_models.dart';
+import 'features/appliances/screens/appliance_form_screen.dart';
+import 'features/appliances/screens/appliances_screen.dart';
+import 'features/analytics/screens/analytics_screen.dart';
+import 'features/analytics/screens/forecast_screen.dart';
 import 'features/auth/auth_cubit.dart';
 import 'features/auth/screens/forgot_password_screen.dart';
 import 'features/auth/screens/login_screen.dart';
@@ -13,13 +22,22 @@ import 'features/auth/screens/privacy_screen.dart';
 import 'features/auth/screens/register_screen.dart';
 import 'features/auth/screens/reset_password_screen.dart';
 import 'features/auth/screens/splash_screen.dart';
+import 'features/bill/screens/bill_calculator_screen.dart';
+import 'features/bill/screens/bill_details_screen.dart';
+import 'features/bill/screens/bill_screen.dart';
+import 'features/bill/screens/past_bills_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/meters/meter_models.dart';
 import 'features/meters/meters_cubit.dart';
+import 'features/meters/screens/device_screen.dart';
 import 'features/meters/screens/household_screen.dart';
 import 'features/meters/screens/meter_added_screen.dart';
 import 'features/meters/screens/meter_form_screen.dart';
 import 'features/meters/screens/my_meters_screen.dart';
+import 'features/profile/screens/account_screens.dart';
+import 'features/profile/screens/profile_screen.dart';
+import 'features/readings/screens/demo_history_screen.dart';
+import 'features/readings/screens/reading_history_screen.dart';
 import 'features/shell/main_shell.dart';
 
 /// Screens you can open without being logged in.
@@ -84,6 +102,78 @@ GoRouter buildRouter(AuthCubit auth) {
         path: '/meters/:id/household',
         builder: (_, state) => HouseholdScreen(meterId: int.parse(state.pathParameters['id']!)),
       ),
+      GoRoute(
+        path: '/meters/:id/device',
+        builder: (_, state) => DeviceScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/readings',
+        builder: (_, state) => ReadingHistoryScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/demo',
+        builder: (_, state) => DemoHistoryScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+
+      GoRoute(
+        path: '/meters/:id/forecast',
+        builder: (_, state) => ForecastScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+
+      // Profile (full-screen).
+      GoRoute(path: '/profile/details', builder: (_, _) => const PersonalDetailsScreen()),
+      GoRoute(path: '/profile/password', builder: (_, _) => const ChangePasswordScreen()),
+      GoRoute(path: '/profile/delete', builder: (_, _) => const DeleteAccountScreen()),
+
+      // Alert rules (full-screen).
+      GoRoute(
+        path: '/meters/:id/alert-rules',
+        builder: (_, state) => AlertRulesScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/alert-rules/add',
+        builder: (_, state) => RuleFormScreen(
+          meterId: int.parse(state.pathParameters['id']!),
+          types: state.extra as List<String>? ?? ruleTypes,
+        ),
+      ),
+      GoRoute(
+        path: '/alert-rules/edit',
+        builder: (_, state) => RuleFormScreen(rule: state.extra! as AlertRule),
+      ),
+
+      // Appliances (full-screen).
+      GoRoute(
+        path: '/meters/:id/appliances',
+        builder: (_, state) => AppliancesScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/meters/:id/appliances/add',
+        builder: (_, state) => ApplianceFormScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/appliances/details',
+        builder: (_, state) => ApplianceDetailsScreen(appliance: state.extra! as Appliance),
+      ),
+      GoRoute(
+        path: '/appliances/edit',
+        builder: (_, state) => ApplianceFormScreen(appliance: state.extra! as Appliance),
+      ),
+
+      // Bills (full-screen).
+      GoRoute(
+        path: '/meters/:id/bills',
+        builder: (_, state) => PastBillsScreen(meterId: int.parse(state.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: '/bills/:billId',
+        builder: (_, state) => BillDetailsScreen(billId: int.parse(state.pathParameters['billId']!)),
+      ),
+      GoRoute(
+        path: '/bill-calculator',
+        builder: (_, state) =>
+            BillCalculatorScreen(categoryCode: state.uri.queryParameters['category']),
+      ),
 
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => MainShell(shell: shell),
@@ -91,23 +181,23 @@ GoRouter buildRouter(AuthCubit auth) {
           StatefulShellBranch(routes: [
             GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
           ]),
-          _tab('/analytics', (c) => c.l10n.tabAnalytics),
-          _tab('/bill', (c) => c.l10n.tabBill),
-          _tab('/alerts', (c) => c.l10n.tabAlerts),
-          _tab('/profile', (c) => c.l10n.tabProfile, signOut: true),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/analytics', builder: (_, _) => const AnalyticsScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/bill', builder: (_, _) => const BillScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/alerts', builder: (_, _) => const AlertsScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/profile', builder: (_, _) => const ProfileScreen()),
+          ]),
         ],
       ),
     ],
   );
 }
-
-StatefulShellBranch _tab(String path, String Function(BuildContext) title, {bool signOut = false}) =>
-    StatefulShellBranch(routes: [
-      GoRoute(
-        path: path,
-        builder: (context, _) => PlaceholderTab(title: title(context), showSignOut: signOut),
-      ),
-    ]);
 
 /// Lets go_router re-run `redirect` whenever the auth state changes.
 class _StreamListenable extends ChangeNotifier {

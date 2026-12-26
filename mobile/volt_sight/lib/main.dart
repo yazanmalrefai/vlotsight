@@ -9,9 +9,14 @@ import 'core/config.dart';
 import 'core/l10n.dart';
 import 'core/storage.dart';
 import 'core/theme.dart';
+import 'features/alerts/alerts_api.dart';
+import 'features/appliances/appliances_api.dart';
+import 'features/analytics/analytics_api.dart';
 import 'features/auth/auth_cubit.dart';
+import 'features/bill/bill_api.dart';
 import 'features/meters/meters_api.dart';
 import 'features/meters/meters_cubit.dart';
+import 'features/readings/readings_api.dart';
 import 'features/settings/locale_cubit.dart';
 import 'router.dart';
 
@@ -69,6 +74,11 @@ class _VoltSightAppState extends State<VoltSightApp> {
         RepositoryProvider.value(value: widget.api),
         RepositoryProvider.value(value: widget.storage),
         RepositoryProvider.value(value: widget.metersApi),
+        RepositoryProvider(create: (_) => ReadingsApi(widget.api)),
+        RepositoryProvider(create: (_) => BillApi(widget.api)),
+        RepositoryProvider(create: (_) => AnalyticsApi(widget.api)),
+        RepositoryProvider(create: (_) => AlertsApi(widget.api)),
+        RepositoryProvider(create: (_) => AppliancesApi(widget.api)),
       ],
       child: MultiBlocProvider(
         providers: [
