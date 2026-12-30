@@ -412,11 +412,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get meterAddedBody =>
-      'Your meter is ready. Connect the meter simulator so its readings start coming in.';
+      'Your meter is ready. Its readings start by themselves within 30 seconds.';
 
   @override
   String get meterAddedDemoBody =>
-      'Your demo meter is ready. Fill a demo history first, then connect the meter simulator.';
+      'Your demo meter is ready. Its readings start by themselves. Fill a demo history to see past months.';
 
   @override
   String get householdProfile => 'Household profile';
@@ -625,10 +625,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceTitle => 'Meter simulator';
 
   @override
-  String get deviceSubtitle => 'Readings come from the simulator every hour';
-
-  @override
-  String get statusNotConnected => 'Not connected';
+  String get deviceSubtitle => 'Readings come from the simulator every 30 seconds';
 
   @override
   String get statusWaiting => 'Waiting for the first reading';
@@ -640,51 +637,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusOffline => 'The meter is not sending readings';
 
   @override
-  String get bannerNotConnected =>
-      'Connect the meter simulator to start getting readings.';
-
-  @override
-  String get connectSimulator => 'Connect the simulator';
-
-  @override
-  String get newKey => 'Create a new key';
-
-  @override
-  String get newKeyWarning =>
-      'A new key replaces the old one, which stops working at once.';
-
-  @override
-  String get disconnect => 'Disconnect';
-
-  @override
-  String get disconnectTitle => 'Disconnect the simulator?';
-
-  @override
-  String get disconnectBody =>
-      'The key stops working. Readings already saved stay.';
-
-  @override
-  String get keyShownOnce =>
-      'Copy this key into the meter simulator. It is shown only once.';
-
-  @override
-  String get copy => 'Copy';
-
-  @override
-  String get copied => 'Copied';
-
-  @override
-  String get deviceKeyLabel => 'Device key';
-
-  @override
-  String get keyCreated => 'Key created';
-
-  @override
   String get lastSimReading => 'Last reading from the simulator';
 
   @override
   String get deviceHowTo =>
-      'Create a key, copy it into the meter simulator program and start it. The status turns green when readings arrive.';
+      'The simulator starts with the server and sends readings for every registered meter. There is nothing to set up.';
 
   @override
   String get readingHistory => 'Reading history';
@@ -739,7 +696,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoTip =>
-      'Use 365 days for a demo. Do this once, before connecting the simulator.';
+      'Use 365 days for a demo. Do this once.';
 
   @override
   String demoResult(int count, String from, String to, String avg) {

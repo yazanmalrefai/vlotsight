@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/l10n.dart';
 import '../../../core/theme.dart';
 
-/// Colour of the simulator status: green online, amber waiting, coral offline, grey not connected.
+/// Colour of the simulator status: green online, amber waiting, coral offline.
 Color deviceStatusColor(String status) => switch (status) {
       'ONLINE' => AppColors.green,
       'WAITING' => AppColors.amber,
@@ -15,8 +15,7 @@ Color deviceStatusColor(String status) => switch (status) {
 String deviceStatusText(AppLocalizations l, String status) => switch (status) {
       'ONLINE' => l.statusOnline,
       'WAITING' => l.statusWaiting,
-      'OFFLINE' => l.statusOffline,
-      _ => l.statusNotConnected,
+      _ => l.statusOffline,
     };
 
 class StatusDot extends StatelessWidget {
@@ -41,12 +40,8 @@ class DeviceBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final color = status == 'NOT_CONNECTED' ? AppColors.slate : deviceStatusColor(status);
-    final text = switch (status) {
-      'NOT_CONNECTED' => l.bannerNotConnected,
-      'WAITING' => l.statusWaiting,
-      _ => l.statusOffline,
-    };
+    final color = deviceStatusColor(status);
+    final text = deviceStatusText(l, status);
     return Material(
       color: AppColors.card,
       shape: RoundedRectangleBorder(

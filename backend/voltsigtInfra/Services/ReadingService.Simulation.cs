@@ -17,22 +17,32 @@ public partial class ReadingService
             throw new BusinessRuleException("Readings can only be simulated for a demo meter.", ErrorCodes.MeterNotSimulated);
 
         var generated = new List<Reading>();
-        Reading? last = null;
+        Reading? before = null, after = null;
         await ChangeReadingsAsync(userId, meterId, async all =>
         {
-            last = all.LastOrDefault();
-            generated = Generate(meterId, request, last);
+            // The simulator sends by itself soon after the meter is registered, so there is usually a reading for
+            // today already. Then the history is put before the first reading instead of after the last one.
+            if (all.Count > 0 && calendar.DayOf(all[^1].ReadingAt) >= calendar.Today)
+            {
+                after = all[0];
+                generated = GenerateBefore(meterId, request, after);
+            }
+            else
+            {
+                before = all.LastOrDefault();
+                generated = Generate(meterId, request, before);
+            }
             await Repository.AddRangeAsync(generated, ct);
             all.AddRange(generated);
         }, ct);
 
-        var start = last ?? generated[0];
-        var end = generated[^1];
+        var start = before ?? generated[0];
+        var end = after ?? generated[^1];
         var days = (end.ReadingAt - start.ReadingAt).TotalDays;
         return new SimulationResult(
             generated.Count,
             calendar.DayOf(generated[0].ReadingAt),
-            calendar.DayOf(end.ReadingAt),
+            calendar.DayOf(generated[^1].ReadingAt),
             days > 0 ? Math.Round((end.ReadingKwh - start.ReadingKwh) / (decimal)days, 3) : 0);
     }
 
@@ -61,6 +71,32 @@ public partial class ReadingService
             previous = new Reading { MeterId = meterId, ReadingKwh = kwh, ReadingAt = at, Source = ReadingSources.Simulated };
             result.Add(previous);
         }
+        return result;
+    }
+
+    /// <summary>
+    /// One reading per day before the first reading, counted back from its number, so the number still only grows.
+    /// Stops earlier when the number would go below zero.
+    /// </summary>
+    private List<Reading> GenerateBefore(long meterId, SimulateReadingsRequest request, Reading first)
+    {
+        var firstDay = calendar.Today.AddDays(1 - request.Days);
+        var result = new List<Reading>();
+        var next = first;
+        for (var day = calendar.DayOf(first.ReadingAt).AddDays(-1); day >= firstDay; day = day.AddDays(-1))
+        {
+            var at = calendar.At(day, SimulatedReadingTime);
+            var kwh = next.ReadingKwh - Math.Round((decimal)(DailyKwh(request.Profile, day) * (next.ReadingAt - at).TotalDays), 3);
+            if (kwh < 0)
+                break;
+
+            next = new Reading { MeterId = meterId, ReadingKwh = kwh, ReadingAt = at, Source = ReadingSources.Simulated };
+            result.Add(next);
+        }
+        if (result.Count == 0)
+            throw new ConflictException("The meter already has readings for these days.", ErrorCodes.ReadingsUpToDate);
+
+        result.Reverse();
         return result;
     }
 

@@ -3,7 +3,7 @@ using VoltSight.Core.Entities;
 
 namespace VoltSight.Infrastructure.Mappings;
 
-/// <summary>Converts meters to response DTOs. Company, Governorate, HouseholdProfile and Device must be loaded.</summary>
+/// <summary>Converts meters to response DTOs. Company, Governorate and HouseholdProfile must be loaded.</summary>
 public static class MeterMappings
 {
     /// <summary><paramref name="now"/> decides whether the meter simulator is still ONLINE.</summary>
@@ -17,5 +17,5 @@ public static class MeterMappings
         m.IsSimulated,
         m.HouseholdProfile is not null,
         lastReading is null ? null : new LastReadingResponse(lastReading.ReadingId, lastReading.ReadingKwh, lastReading.ReadingAt),
-        m.Device.StatusAt(now));
+        lastReading.DeviceStatusAt(now));
 }

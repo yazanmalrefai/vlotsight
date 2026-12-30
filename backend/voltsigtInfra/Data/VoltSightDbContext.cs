@@ -32,7 +32,6 @@ public class VoltSightDbContext(DbContextOptions<VoltSightDbContext> options) : 
     public DbSet<DeviceToken> DeviceTokens => Set<DeviceToken>();
     public DbSet<ApplianceReference> ApplianceReferences => Set<ApplianceReference>();
     public DbSet<Appliance> Appliances => Set<Appliance>();
-    public DbSet<MeterDevice> MeterDevices => Set<MeterDevice>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

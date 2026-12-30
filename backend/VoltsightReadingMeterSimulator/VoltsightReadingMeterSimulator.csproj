@@ -14,10 +14,9 @@
     <PackageReference Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.*" />
   </ItemGroup>
 
-  <!-- The settings are read from the folder of the program, so they are copied there on every build. -->
+  <!-- The settings are read from the folder of the program, so the file is copied there on every build. -->
   <ItemGroup>
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="meters.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

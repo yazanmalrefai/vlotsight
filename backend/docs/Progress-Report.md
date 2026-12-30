@@ -491,6 +491,22 @@ Without this setting everything works, but pushes are only written to the log.
 
 ---
 
+## 6K. Simulator without a key (31 December 2026)
+
+This replaces the device key and the hourly readings described in 6I and 6J.
+
+| Topic        | Now                                                                                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Connecting   | Nothing to do: every registered meter gets readings by itself. The device key and its endpoints are removed               |
+| Interval     | One reading per meter every 30 seconds                                                                                    |
+| Start        | The backend starts the simulator, and it stops with the backend                                                           |
+| Security     | The two device endpoints accept calls only from the computer of the API                                                   |
+| Demo history | Can also be filled after the simulator has started                                                                        |
+| Database     | `meter_device` is no longer used (now 22 tables)                                                                          |
+
+How it works: [Meter-Simulator-Guide.md](Meter-Simulator-Guide.md). API: contract version 4.0.0.
+
+---
 ## 7. Questions answered during the work
 
 **How do I give Claude external files?**
@@ -536,7 +552,7 @@ Yes, EF Core 10 with Npgsql, used **only in Infra**. It is database-first: it ma
 
 - [x] Set the database password in user secrets and confirm `GET /api/health/db` returns the 3 categories.
 - [x] Test Step 1 against the real database.
-- [ ] Every teammate: run `seed_reference_data.sql`, `activate_tariff_2022.sql`, `register_forecast_model.sql`, `add_device_token.sql` and `add_meter_device.sql` from `backend/database` once (and, optionally, `seed_appliance_references.sql`).
+- [ ] Every teammate: run `seed_reference_data.sql`, `activate_tariff_2022.sql`, `register_forecast_model.sql` and `add_device_token.sql` from `backend/database` once (and, optionally, `seed_appliance_references.sql`).
 - [ ] Create the Firebase project, set `Firebase:CredentialsFile` and test a push on a real phone.
 - [ ] Check whether EMRC has published a newer tariff than April 2022.
 - [ ] Add an automated test project (the tests so far are scripts outside the repository).

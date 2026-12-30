@@ -7,7 +7,7 @@ namespace VoltSight.Api.Controllers;
 
 /// <summary>
 /// FR-09, FR-11: the readings of one of my meters. New readings come from the meter simulator
-/// (DeviceReadingsController); administrators can correct them (AdminReadingsController).
+/// (DeviceMetersController); administrators can correct them (AdminReadingsController).
 /// </summary>
 [ApiController]
 [Route("api/meters/{meterId:long}/readings")]

@@ -13,10 +13,13 @@ public interface IReadingService : IBaseService<Reading>
     Task<PagedResponse<ReadingResponse>> ListAsync(long userId, long meterId, ReadingListQuery query, CancellationToken ct = default);
 
     /// <summary>
-    /// FR-09 / FR-10: the meter simulator sends readings with its device key. All are saved, or none.
+    /// FR-09 / FR-10: the meter simulator sends readings of a meter. All are saved, or none.
     /// An exact repeat is skipped. Errors carry "readingIndex", the position of the first bad reading.
     /// </summary>
-    Task<DeviceReadingsResult> AddFromDeviceAsync(string? deviceKey, DeviceReadingsRequest request, CancellationToken ct = default);
+    Task<DeviceReadingsResult> AddFromDeviceAsync(long meterId, DeviceReadingsRequest request, CancellationToken ct = default);
+
+    /// <summary>FR-09: all registered meters of all users with their newest reading, for the meter simulator.</summary>
+    Task<IReadOnlyList<DeviceMeterResponse>> ListDeviceMetersAsync(CancellationToken ct = default);
 
     /// <summary>Administrators: adds a reading to any meter, e.g. to correct the simulator. It may be older than the last reading.</summary>
     Task<ReadingResult> AddAsAdminAsync(long meterId, AddReadingRequest request, CancellationToken ct = default);

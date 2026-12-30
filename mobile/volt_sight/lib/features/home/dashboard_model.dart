@@ -14,7 +14,7 @@ class Dashboard {
   final bool lastMonthComplete;
   final DateTime? lastReadingAt;
   final int unreadNotifications;
-  final String deviceStatus; // NOT_CONNECTED, WAITING, ONLINE, OFFLINE
+  final String deviceStatus; // WAITING, ONLINE, OFFLINE
 
   Dashboard({
     this.todayKwh,
@@ -59,7 +59,7 @@ class Dashboard {
       lastMonthComplete: l?['isComplete'] as bool? ?? false,
       lastReadingAt: asTimeOrNull(j['lastReadingAt'])?.toLocal(),
       unreadNotifications: asInt(j['unreadNotifications']),
-      deviceStatus: j['deviceStatus'] as String? ?? 'NOT_CONNECTED',
+      deviceStatus: j['deviceStatus'] as String? ?? 'WAITING',
     );
   }
 }

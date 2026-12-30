@@ -34,7 +34,7 @@ public class HouseholdUsageModel(IClock clock) : IUsageModel
             total += KwhPerHour(profile, clock.ToJordan(start)) * (end - start).TotalHours;
             start = end;
         }
-        return Math.Round((decimal)total, 3, MidpointRounding.AwayFromZero);
+        return (decimal)total;
     }
 
     private static double KwhPerHour(string profile, DateTimeOffset jordanTime)

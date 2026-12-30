@@ -1,6 +1,7 @@
 using Scalar.AspNetCore;
 using VoltSight.Api.Extensions;
 using VoltSight.Api.Middleware;
+using VoltSight.Api.Services;
 using VoltSight.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,6 +11,8 @@ builder.Services.AddOpenApiWithBearer();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddJwtAuthentication(builder.Configuration);
 builder.Services.AddApiRateLimiting();
+if (builder.Environment.IsDevelopment() && builder.Configuration.GetValue("MeterSimulator:AutoStart", true))
+    builder.Services.AddHostedService<MeterSimulatorLauncher>();
 
 var app = builder.Build();
 
