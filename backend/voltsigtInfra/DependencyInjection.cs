@@ -68,7 +68,6 @@ public static class DependencyInjection
         services.AddScoped<IDeviceTokenRepository, DeviceTokenRepository>();
         services.AddScoped<IApplianceReferenceRepository, ApplianceReferenceRepository>();
         services.AddScoped<IApplianceRepository, ApplianceRepository>();
-        services.AddScoped<IMeterDeviceRepository, MeterDeviceRepository>();
     }
 
     /// <summary>One line per entity: Core/Services interface → Infrastructure/Services implementation.</summary>

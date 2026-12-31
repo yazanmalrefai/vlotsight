@@ -12,8 +12,7 @@ public class MeterRepository(VoltSightDbContext db) : Repository<Meter>(db), IMe
     private IQueryable<Meter> WithDetails => Set
         .Include(m => m.Company)
         .Include(m => m.Governorate)
-        .Include(m => m.HouseholdProfile)
-        .Include(m => m.Device);
+        .Include(m => m.HouseholdProfile);
 
     public async Task<IReadOnlyList<Meter>> ListByUserAsync(long userId, CancellationToken ct = default) =>
         await WithDetails.AsNoTracking()

@@ -13,14 +13,15 @@ Create an empty database named `voltsight`, then run these files in this order i
 | 3     | `backend/database/activate_tariff_2022.sql`      | Activates the tariff, so bills can be calculated        |
 | 4     | `backend/database/register_forecast_model.sql`   | Activates the forecast model                            |
 | 5     | `backend/database/seed_appliance_references.sql` | Optional: 19 typical appliances to compare with (FR-23) |
+| 6     | `backend/database/seed_demo_users.sql`           | Optional, development only: 1 admin and 2 demo users    |
 
 ## Database that already exists
 
 | File                                      | When                                                                            |
 | ----------------------------------------- | ------------------------------------------------------------------------------- |
-| `database/create_voltsight_schema.sql`    | Run again once: adds the new tables `device_token` and `meter_device`           |
+| `database/create_voltsight_schema.sql`    | Run again once: adds the new table `device_token`                              |
 | `database/remove_demo_budget_trigger.sql` | If the old script `automate_demo_budget_alerts` was used                        |
-| `backend/database/add_meter_device.sql`   | Instead of running the schema again: adds only `meter_device` (meter simulator) |
+| `backend/database/remove_meter_device.sql` | Optional: removes the table `meter_device`, which is no longer used               |
 | Files 2 to 5 above                        | If they were not run yet                                                        |
 
 All of these are safe to run again.

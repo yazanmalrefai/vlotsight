@@ -412,11 +412,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get meterAddedBody =>
-      'عدادك جاهز. اربط محاكي العداد لتبدأ قراءاته بالوصول.';
+      'عدادك جاهز. تبدأ قراءاته بالوصول تلقائياً خلال 30 ثانية.';
 
   @override
   String get meterAddedDemoBody =>
-      'عدادك التجريبي جاهز. أنشئ سجلاً تجريبياً أولاً، ثم اربط محاكي العداد.';
+      'عدادك التجريبي جاهز. تبدأ قراءاته بالوصول تلقائياً. أنشئ سجلاً تجريبياً لعرض الأشهر السابقة.';
 
   @override
   String get householdProfile => 'بيانات المنزل';
@@ -622,10 +622,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deviceTitle => 'محاكي العداد';
 
   @override
-  String get deviceSubtitle => 'تصل القراءات من المحاكي كل ساعة';
-
-  @override
-  String get statusNotConnected => 'غير مربوط';
+  String get deviceSubtitle => 'تصل القراءات من المحاكي كل 30 ثانية';
 
   @override
   String get statusWaiting => 'بانتظار أول قراءة';
@@ -637,50 +634,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusOffline => 'العداد لا يرسل قراءات';
 
   @override
-  String get bannerNotConnected => 'اربط محاكي العداد لتبدأ القراءات بالوصول.';
-
-  @override
-  String get connectSimulator => 'ربط المحاكي';
-
-  @override
-  String get newKey => 'إنشاء مفتاح جديد';
-
-  @override
-  String get newKeyWarning =>
-      'المفتاح الجديد يحل محل القديم، ويتوقف القديم عن العمل فوراً.';
-
-  @override
-  String get disconnect => 'فصل';
-
-  @override
-  String get disconnectTitle => 'فصل المحاكي؟';
-
-  @override
-  String get disconnectBody =>
-      'سيتوقف المفتاح عن العمل. تبقى القراءات المحفوظة.';
-
-  @override
-  String get keyShownOnce =>
-      'انسخ هذا المفتاح إلى محاكي العداد. يظهر مرة واحدة فقط.';
-
-  @override
-  String get copy => 'نسخ';
-
-  @override
-  String get copied => 'تم النسخ';
-
-  @override
-  String get deviceKeyLabel => 'مفتاح الجهاز';
-
-  @override
-  String get keyCreated => 'تاريخ إنشاء المفتاح';
-
-  @override
   String get lastSimReading => 'آخر قراءة من المحاكي';
 
   @override
   String get deviceHowTo =>
-      'أنشئ مفتاحاً، وانسخه إلى برنامج محاكي العداد ثم شغّله. تصبح الحالة خضراء عند وصول القراءات.';
+      'يعمل المحاكي تلقائياً مع الخادم ويرسل القراءات لكل عداد مسجل. لا حاجة لأي إعداد.';
 
   @override
   String get readingHistory => 'سجل القراءات';
@@ -735,7 +693,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get demoTip =>
-      'استخدم 365 يوماً للعرض. افعل ذلك مرة واحدة، قبل ربط المحاكي.';
+      'استخدم 365 يوماً للعرض. افعل ذلك مرة واحدة.';
 
   @override
   String demoResult(int count, String from, String to, String avg) {

@@ -110,7 +110,7 @@ class MeterAddedScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Next steps. Order for a demo: demo history first, then the simulator (contract 8.4).
+                    // Next steps. The simulator already sends readings by itself (contract 7.8).
                     if (m.isSimulated) ...[
                       ListCard(
                         icon: Icons.history_rounded,
@@ -122,7 +122,7 @@ class MeterAddedScreen extends StatelessWidget {
                     ],
                     ListCard(
                       icon: Icons.sensors_rounded,
-                      title: l.connectSimulator,
+                      title: l.deviceTitle,
                       subtitle: l.deviceSubtitle,
                       onTap: () => context.push('/meters/${m.meterId}/device'),
                     ),

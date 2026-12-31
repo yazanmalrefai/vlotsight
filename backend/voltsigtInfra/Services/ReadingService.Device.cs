@@ -8,25 +8,29 @@ namespace VoltSight.Infrastructure.Services;
 /// <summary>FR-09 and FR-10: the readings sent by the meter simulator.</summary>
 public partial class ReadingService
 {
-    public async Task<DeviceReadingsResult> AddFromDeviceAsync(string? deviceKey, DeviceReadingsRequest request, CancellationToken ct = default)
+    public async Task<IReadOnlyList<DeviceMeterResponse>> ListDeviceMetersAsync(CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(deviceKey))
-            throw InvalidDeviceKey();
-        var hash = DeviceKeys.Hash(deviceKey);
-        var device = await devices.GetByKeyHashAsync(hash, ct) ?? throw InvalidDeviceKey();
+        var ids = (await meterRepository.ListAllAsync(ct)).Select(m => m.MeterId).Order().ToList();
+        var latest = await Repository.GetLatestByMetersAsync(ids, ct);
+        return ids
+            .Select(id => new DeviceMeterResponse(
+                id, latest.GetValueOrDefault(id) is { } last ? new DeviceLastReading(last.ReadingKwh, last.ReadingAt) : null))
+            .ToList();
+    }
+
+    public async Task<DeviceReadingsResult> AddFromDeviceAsync(long meterId, DeviceReadingsRequest request, CancellationToken ct = default)
+    {
+        var userId = await OwnerOfAsync(meterId, ct);
 
         int accepted = 0, skipped = 0;
         Reading newest = null!;
-        var (_, alerts) = await ChangeReadingsAsync(device.Meter.UserId, device.MeterId, async all =>
+        var (_, alerts) = await ChangeReadingsAsync(userId, meterId, async all =>
         {
-            // The meter is locked now. Check the key again: it may have been replaced or removed in the meantime.
-            var current = await devices.GetByKeyHashAsync(hash, ct) ?? throw InvalidDeviceKey();
-
             for (var i = 0; i < request.Readings!.Count; i++)
             {
                 try
                 {
-                    var reading = Receive(device.MeterId, request.Readings[i], all);
+                    var reading = Receive(meterId, request.Readings[i], all);
                     if (reading is null)
                     {
                         skipped++;
@@ -41,15 +45,11 @@ public partial class ReadingService
                     throw;
                 }
             }
-
-            var sentUntil = ToWholeSecond(request.Readings[^1].ReadingAt!.Value);
-            if (current.LastReadingAt is null || sentUntil > current.LastReadingAt)
-                current.LastReadingAt = sentUntil;
             newest = all[^1];
         }, ct);
 
         return new DeviceReadingsResult(
-            device.MeterId, accepted, skipped, new DeviceLastReading(newest.ReadingKwh, newest.ReadingAt), alerts.Count);
+            meterId, accepted, skipped, new DeviceLastReading(newest.ReadingKwh, newest.ReadingAt), alerts.Count);
     }
 
     /// <summary>
@@ -78,7 +78,4 @@ public partial class ReadingService
         return reading;
     }
 
-    private static UnauthorizedException InvalidDeviceKey() =>
-        new("The device key is missing, wrong or no longer valid. Stop sending and create a new key in the app.",
-            ErrorCodes.InvalidDeviceKey);
 }

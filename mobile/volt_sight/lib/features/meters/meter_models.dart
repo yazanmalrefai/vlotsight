@@ -11,7 +11,7 @@ class Meter {
   final double? lastReadingKwh;
   final DateTime? lastReadingAt;
 
-  /// Meter simulator status: NOT_CONNECTED, WAITING, ONLINE, OFFLINE (contract 7.8).
+  /// Meter simulator status: WAITING, ONLINE, OFFLINE (contract 7.8).
   final String deviceStatus;
 
   Meter({
@@ -29,7 +29,7 @@ class Meter {
     required this.hasHouseholdProfile,
     this.lastReadingKwh,
     this.lastReadingAt,
-    this.deviceStatus = 'NOT_CONNECTED',
+    this.deviceStatus = 'WAITING',
   });
 
   factory Meter.fromJson(Map<String, dynamic> j) {
@@ -51,7 +51,7 @@ class Meter {
       hasHouseholdProfile: j['hasHouseholdProfile'] as bool,
       lastReadingKwh: r == null ? null : asDouble(r['readingKwh']),
       lastReadingAt: r == null ? null : asTime(r['readingAt']).toLocal(),
-      deviceStatus: j['deviceStatus'] as String? ?? 'NOT_CONNECTED',
+      deviceStatus: j['deviceStatus'] as String? ?? 'WAITING',
     );
   }
 
@@ -119,28 +119,11 @@ class Lookups {
 
 /// GET /api/meters/{id}/device: is the meter simulator sending readings?
 class DeviceStatus {
-  final String status; // NOT_CONNECTED, WAITING, ONLINE, OFFLINE
-  final DateTime? keyCreatedAt, lastReadingAt;
-  final String? keyHint; // last 4 characters of the key
+  final String status; // WAITING, ONLINE, OFFLINE
+  final DateTime? lastReadingAt;
 
-  DeviceStatus(this.status, this.keyCreatedAt, this.keyHint, this.lastReadingAt);
+  DeviceStatus(this.status, this.lastReadingAt);
 
-  factory DeviceStatus.fromJson(Map<String, dynamic> j) => DeviceStatus(
-        j['status'] as String,
-        asTimeOrNull(j['keyCreatedAt'])?.toLocal(),
-        j['keyHint'] as String?,
-        asTimeOrNull(j['lastReadingAt'])?.toLocal(),
-      );
-}
-
-/// The full device key: shown once, never stored by the app.
-class DeviceKey {
-  final int meterId;
-  final String deviceKey;
-  final DateTime keyCreatedAt;
-
-  DeviceKey(this.meterId, this.deviceKey, this.keyCreatedAt);
-
-  factory DeviceKey.fromJson(Map<String, dynamic> j) => DeviceKey(
-      asInt(j['meterId']), j['deviceKey'] as String, asTime(j['keyCreatedAt']).toLocal());
+  factory DeviceStatus.fromJson(Map<String, dynamic> j) =>
+      DeviceStatus(j['status'] as String, asTimeOrNull(j['lastReadingAt'])?.toLocal());
 }

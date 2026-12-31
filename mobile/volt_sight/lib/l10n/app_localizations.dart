@@ -839,13 +839,13 @@ abstract class AppLocalizations {
   /// No description provided for @meterAddedBody.
   ///
   /// In en, this message translates to:
-  /// **'Your meter is ready. Connect the meter simulator so its readings start coming in.'**
+  /// **'Your meter is ready. Its readings start by themselves within 30 seconds.'**
   String get meterAddedBody;
 
   /// No description provided for @meterAddedDemoBody.
   ///
   /// In en, this message translates to:
-  /// **'Your demo meter is ready. Fill a demo history first, then connect the meter simulator.'**
+  /// **'Your demo meter is ready. Its readings start by themselves. Fill a demo history to see past months.'**
   String get meterAddedDemoBody;
 
   /// No description provided for @householdProfile.
@@ -1211,14 +1211,8 @@ abstract class AppLocalizations {
   /// No description provided for @deviceSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Readings come from the simulator every hour'**
+  /// **'Readings come from the simulator every 30 seconds'**
   String get deviceSubtitle;
-
-  /// No description provided for @statusNotConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Not connected'**
-  String get statusNotConnected;
 
   /// No description provided for @statusWaiting.
   ///
@@ -1238,78 +1232,6 @@ abstract class AppLocalizations {
   /// **'The meter is not sending readings'**
   String get statusOffline;
 
-  /// No description provided for @bannerNotConnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect the meter simulator to start getting readings.'**
-  String get bannerNotConnected;
-
-  /// No description provided for @connectSimulator.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect the simulator'**
-  String get connectSimulator;
-
-  /// No description provided for @newKey.
-  ///
-  /// In en, this message translates to:
-  /// **'Create a new key'**
-  String get newKey;
-
-  /// No description provided for @newKeyWarning.
-  ///
-  /// In en, this message translates to:
-  /// **'A new key replaces the old one, which stops working at once.'**
-  String get newKeyWarning;
-
-  /// No description provided for @disconnect.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect'**
-  String get disconnect;
-
-  /// No description provided for @disconnectTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnect the simulator?'**
-  String get disconnectTitle;
-
-  /// No description provided for @disconnectBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The key stops working. Readings already saved stay.'**
-  String get disconnectBody;
-
-  /// No description provided for @keyShownOnce.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy this key into the meter simulator. It is shown only once.'**
-  String get keyShownOnce;
-
-  /// No description provided for @copy.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy'**
-  String get copy;
-
-  /// No description provided for @copied.
-  ///
-  /// In en, this message translates to:
-  /// **'Copied'**
-  String get copied;
-
-  /// No description provided for @deviceKeyLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Device key'**
-  String get deviceKeyLabel;
-
-  /// No description provided for @keyCreated.
-  ///
-  /// In en, this message translates to:
-  /// **'Key created'**
-  String get keyCreated;
-
   /// No description provided for @lastSimReading.
   ///
   /// In en, this message translates to:
@@ -1319,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceHowTo.
   ///
   /// In en, this message translates to:
-  /// **'Create a key, copy it into the meter simulator program and start it. The status turns green when readings arrive.'**
+  /// **'The simulator starts with the server and sends readings for every registered meter. There is nothing to set up.'**
   String get deviceHowTo;
 
   /// No description provided for @readingHistory.
@@ -1427,7 +1349,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoTip.
   ///
   /// In en, this message translates to:
-  /// **'Use 365 days for a demo. Do this once, before connecting the simulator.'**
+  /// **'Use 365 days for a demo. Do this once.'**
   String get demoTip;
 
   /// No description provided for @demoResult.

@@ -21,7 +21,6 @@ namespace VoltSight.Infrastructure.Services;
 public partial class ReadingService(
     IReadingRepository repository,
     IMeterRepository meterRepository,
-    IMeterDeviceRepository devices,
     IMeterService meters,
     IDailyConsumptionService consumption,
     IBillUpdater billUpdater,
